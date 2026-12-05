@@ -6,6 +6,9 @@ __pycache__
 traces/*
 !traces/test_trace.csv
 !traces/mooncake_conv_100.csv
+!traces/mooncake_conv_history.csv
+!traces/mooncake_conv_replay.csv
+!traces/mooncake_conv_split.json
 code_distributions.csv
 conv_distributions.csv
 
