@@ -55,8 +55,10 @@ class ActiveRequest:
     request_id: int
     generated_tokens: int
     pages_held: int
-    # Ground truth from the trace. Only filled in for oracle runs;
-    # None for every non-oracle policy so they cannot cheat.
+    # Ground truth from the trace: tokens still to generate, counting the one
+    # from the iteration in progress (so it finishes at next_step_end when 1).
+    # Only filled in for oracle runs. Real systems don't know output lengths
+    # in advance, so every other policy gets None and must estimate instead.
     true_remaining_tokens: int | None = None
 
 
