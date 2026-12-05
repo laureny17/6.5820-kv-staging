@@ -19,3 +19,7 @@
 ## Decode growth commitments
 
 **2026-12-05 · Modeling choice.** The staging controller commits enough GPU pages for every copied request to reach the common generation cap, including requests waiting for a decode slot. This leaves growth capacity for active requests and can block a copy whose prompt pages alone would fit. The debug ledger reports headroom separately from occupied and staged pages. Use the same commitment rule across policies and account for it when interpreting early-copy opportunities.
+
+## Rebased trace arrives at time zero
+
+**2026-12-05 · Fixed.** The Mooncake converter rebases arrivals to time zero. The simulator executed those arrivals in its constructor before the configured workers existed, producing `No instances available`. Trace admission now runs after simulator startup. The eager path completed all 100 sample requests after the fix, and a regression test covers the startup ordering.

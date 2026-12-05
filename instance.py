@@ -58,6 +58,7 @@ class Instance():
         self.memory_allocs["model"] = self.model.size.total_size
         self.max_memory = self.processors[0].memory_size * len(self.processors)
         self.memory_release_callbacks = []
+        self.decode_step_callbacks = []
 
         ## task queues
         self.pending_queue = []
@@ -420,7 +421,8 @@ class ORCAInstance(Instance):
         if len(self.prompt_tasks_in_batch) > 0:
             return 1
         # assumes all tasks are token tasks
-        return min(task.contiguous_iterations() for task in self.batch)
+        iterations = min(task.contiguous_iterations() for task in self.batch)
+        return min(1, iterations) if self.decode_step_callbacks else iterations
 
     def select_batch(self):
         """
@@ -567,6 +569,7 @@ class ORCAInstance(Instance):
         Tasks which complete leave the batch.
         Other tasks continue executing in the next iteration.
         """
+        decoded = self.num_contiguous_iterations > 0 and bool(self.token_tasks_in_batch)
         if self.debug:
             self.log_iteration()
 
@@ -594,6 +597,9 @@ class ORCAInstance(Instance):
         # start next iteration
         self.pause_next_iteration = False
         self.start_iteration()
+        if decoded:
+            for callback in self.decode_step_callbacks:
+                callback()
 
     def task_completion(self, task):
         """

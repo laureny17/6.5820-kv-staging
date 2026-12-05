@@ -1,6 +1,7 @@
 import logging
 import os
 import time
+from functools import partial
 
 from abc import ABC, abstractmethod
 
@@ -12,6 +13,8 @@ import utils
 from executor import Executor, ExecutorType
 from interconnect import DummyLink, SharedTransferLink
 from kv_memory import DecodePagePool
+from kvstage.controller import StagedCopyController
+from kvstage.interface import WakeReason
 from performance_model import get_duration
 from simulator import clock, schedule_event, cancel_event, reschedule_event
 from task import Task, TaskType
@@ -466,7 +469,7 @@ class KVStagingScheduler(KVRoundRobinScheduler):
     """Route KV through a shared network and a serial CPU-to-GPU copy engine."""
 
     def __init__(self, pcie_bandwidth, share_network_bandwidth, cpu_buffer_gib,
-                 page_tokens, generation_cap, gpu_kv_budget_gib, **kwargs):
+                 page_tokens, generation_cap, gpu_kv_budget_gib, copy_policy, **kwargs):
         super().__init__(**kwargs)
         if not isinstance(page_tokens, int) or page_tokens < 1:
             raise ValueError("GPU KV page size must be a positive integer")
@@ -486,6 +489,10 @@ class KVStagingScheduler(KVRoundRobinScheduler):
             int(cpu_buffer_gib * 1024**3), self.network.start_pending, self.debug,
         )
         self.pcie = SharedTransferLink("StagingPCIe", pcie_bandwidth * 1024**3, max_flows=1)
+        self.copy_controller = StagedCopyController(copy_policy, self.network, self.pcie)
+        self.network.on_arrival = self.copy_controller.on_prefill_done
+        self.pcie.on_arrival = partial(self.copy_controller.wake, WakeReason.KV_ARRIVED)
+        self.pcie.on_completion = partial(self.copy_controller.wake, WakeReason.COPY_DONE)
 
     def add_instance(self, instance):
         super().add_instance(instance)
@@ -493,7 +500,8 @@ class KVStagingScheduler(KVRoundRobinScheduler):
             self.decode_page_pools[instance] = DecodePagePool(
                 instance, self.page_tokens, self.gpu_kv_budget, self.debug,
             )
-            instance.memory_release_callbacks.append(self.pcie.start_pending)
+            instance.memory_release_callbacks.append(partial(self.copy_controller.wake, WakeReason.PAGES_FREED))
+            instance.decode_step_callbacks.append(partial(self.copy_controller.wake, WakeReason.DECODE_STEP_END))
 
     def add_kv_cache_transfer(self, request, src_instance, dest_instance, bandwidth):
         prompt_task = request.root_node

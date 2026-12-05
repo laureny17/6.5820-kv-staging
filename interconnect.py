@@ -244,11 +244,21 @@ class SharedTransferLink:
         self.active = {}
         self.updated_at = 0.
         self.completion_event = None
+        self.on_arrival = self.start_pending
+        self.on_completion = self.start_pending
 
     def flow_arrival(self, flow):
         flow.arrive()
         self.pending.append(flow)
-        self.start_pending()
+        self.on_arrival()
+
+    def remaining_bytes(self, flow):
+        transfer = self.active.get(id(flow))
+        if transfer is None:
+            return flow.size
+        _, remaining = transfer
+        transferred = (clock() - self.updated_at) * self.bandwidth / len(self.active)
+        return max(0., remaining - transferred)
 
     def update_progress(self):
         now = clock()
@@ -292,6 +302,6 @@ class SharedTransferLink:
         flow.executor.finish_flow(flow, self)
         if flow.notify:
             flow.src.notify_flow_completion(flow)
-        self.start_pending()
+        self.on_completion()
         if self.completion_event is None:
             self.schedule_completion()

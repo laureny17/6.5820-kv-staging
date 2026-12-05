@@ -13,3 +13,5 @@ cpu_buffer_gib: ${oc.decode:${oc.env:KV_STAGING_CPU_BUFFER_GIB,64}}
 page_tokens: ${oc.decode:${oc.env:KV_STAGING_PAGE_TOKENS,16}}
 generation_cap: ${oc.decode:${oc.env:KV_STAGING_GENERATION_CAP,128}}
 gpu_kv_budget_gib: ${oc.decode:${oc.env:KV_STAGING_GPU_KV_BUDGET_GIB,null}}
+copy_policy:
+  _target_: ${oc.env:KV_STAGING_COPY_POLICY,kvstage.policies.EagerStaged}

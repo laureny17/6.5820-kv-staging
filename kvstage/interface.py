@@ -150,7 +150,7 @@ class StartCopy:
 
 @dataclass(frozen=True)
 class RecheckAt:
-    time: float                # absolute simulation time, must be > now
+    time: float                # absolute simulation time > now; inf waits for an event
 
 
 Decision = StartCopy | RecheckAt
@@ -160,6 +160,7 @@ class CopyPolicy(ABC):
     """Base class for all KV transfer policies."""
 
     name: str = "base"
+    uses_true_remaining_tokens: bool = False
 
     @abstractmethod
     def decide(self, state: ControllerState) -> Decision:

@@ -204,6 +204,16 @@ class DatabasePerformanceModel(PerformanceModel):
         else:
             raise NotImplementedError
 
+    def get_decode_step_time(self, instance, batch_size):
+        if batch_size == 0:
+            return 0.
+        key = (instance.model.name, instance.processors[0].name,
+               instance.model.parallelism.tensor_parallelism)
+        cache_key = (*key, batch_size)
+        if cache_key not in self.token_time_cache:
+            self.token_time_cache[cache_key] = float(self.token_time_predictors[key](batch_size))
+        return self.token_time_cache[cache_key]
+
     def get_iteration_duration(self,
                                batch,
                                instance,
@@ -241,10 +251,7 @@ class DatabasePerformanceModel(PerformanceModel):
                 iteration_time = float(self.prompt_time_predictors[predictors_key](batch_tokens))
                 self.prompt_time_cache[cache_key] = float(iteration_time)
         elif len(token_tasks) == len(batch):
-            iteration_time = self.token_time_cache.get(cache_key)
-            if iteration_time is None:
-                iteration_time = float(self.token_time_predictors[predictors_key](batch_tokens))
-                self.token_time_cache[cache_key] = float(iteration_time)
+            iteration_time = self.get_decode_step_time(instance, batch_tokens)
         else:
             iteration_time = self.prompt_time_cache.get(cache_key)
             if iteration_time is None:
@@ -268,3 +275,7 @@ def get_iteration_duration(*args, **kwargs):
     Returns the execution time of a contiguous iteration.
     """
     return performance_model.get_iteration_duration(*args, **kwargs)
+
+
+def get_decode_step_time(instance, batch_size):
+    return performance_model.get_decode_step_time(instance, batch_size)
