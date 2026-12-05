@@ -1,6 +1,6 @@
 multirun.yaml
 __pycache__
-results/
+/.results/
 .hydra
 *.pdf
 traces/

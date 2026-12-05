@@ -100,7 +100,7 @@ Similarly, we could run a simple Splitwise-HA configuration, which simulates KV-
 
 **NOTE**: Scripts must be run from the top-level directory.
 
-Results will be generated in the `results/` directory according to the output path template specified by the `output_dir` field in [`config.yaml`](configs/config.yaml). Open [`notebooks/example.ipynb`](notebooks/example.ipynb) using Jupyter Notebook to see an example of how to easily extract the associated outputs.
+Simulator runs write raw output to the git-ignored `.results/` directory by default, using the `output_dir` template in [`config.yaml`](configs/config.yaml). The [`results/` directory](results/) contains selected project results for sharing. Open [`notebooks/example.ipynb`](notebooks/example.ipynb) in Jupyter Notebook for an example of reading simulator outputs.
 
 ## Request Traces
 

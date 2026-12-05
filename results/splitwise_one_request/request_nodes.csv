@@ -1,0 +1,4 @@
+request_id,request_type,node_id,node_type,runner,request_arrival_timestamp,start_timestamp,completion_timestamp,first_decode_token_timestamp,time_to_first_decode_token
+0,2,0,PROMPT,h100-80gb_1,1,1.0,1.6495982770284172,,
+0,2,1,TOKEN,a100-80gb_0,1,1.7261607770284173,3.199226282820625,1.7736790191507463,0.7736790191507463
+0,2,2,KVCacheTransfer,DummyLink,1,1.6495982770284172,1.7261607770284173,,

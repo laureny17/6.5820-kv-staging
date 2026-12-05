@@ -49,6 +49,7 @@ class GenerativeLLMRequestMetrics(RequestMetrics):
     token_start_timestamp: float = 0.
     token_end_timestamp: float = 0.
     TTFT: float = 0.
+    first_decode_token_timestamp: float | None = None
 
 
 @dataclass(kw_only=True)

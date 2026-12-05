@@ -103,9 +103,17 @@ class Request():
             "node_id": node_id,
             "node_type": node_type,
             "runner": runner,
+            "request_arrival_timestamp": self.metrics.router_arrival_timestamp,
             "start_timestamp": node.metrics.start_timestamp,
             "completion_timestamp": node.metrics.completion_timestamp,
         }
+        if isinstance(node, Task) and node.task_type == TaskType.TOKEN:
+            first_decode_token = self.metrics.first_decode_token_timestamp
+            data["first_decode_token_timestamp"] = first_decode_token
+            if first_decode_token is not None:
+                data["time_to_first_decode_token"] = (
+                    first_decode_token - self.metrics.router_arrival_timestamp
+                )
         return data
 
     def get_all_node_metrics(self):

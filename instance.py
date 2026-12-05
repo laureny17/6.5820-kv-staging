@@ -561,6 +561,16 @@ class ORCAInstance(Instance):
         # process iteration completion for each task
         completed_tasks = []
         for task in self.batch:
+            if (
+                isinstance(task, TokenTask)
+                and task.generated_tokens == 0
+                and task.generating_tokens > 0
+            ):
+                # A completion event can cover several equal-duration decode steps.
+                # Record the first step's end within that group.
+                task.request.metrics.first_decode_token_timestamp = (
+                    clock() - (self.num_contiguous_iterations - 1) * self.iteration_duration
+                )
             task.complete_iteration()
             if task.is_complete():
                 completed_tasks.append(task)
