@@ -42,14 +42,19 @@ def convert(records, n=None, start=0, min_output=2, max_prompt=None):
     max_prompt: optional cap to stay inside the performance profile's range.
 
     Arrival times are shifted so the first kept request arrives at t=0.
-    Returns (df, stats) where stats counts what was filtered.
+    Returns (df, stats) where stats counts what was filtered and
+    stats["next_start"] is the raw index right after the last record looked
+    at, so a following segment can start there with no overlap.
     """
     stats = {"skipped_start": min(start, len(records)),
              "dropped_short_output": 0, "dropped_long_prompt": 0}
     kept = []
-    for r in records[start:]:
+    next_start = len(records)
+    for i in range(start, len(records)):
         if n is not None and len(kept) == n:
+            next_start = i
             break
+        r = records[i]
         if r["output_length"] < min_output:
             stats["dropped_short_output"] += 1
             continue
@@ -58,6 +63,7 @@ def convert(records, n=None, start=0, min_output=2, max_prompt=None):
             continue
         kept.append(r)
     stats["kept"] = len(kept)
+    stats["next_start"] = max(next_start, start)
 
     t0 = kept[0]["timestamp"] if kept else 0
     df = pd.DataFrame({
