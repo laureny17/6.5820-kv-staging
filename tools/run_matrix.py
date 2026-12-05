@@ -130,6 +130,7 @@ def main(argv=None):
     out = Path(args.out).resolve()
     end_time = simulator_end_time(args.override)
     rows = []
+    incomplete = []
     # Make `python` in the run script resolve to this interpreter (e.g. the venv).
     base_env = {**os.environ,
                 "PATH": f"{Path(sys.executable).parent}{os.pathsep}{os.environ['PATH']}"}
@@ -165,11 +166,21 @@ def main(argv=None):
                 with open(events, newline="") as f:
                     rows.append(summary_row(budget, rate, spec, summarize(csv.DictReader(f)),
                                             requests_in_trace=len(arrivals)))
+                row = rows[-1]
+                if row.get("requests_completed", 0) < len(arrivals):
+                    incomplete.append(f"{label}: {row.get('requests_completed')} of "
+                                      f"{len(arrivals)} requests completed")
                 # Rewrite after every run so a crash midway keeps finished results.
                 pd.DataFrame(rows).to_csv(out / "summary.csv", index=False)
 
     if rows:
         print(f"wrote {out / 'summary.csv'} ({len(rows)} runs)", file=sys.stderr)
+    if incomplete:
+        # A run that stops early (e.g. a deadlock) leaves requests that never
+        # finish; its metrics only cover the requests that did.
+        print(f"WARNING   {len(incomplete)} run(s) did not complete every request:", file=sys.stderr)
+        for line in incomplete:
+            print(f"            {line}", file=sys.stderr)
 
 
 if __name__ == "__main__":
