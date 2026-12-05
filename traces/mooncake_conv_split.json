@@ -1,0 +1,23 @@
+{
+  "source": "https://raw.githubusercontent.com/kvcache-ai/Mooncake/main/FAST25-release/traces/conversation_trace.jsonl",
+  "raw_records": 12031,
+  "filters": {
+    "min_output": 2,
+    "max_prompt": 8192
+  },
+  "split_at_raw_index": 3934,
+  "history": {
+    "skipped_start": 0,
+    "excluded_short_output": 26,
+    "excluded_long_prompt": 1908,
+    "kept": 2000,
+    "next_start": 3934
+  },
+  "replay": {
+    "skipped_start": 3934,
+    "excluded_short_output": 46,
+    "excluded_long_prompt": 3461,
+    "kept": 4590,
+    "next_start": 12031
+  }
+}

@@ -24,8 +24,8 @@ def test_filters_and_counts():
     records = [rec(0, 100, 1), rec(10, 9000, 5), rec(20, 100, 5), rec(30, 200, 6)]
     df, stats = convert(records, max_prompt=8192)
     assert df["prompt_size"].tolist() == [100, 200]
-    assert stats == {"skipped_start": 0, "dropped_short_output": 1,
-                     "dropped_long_prompt": 1, "kept": 2}
+    assert stats == {"skipped_start": 0, "excluded_short_output": 1,
+                     "excluded_long_prompt": 1, "kept": 2, "next_start": 4}
 
 
 def test_start_and_n_select_a_segment():
@@ -33,6 +33,16 @@ def test_start_and_n_select_a_segment():
     df, _ = convert(records, start=3, n=4)
     assert len(df) == 4
     assert df["arrival_timestamp"].tolist() == [0.0, 1.0, 2.0, 3.0]
+
+
+def test_next_start_chains_segments_without_overlap():
+    # Record 2 is filtered out; segments must still tile the raw trace.
+    records = [rec(i * 1000, 100, 1 if i == 2 else 5) for i in range(8)]
+    first, stats = convert(records, n=3)
+    assert stats["next_start"] == 4          # looked at records 0-3, kept 0, 1, 3
+    second, stats2 = convert(records, start=stats["next_start"])
+    assert len(first) + len(second) == 7     # every usable record exactly once
+    assert stats2["next_start"] == 8
 
 
 def test_cli_output_loads_with_trace_reader(tmp_path):
