@@ -11,6 +11,11 @@ Example (from the repo root):
 Each run goes in <out>/runs/<budget>gib_<rate>x_<policy>/. Finished runs are
 skipped when the command is repeated, so an interrupted matrix can resume.
 Results: <out>/summary.csv.
+
+A rate whose scaled trace has arrivals after the simulator's end_time is
+skipped: the simulator would stop before every request arrived, and the
+missing requests would not show up as unfinished. Raise the limit with
+--override end_time=<seconds> if needed.
 """
 
 import argparse
@@ -21,6 +26,7 @@ import sys
 from pathlib import Path
 
 import pandas as pd
+from omegaconf import OmegaConf
 
 from kvstage.metrics import summarize
 
@@ -75,9 +81,19 @@ def build_run(trace_path, budget, multiplier, spec, slots, out_dir, overrides=()
     return command, env, run_dir
 
 
-def summary_row(budget, multiplier, spec, metrics):
+def simulator_end_time(overrides=()) -> float:
+    """The simulator's end_time: from an end_time=... override, else configs/config.yaml."""
+    for override in overrides:
+        key, _, value = override.partition("=")
+        if key.lstrip("+") == "end_time":
+            return float(value)
+    return float(OmegaConf.load(REPO_ROOT / "configs" / "config.yaml").end_time)
+
+
+def summary_row(budget, multiplier, spec, metrics, requests_in_trace=None):
     """One summary CSV row, with column names matching the earlier pilot CSVs."""
-    row = {"gpu_budget_gib": budget, "arrival_multiplier": multiplier, "policy": spec}
+    row = {"gpu_budget_gib": budget, "arrival_multiplier": multiplier, "policy": spec,
+           "requests_in_trace": requests_in_trace}
     waits = metrics.pop("copy_wait_request_seconds", {})
     row.update(metrics)
     row.update({f"{reason}_request_seconds": seconds for reason, seconds in waits.items()})
@@ -99,6 +115,7 @@ def main(argv=None):
     args = p.parse_args(argv)
 
     out = Path(args.out).resolve()
+    end_time = simulator_end_time(args.override)
     rows = []
     # Make `python` in the run script resolve to this interpreter (e.g. the venv).
     base_env = {**os.environ,
@@ -106,6 +123,13 @@ def main(argv=None):
     for budget in args.budgets:
         for rate in args.rates:
             trace = write_scaled_trace(args.trace, rate, out / "traces")
+            arrivals = pd.read_csv(trace)["arrival_timestamp"]
+            if arrivals.max() > end_time:
+                print(f"SKIPPING  {budget:g} GiB, {rate:g}x: last arrival at {arrivals.max():.0f} s "
+                      f"is after the simulator's end_time ({end_time:.0f} s), so some requests "
+                      f"would never arrive. Use --override end_time=<seconds> to raise it.",
+                      file=sys.stderr)
+                continue
             for spec in args.policies:
                 command, env, run_dir = build_run(trace, budget, rate, spec, args.slots,
                                                   out, args.override)
@@ -126,7 +150,8 @@ def main(argv=None):
                 else:
                     print(f"skipping  {label} (already done)", file=sys.stderr)
                 with open(events, newline="") as f:
-                    rows.append(summary_row(budget, rate, spec, summarize(csv.DictReader(f))))
+                    rows.append(summary_row(budget, rate, spec, summarize(csv.DictReader(f)),
+                                            requests_in_trace=len(arrivals)))
                 # Rewrite after every run so a crash midway keeps finished results.
                 pd.DataFrame(rows).to_csv(out / "summary.csv", index=False)
 
