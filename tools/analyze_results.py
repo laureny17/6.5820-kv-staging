@@ -295,13 +295,14 @@ def place_end_labels(ax, ends, min_gap=0.07):
                     va="center", fontsize=7.5, color=INK)
 
 
-def plot_predictor(df, out_path, prefix="DecodeTimedPredicted@", min_rel_gap=0.01):
+def plot_predictor(df, out_path, prefix="DecodeTimedPredicted@", min_rel_gap=0.05):
     """
     Share of the oracle's gain over buffered pull that the predicted policy gets,
     against its safety margin. Rows: median and P99. Columns: GPU KV budgets.
     One line per load level. Conditions where the oracle beat pull by less than
-    min_rel_gap of pull's value are left out (no meaningful gain to share) and
-    named in the panel label.
+    min_rel_gap (default 5%) of pull's value are left out and named in the panel
+    label: with a gain that small, the share divides by differences comparable
+    to the queue-reordering wobble between policies and swings wildly.
     """
     plt = paper_style()
     from matplotlib.lines import Line2D
@@ -310,6 +311,7 @@ def plot_predictor(df, out_path, prefix="DecodeTimedPredicted@", min_rel_gap=0.0
     budgets = sorted(df["gpu_budget_gib"].unique(), reverse=True)
     rates = sorted(df["arrival_multiplier"].unique())
     colors = dict(zip(rates, PALETTE))
+    drawn = set()  # load levels that appear in at least one panel
 
     fig, axes = plt.subplots(len(metrics), len(budgets), squeeze=False, sharex=True,
                              figsize=(FIG_WIDTH, 2.1 * len(metrics) + 0.6))
@@ -330,6 +332,7 @@ def plot_predictor(df, out_path, prefix="DecodeTimedPredicted@", min_rel_gap=0.0
                 if line.empty:
                     skipped.append(load)
                     continue
+                drawn.add(rate)
                 ax.plot(line["margin"], line["share_of_oracle_gain"], color=colors[rate],
                         linewidth=1.5, solid_capstyle="round", zorder=2)
                 ax.scatter(line["margin"], line["share_of_oracle_gain"], s=22, color=colors[rate],
@@ -349,7 +352,8 @@ def plot_predictor(df, out_path, prefix="DecodeTimedPredicted@", min_rel_gap=0.0
                 ax.set_ylabel("share of oracle gain")
 
     handles = [Line2D([], [], color=colors[r], linewidth=1.5, marker="o", markersize=4.5,
-                      markeredgecolor=SURFACE, label=LOAD_LEVELS.get(r, f"{r:g}x")) for r in rates]
+                      markeredgecolor=SURFACE, label=LOAD_LEVELS.get(r, f"{r:g}x"))
+               for r in rates if r in drawn]
     handles += [Line2D([], [], color=INK_SECONDARY, linewidth=0.8, label="buffered pull (0)"),
                 Line2D([], [], color=INK_SECONDARY, linewidth=0.8, linestyle=(0, (3, 2)),
                        label="oracle (1)")]
