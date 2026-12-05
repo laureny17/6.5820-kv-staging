@@ -6,7 +6,7 @@ executor_overheads:
   finish_request: 0
 prompt_processors: ["h100-80gb"]
 token_processors: ["a100-80gb"]
-transfer_bandwidth: 25
+transfer_bandwidth: ${oc.decode:${oc.env:KV_STAGING_NETWORK_BANDWIDTH_GIBPS,25}}
 pcie_bandwidth: ${oc.decode:${oc.env:KV_STAGING_PCIE_BANDWIDTH_GIBPS,32}}
 share_network_bandwidth: true
 cpu_buffer_gib: ${oc.decode:${oc.env:KV_STAGING_CPU_BUFFER_GIB,64}}

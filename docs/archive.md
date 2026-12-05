@@ -31,3 +31,15 @@
 ## Direct-push reservations and FIFO
 
 **2026-12-05 · Addressed.** A page-blocked request can sit ahead of a later request that already owns a reservation. Enforcing strict FIFO in this case could prevent the reserved request from ever transferring and releasing its pages. The direct path allows an already-reserved request to pass the blocked head. Unreserved requests retain FIFO order.
+
+## Tight-budget prefill backpressure
+
+**2026-12-05 · Observed in the pilot.** Both 40 GiB runs temporarily blocked prefill workers on GPU memory while completed KV waited for CPU buffer capacity. All requests completed. Keep this coupling in view when interpreting the tight-budget wait breakdown.
+
+## Prefill memory pressure at the fastest pilot rate
+
+**2026-12-05 · Observed in the pilot.** The 2× arrival-rate run encountered prefill memory warnings even at the 160 GiB decode KV budget, with 77 of 100 requests unfinished at the last arrival. All 100 completed after draining. The provisional overloaded candidate is 1×.
+
+## Prefill memory pressure at 8,192-token prompts
+
+**2026-12-05 · Observed in the pilot.** Both policies logged prefill memory warnings with every prompt set to 8,192 tokens. No such warnings appeared at 2,048 or 4,096 tokens. All runs drained. The long-prompt results include both prefill and transfer effects.
