@@ -7,6 +7,14 @@ Baselines:
     BufferedPull  stage in CPU, copy only once the request can start decoding
     EagerStaged   stage in CPU, copy as soon as GPU pages are free
 
+Network rules (paired with buffered pull's copy rule, so only the network
+behavior differs from BufferedPull):
+    BufferedPullSmallestFirst  give all link bandwidth to the pending transfer
+                               with the fewest bytes left (pFabric-style)
+    AdmissionPullOracle        hold each transfer until its decode slot is
+    AdmissionPullPredicted     close enough that it arrives just in time
+                               (true vs. estimated remaining lengths)
+
 Decode-timed:
     DecodeTimedOracle     time the copy to finish when the next decode slot
                           opens, using each active request's true remaining length
@@ -20,7 +28,7 @@ from pathlib import Path
 
 from kvstage.interface import (
     WAIT_FOR_EVENT, ActiveRequest, ControllerState, CopyPolicy, Decision,
-    RecheckAt, StartCopy,
+    NetworkState, RecheckAt, StartCopy,
 )
 from kvstage.predictor import RemainingLengthTable
 
@@ -78,6 +86,45 @@ class EagerStaged(CopyPolicy):
         return WAIT_FOR_EVENT
 
 
+def forecast_finish_times(active, estimate_remaining, now, next_step_end, step_time):
+    """
+    Forecast when each active decode request finishes, earliest first.
+    A request with r tokens left (counting the in-progress step) finishes at
+    next_step_end + (r - 1) * step, or now + r * step if no step is running.
+    """
+    if not active:
+        return []
+    step = step_time(len(active))
+    times = []
+    for a in active:
+        r = estimate_remaining(a)
+        if next_step_end is None:
+            times.append(now + r * step)
+        else:
+            times.append(next_step_end + max(r - 1, 0) * step)
+    return sorted(times)
+
+
+class SmallestFirstNetwork:
+    """
+    Network rule: the pending transfer with the fewest bytes left gets the whole
+    link; the rest wait. Ties go to the transfer listed first (the oldest).
+    Short prompts stop queueing behind huge ones, the same idea as
+    shortest-remaining-first scheduling in pFabric. Mix into a copy policy.
+    """
+
+    def network_weights(self, state: NetworkState) -> dict[int, float]:
+        if not state.transfers:
+            return {}
+        smallest = min(state.transfers, key=lambda t: t.bytes_remaining)
+        return {t.request_id: 1.0 if t is smallest else 0.0 for t in state.transfers}
+
+
+class BufferedPullSmallestFirst(SmallestFirstNetwork, BufferedPull):
+    """Buffered pull's copy rule with smallest-transfer-first on the network."""
+    name = "buffered_pull_smallest_first"
+
+
 class DecodeTimed(CopyPolicy):
     """
     If a decode slot is open, copy now (same as pull). If the batch is full,
@@ -100,13 +147,9 @@ class DecodeTimed(CopyPolicy):
 
     def next_slot_time(self, state: ControllerState) -> float:
         """Forecast when the earliest active request finishes."""
-        if not state.active:
-            return state.now
-        step = state.step_time(len(state.active))
-        fewest = min(self.estimate_remaining(a) for a in state.active)
-        if state.next_step_end is None:  # no iteration in progress
-            return state.now + fewest * step
-        return state.next_step_end + max(fewest - 1, 0) * step
+        times = forecast_finish_times(state.active, self.estimate_remaining, state.now,
+                                      state.next_step_end, state.step_time)
+        return times[0] if times else state.now
 
     def decide(self, state: ControllerState) -> Decision:
         if not _can_copy(state):
@@ -137,6 +180,14 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_HISTORY = REPO_ROOT / "traces" / "mooncake_conv_history.csv"
 
 
+def load_predictor_table(history_path=None, generation_cap=None) -> RemainingLengthTable:
+    """Unset arguments fall back to KV_STAGING_PREDICTOR_HISTORY / KV_STAGING_GENERATION_CAP."""
+    env = os.environ
+    history_path = history_path or env.get("KV_STAGING_PREDICTOR_HISTORY", DEFAULT_HISTORY)
+    generation_cap = generation_cap or int(env.get("KV_STAGING_GENERATION_CAP", 512))
+    return RemainingLengthTable.from_trace(history_path, generation_cap)
+
+
 class DecodeTimedPredicted(DecodeTimed):
     """
     Decode-timed with estimated remaining lengths: a median lookup table built
@@ -150,15 +201,77 @@ class DecodeTimedPredicted(DecodeTimed):
     """
 
     def __init__(self, history_path=None, generation_cap=None, margin_copies=None):
-        env = os.environ
-        history_path = history_path or env.get("KV_STAGING_PREDICTOR_HISTORY", DEFAULT_HISTORY)
-        generation_cap = generation_cap or int(env.get("KV_STAGING_GENERATION_CAP", 512))
         if margin_copies is None:
-            margin_copies = float(env.get("KV_STAGING_PREDICTOR_MARGIN", 0))
+            margin_copies = float(os.environ.get("KV_STAGING_PREDICTOR_MARGIN", 0))
         super().__init__(margin_copies=margin_copies)
-        self.table = RemainingLengthTable.from_trace(history_path, generation_cap)
+        self.table = load_predictor_table(history_path, generation_cap)
         # Distinct name per margin so event logs from a margin sweep stay apart.
         self.name = f"decode_timed_predicted_m{margin_copies:g}"
+
+    def estimate_remaining(self, active: ActiveRequest) -> float:
+        return self.table.estimate(active.generated_tokens)
+
+
+class AdmissionPull(BufferedPull):
+    """
+    Admission-triggered pull (DistServe-style): keep each request's KV on its
+    prefill GPU until its decode slot is close, then send it so it arrives just
+    in time. Copy rule is buffered pull's; only the network behavior differs.
+
+    Network rule: forecast when each decode slot frees, skip the slots that
+    requests already past the network will take, and match the rest to waiting
+    transfers in queue order. A transfer gets weight 1 once
+        slot_time - bytes_remaining / link_bandwidth - margin <= now
+    and weight 0 (paused) before that. The send-time estimate assumes the
+    transfer gets the full link; when several are sending at once they share
+    it, so they can arrive a little late.
+
+    Subclasses supply estimate_remaining(), like DecodeTimed.
+    """
+
+    def __init__(self, margin: float = 0.0):
+        self.margin = margin  # seconds
+
+    @abstractmethod
+    def estimate_remaining(self, active: ActiveRequest) -> float:
+        """Tokens left for this request, counting the in-progress iteration."""
+
+    def network_weights(self, state: NetworkState) -> dict[int, float]:
+        finish = forecast_finish_times(state.active, self.estimate_remaining, state.now,
+                                       state.next_step_end, state.step_time)
+        slots = sorted([state.now] * state.free_slots + finish)[state.queued_ahead:]
+        weights = {}
+        for k, transfer in enumerate(state.transfers):
+            if k >= len(slots):   # no slot in sight for this one yet
+                weights[transfer.request_id] = 0.0
+                continue
+            send_at = slots[k] - transfer.bytes_remaining / state.link_bandwidth - self.margin
+            weights[transfer.request_id] = 1.0 if send_at <= state.now + TIME_EPS else 0.0
+        return weights
+
+
+class AdmissionPullOracle(AdmissionPull):
+    """Admission pull with each active request's true remaining length."""
+    name = "admission_pull_oracle"
+    uses_true_remaining_tokens = True
+
+    def estimate_remaining(self, active: ActiveRequest) -> float:
+        if active.true_remaining_tokens is None:
+            raise ValueError("oracle needs true_remaining_tokens; enable it in the simulator")
+        return active.true_remaining_tokens
+
+
+class AdmissionPullPredicted(AdmissionPull):
+    """
+    Admission pull with estimated remaining lengths from the history trace.
+    Reads KV_STAGING_PREDICTOR_HISTORY / KV_STAGING_GENERATION_CAP like
+    DecodeTimedPredicted.
+    """
+    name = "admission_pull_predicted"
+
+    def __init__(self, history_path=None, generation_cap=None, margin: float = 0.0):
+        super().__init__(margin)
+        self.table = load_predictor_table(history_path, generation_cap)
 
     def estimate_remaining(self, active: ActiveRequest) -> float:
         return self.table.estimate(active.generated_tokens)
