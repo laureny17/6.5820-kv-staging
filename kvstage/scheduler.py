@@ -5,12 +5,12 @@ from functools import partial
 from splitwise_sim import utils
 from splitwise_sim.flow import Flow
 from splitwise_sim.scheduler import KVRoundRobinScheduler
-from splitwise_sim.simulator import clock
+from splitwise_sim.simulator import clock, schedule_event
 from kvstage.controller import DirectCopyController, StagedCopyController
 from kvstage.event_log import StagingEventLog
 from kvstage.interface import WakeReason
 from kvstage.memory import DecodePagePool
-from kvstage.transfer import KVFlowKind, PagedKVFlow, SharedTransferLink
+from kvstage.transfer import GroupCopy, GroupIngress, KVFlowKind, PagedKVFlow, SharedTransferLink
 
 
 class CPUStagingBuffer:
@@ -62,10 +62,11 @@ class KVStagingScheduler(KVRoundRobinScheduler):
             raise ValueError("GPU KV budget must be positive")
         self.decode_page_pools = {}
         self.direct = copy_policy.uses_direct_path
+        self.progressive = copy_policy.uses_progressive_prefill
         self.network = SharedTransferLink(
             "StagingNetwork", self.transfer_bandwidth,
             max_flows=float("inf") if share_network_bandwidth else 1,
-            can_bypass=(lambda flow: flow.has_reservation) if self.direct else None,
+            can_bypass=(lambda flow: flow.has_reservation) if self.direct or self.progressive else None,
         )
         self.events = StagingEventLog(copy_policy.name)
         if self.direct:
@@ -135,6 +136,9 @@ class KVStagingScheduler(KVRoundRobinScheduler):
             request.dag.add_edge(prompt_task, flow)
             request.dag.add_edge(flow, token_task)
             return
+        if self.progressive:
+            self.add_progressive_transfer(prompt_task, token_task, page_pool, int(size))
+            return
         if size > self.cpu_buffer.max_memory:
             raise ValueError(
                 f"Request {request.request_id} needs {size} CPU staging bytes, "
@@ -157,3 +161,36 @@ class KVStagingScheduler(KVRoundRobinScheduler):
         request.dag.add_edge(prompt_task, ingress)
         request.dag.add_edge(ingress, copy)
         request.dag.add_edge(copy, token_task)
+
+    def add_progressive_transfer(self, prompt, decode, pool, size):
+        request = prompt.request
+        group_bytes, remainder = divmod(size, 4)
+        if group_bytes + bool(remainder) > self.cpu_buffer.max_memory:
+            raise ValueError(f"Request {request.request_id} needs more CPU staging space than the buffer holds")
+
+        request.dag.remove_edge(prompt, decode)
+        ingresses = []
+        for group in range(4):
+            transfer = dict(size=group_bytes + (group < remainder), page_pool=pool,
+                            generation_cap=self.generation_cap)
+            ingress = request.create_flow(KVFlowKind.KVCacheIngress, factory=GroupIngress,
+                                          src=prompt.instance, dest=self.cpu_buffer, **transfer)
+            copy = request.create_flow(KVFlowKind.KVCacheStagingCopy, factory=GroupCopy,
+                                       src=self.cpu_buffer, dest=decode.instance, **transfer)
+            ingress.link = self.network
+            ingress.notify = True
+            copy.link = self.pcie
+            request.dag.add_edge(ingress, copy)
+            request.dag.add_edge(copy, decode)
+            ingresses.append(ingress)
+
+        # The last group is released by prefill completion. The other groups
+        # enter the same network at the quarter points of the prefill iteration.
+        request.dag.add_edge(prompt, ingresses[-1])
+        request.flow_node = copy
+        prompt.on_start = partial(self.release_early_groups, prompt, ingresses[:-1])
+
+    def release_early_groups(self, prompt, ingresses):
+        for group, ingress in enumerate(ingresses, 1):
+            schedule_event(prompt.instance.iteration_duration * group / 4,
+                           partial(prompt.executor.submit_flow, ingress))

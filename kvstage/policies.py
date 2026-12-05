@@ -125,6 +125,13 @@ class BufferedPullSmallestFirst(SmallestFirstNetwork, BufferedPull):
     name = "buffered_pull_smallest_first"
 
 
+class ProgressivePrefill(EagerStaged):
+    """Eager copying of KV released by four groups during prefill."""
+
+    name = "progressive_prefill"
+    uses_progressive_prefill = True
+
+
 class DecodeTimed(CopyPolicy):
     """
     If a decode slot is open, copy now (same as pull). If the batch is full,

@@ -40,6 +40,38 @@ class PagedKVFlow(Flow):
             self.page_pool.reserve(self.request, self.generation_cap)
 
 
+@dataclass(kw_only=True, eq=False)
+class GroupIngress(Flow):
+    page_pool: 'DecodePagePool'
+    generation_cap: int
+
+    @property
+    def has_reservation(self):
+        return self.request in self.page_pool.allocations
+
+    @property
+    def allocation_bytes(self):
+        return self.size
+
+    def can_start(self):
+        return super().can_start() and (
+            self.has_reservation or self.page_pool.can_stage(self.request, self.generation_cap)
+        )
+
+    def reserve_destination(self):
+        # Commit GPU pages before occupying CPU space so admitted groups can always drain.
+        if not self.has_reservation:
+            self.page_pool.reserve(self.request, self.generation_cap)
+        super().reserve_destination()
+
+
+@dataclass(kw_only=True, eq=False)
+class GroupCopy(PagedKVFlow):
+    @property
+    def allocation_bytes(self):
+        return self.size
+
+
 class SharedTransferLink:
     """Share bandwidth by policy weight, defaulting to equal shares.
 
@@ -127,7 +159,12 @@ class SharedTransferLink:
         self.pending = paused
 
     def refresh_rates(self):
-        weights = {key: self.weight(flow) for key, (flow, _) in self.active.items()}
+        groups = {}
+        for flow, _ in self.active.values():
+            request_id = flow.request.request_id
+            groups[request_id] = groups.get(request_id, 0) + 1
+        weights = {key: self.weight(flow) / groups[flow.request.request_id]
+                   for key, (flow, _) in self.active.items()}
         largest = max(weights.values(), default=0.)
         scaled = {key: weight / largest for key, weight in weights.items()} if largest else weights
         total = sum(scaled.values())

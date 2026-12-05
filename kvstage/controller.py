@@ -25,10 +25,10 @@ class StagedCopyController:
             return self.pcie.pending[0], None
         if self.network.active:
             ingress, _ = next(iter(self.network.active.values()))
-            return ingress.request.flow_node, ingress
+            return next(ingress.request.successors(ingress)), ingress
         if self.network.pending:
             ingress = self.network.pending[0]
-            return ingress.request.flow_node, ingress
+            return next(ingress.request.successors(ingress)), ingress
         return None, None
 
     def decode_context(self, instance, pool):
@@ -61,7 +61,7 @@ class StagedCopyController:
             now=clock(), reason=reason, link_bandwidth=self.network.bandwidth,
             transfers=tuple(PendingTransfer(int(flow.request.request_id), int(flow.size),
                                             ceil(self.network.remaining_bytes(flow)),
-                                            flow.request.metrics.prompt_end_timestamp)
+                                            flow.metrics.arrival_timestamp)
                             for flow in flows),
             active=active, free_slots=free_slots,
             cpu_buffer_free=int(buffer.max_memory - buffer.memory) if buffer is not None else 0,
@@ -95,7 +95,7 @@ class StagedCopyController:
             next_request=QueuedRequest(
                 request_id=int(request.request_id), prompt_tokens=int(request.prompt_size),
                 kv_bytes=kv_bytes, kv_bytes_in_cpu=max(0, bytes_in_cpu),
-                pages_needed=pool.pages_for(request, 1),
+                pages_needed=0 if copy.has_reservation else pool.pages_for(request, 1),
                 est_copy_time=kv_bytes / (self.pcie or self.network).bandwidth,
                 est_kv_ready_time=ready_time,
                 kv_location=KVLocation.CPU if self.pcie is not None else KVLocation.PREFILL_GPU,
@@ -111,6 +111,8 @@ class StagedCopyController:
 
     def wake(self, reason):
         self.update_network(reason)
+        if self.policy.uses_progressive_prefill:
+            self.network.start_pending()
         if self.timer is not None:
             cancel_event(self.timer)
             self.timer = None

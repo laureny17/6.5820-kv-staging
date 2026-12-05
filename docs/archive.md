@@ -43,3 +43,7 @@
 ## Prefill memory pressure at 8,192-token prompts
 
 **2026-12-05 · Observed in the pilot.** Both policies logged prefill memory warnings with every prompt set to 8,192 tokens. No such warnings appeared at 2,048 or 4,096 tokens. All runs drained. The long-prompt results include both prefill and transfer effects.
+
+## Progressive prefill reservation model
+
+The four-group approximation commits the full destination allocation before the first group's network ingress. This prevents a circular wait between reserved CPU space and unavailable GPU pages. The early reservation increases staged GPU memory-time and should be explicit when comparing with whole-request eager staging. Group-level events retain timing detail, and the whole-request wait breakdown is omitted for this path.

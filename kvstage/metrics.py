@@ -37,11 +37,13 @@ def summarize(events, slo_seconds=None):
     waits = dict.fromkeys([reason.value for reason in DeferReason] + ["fifo_wait"], 0.)
     staged_byte_seconds = 0.
     eligible = completed = 0
+    progressive = False
     for rows in requests.values():
         times = {row["event"]: float(row["t"]) for row in rows if row["event"] != EventType.COPY_DEFERRED.value}
         arrival = times[EventType.ARRIVE.value]
         detail = next(row["detail"] for row in rows if row["event"] == EventType.ARRIVE.value)
         config = json.loads(detail or "{}")
+        progressive |= config.get("progressive", False)
         eligible += config.get("output_tokens", 2) > 1
         completed += EventType.COMPLETE.value in times
         first = times.get(EventType.FIRST_DECODE_TOKEN.value)
@@ -50,7 +52,11 @@ def summarize(events, slo_seconds=None):
 
         prefill_end = times.get(EventType.PREFILL_END.value)
         net_end = times.get(EventType.NET_END.value)
-        if config.get("direct"):
+        if config.get("progressive"):
+            # Groups can copy before all KV arrives. Only whole-request policies
+            # have a single post-ingress FIFO/PCIe wait interval.
+            wait_start = None
+        elif config.get("direct"):
             wait_start = prefill_end
             copy_start = times.get(EventType.NET_START.value, horizon)
             if EventType.NET_START.value in times:
@@ -58,7 +64,7 @@ def summarize(events, slo_seconds=None):
         else:
             wait_start = net_end
             copy_start = times.get(EventType.PCIE_START.value, horizon)
-        if prefill_end is not None and not config.get("direct"):
+        if prefill_end is not None and not (config.get("direct") or config.get("progressive")):
             waits[DeferReason.KV_NOT_READY.value] += (horizon if net_end is None else net_end) - prefill_end
         if wait_start is not None:
             last, reason = wait_start, "fifo_wait"
@@ -89,7 +95,7 @@ def summarize(events, slo_seconds=None):
         "staged_gpu_gb_seconds": staged_byte_seconds / 1e9,
         "decode_idle_slot_seconds": idle_slots,
         "decode_idle_slot_fraction": idle_slots / total_slots if total_slots else None,
-        "copy_wait_request_seconds": waits,
+        "copy_wait_request_seconds": None if progressive else waits,
     }
 
 

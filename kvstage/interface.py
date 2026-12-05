@@ -177,6 +177,7 @@ class CopyPolicy(ABC):
     uses_true_remaining_tokens: bool = False
     requires_decode_slot: bool = False
     uses_direct_path: bool = False
+    uses_progressive_prefill: bool = False
 
     @abstractmethod
     def decide(self, state: ControllerState) -> Decision:
@@ -213,6 +214,11 @@ class EventType(Enum):
                                          # bytes = new rate in bytes/s
     PCIE_START = "pcie_start"
     PCIE_END = "pcie_end"
+    NET_GROUP_READY = "net_group_ready"
+    NET_GROUP_START = "net_group_start"
+    NET_GROUP_END = "net_group_end"
+    PCIE_GROUP_START = "pcie_group_start"
+    PCIE_GROUP_END = "pcie_group_end"
     DECODE_ADMIT = "decode_admit"
     FIRST_DECODE_TOKEN = "first_decode_token"
     COMPLETE = "complete"

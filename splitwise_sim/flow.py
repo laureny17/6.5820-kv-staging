@@ -61,11 +61,15 @@ class Flow(Node):
     def memory(self):
         return 0
 
+    @property
+    def allocation_bytes(self):
+        return self.request.memory
+
     def can_start(self):
-        return self.dest.memory + self.request.memory <= self.dest.max_memory
+        return self.dest.memory + self.allocation_bytes <= self.dest.max_memory
 
     def reserve_destination(self):
-        self.dest.alloc_memory(self.request, self.request.memory)
+        self.dest.alloc_memory(self.request, self.allocation_bytes)
 
     def run(self):
         super().run()
@@ -75,7 +79,7 @@ class Flow(Node):
         super().complete()
 
         # manage memory
-        self.src.free_memory(self.request, self.request.memory)
+        self.src.free_memory(self.request, self.allocation_bytes)
 
     @classmethod
     def from_type(cls, flow_type, **kwargs):
