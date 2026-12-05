@@ -66,3 +66,17 @@ def test_latency_figure_is_written(tmp_path):
     from tools.analyze_results import plot_latency
     out = plot_latency(summary(), tmp_path / "latency_p50.png")
     assert out.exists() and out.stat().st_size > 10_000
+
+
+def test_wait_breakdown_per_request_when_counts_known():
+    df = summary().assign(requests_arrived=10)
+    long = wait_breakdown(df)
+    row = long[(long["policy"] == "BufferedPull") & (long["gpu_budget_gib"] == 160)
+               & (long["reason"] == "no free GPU pages")]
+    assert row["seconds_per_request"].item() == pytest.approx(0.1)   # 1 s over 10 requests
+
+
+def test_waits_figure_is_written(tmp_path):
+    from tools.analyze_results import plot_waits
+    out = plot_waits(summary().assign(requests_arrived=10), tmp_path / "waits.png")
+    assert out.exists() and out.stat().st_size > 10_000

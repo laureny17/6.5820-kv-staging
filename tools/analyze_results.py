@@ -70,13 +70,18 @@ def share_of_oracle_gain(df, metric="first_decode_token_p50_s", baseline="Buffer
 
 def wait_breakdown(df) -> pd.DataFrame:
     """
-    Long table of request-seconds spent waiting, one row per run and reason,
-    with readable reason names. Reasons missing from the summary are skipped.
+    Long table of time spent waiting, one row per run and reason, with readable
+    reason names. Reasons missing from the summary are skipped. If the summary
+    has requests_arrived, adds seconds_per_request (average wait per request).
     """
     present = [c for c in WAIT_REASONS if c in df.columns]
-    long = df.melt(id_vars=CONDITION + ["policy"], value_vars=present,
+    ids = CONDITION + ["policy"] + (["requests_arrived"] if "requests_arrived" in df else [])
+    long = df.melt(id_vars=ids, value_vars=present,
                    var_name="reason", value_name="request_seconds")
     long["reason"] = long["reason"].map(WAIT_REASONS)
+    if "requests_arrived" in long:
+        long["seconds_per_request"] = long["request_seconds"] / long["requests_arrived"]
+        long = long.drop(columns="requests_arrived")
     return long
 
 
@@ -97,9 +102,13 @@ POLICY_LABELS = {
     "AdmissionPullPredicted": "Admission pull (predicted)",
 }
 
-# Reference palette, light mode (single series, so no categorical set needed).
+# Muted report palette, light mode
 INK, INK_SECONDARY, GRID, SURFACE = "#191919", "#666666", "#e6e6e6", "#ffffff"
-BAR_COLOR = "#257de0"
+PALETTE = ["#3963a1", "#33a6a0", "#853e69", "#739346", "#8b6fba", "#caaf59"]
+BAR_COLOR = PALETTE[0]
+
+# One fixed color per wait reason, in WAIT_REASONS order.
+REASON_COLORS = dict(zip(WAIT_REASONS.values(), PALETTE))
 
 METRIC_TITLES = {
     "first_decode_token_p50_s": "Median time to first decode token",
@@ -166,6 +175,69 @@ def plot_latency(df, out_path, metric="first_decode_token_p50_s", baseline="Buff
     return out_path
 
 
+def plot_waits(df, out_path):
+    """
+    Small multiples of where requests waited: rows are GPU KV budgets, columns
+    are load levels, one stacked bar per policy split by wait reason (average
+    seconds per request). Panels have independent x scales.
+    """
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Patch
+
+    long = wait_breakdown(df)
+    value = "seconds_per_request" if "seconds_per_request" in long else "request_seconds"
+    budgets = sorted(df["gpu_budget_gib"].unique(), reverse=True)
+    rates = sorted(df["arrival_multiplier"].unique())
+    policies = policy_order(df["policy"])
+    reasons = [r for r in WAIT_REASONS.values() if r in set(long["reason"])]
+    y = list(range(len(policies)))
+
+    fig, axes = plt.subplots(len(budgets), len(rates), squeeze=False, sharey=True,
+                             figsize=(3.4 * len(rates) + 2.4,
+                                      0.28 * len(policies) * len(budgets) + 1.8))
+    fig.patch.set_facecolor(SURFACE)
+    for i, budget in enumerate(budgets):
+        for j, rate in enumerate(rates):
+            ax = axes[i][j]
+            cell = long[(long["gpu_budget_gib"] == budget) & (long["arrival_multiplier"] == rate)]
+            table = cell.pivot_table(index="policy", columns="reason", values=value,
+                                     aggfunc="sum").reindex(index=policies, columns=reasons)
+            left = pd.Series(0.0, index=policies)
+            for reason in reasons:
+                widths = table[reason].fillna(0)
+                # White edges give the 2px-style surface gap between segments.
+                ax.barh(y, widths, left=left, height=0.55, color=REASON_COLORS[reason],
+                        edgecolor=SURFACE, linewidth=0.8, zorder=2)
+                left += widths
+            load = LOAD_LEVELS.get(rate, f"{rate:g}x")
+            ax.set_title(f"{budget:g} GiB · {load} ({rate:g}×)", fontsize=9, color=INK, loc="left")
+            ax.grid(axis="x", color=GRID, linewidth=0.8, zorder=0)
+            ax.set_axisbelow(True)
+            for side in ("top", "right", "left"):
+                ax.spines[side].set_visible(False)
+            ax.spines["bottom"].set_color(GRID)
+            ax.tick_params(colors=INK_SECONDARY, labelsize=8, length=0)
+            ax.set_xlim(left=0)
+            if i == len(budgets) - 1:
+                unit = "seconds per request" if value == "seconds_per_request" else "request-seconds"
+                ax.set_xlabel(unit, fontsize=8, color=INK_SECONDARY)
+        axes[i][0].set_yticks(y, [POLICY_LABELS.get(p, p) for p in policies], fontsize=8, color=INK)
+    axes[0][0].invert_yaxis()
+
+    fig.legend(handles=[Patch(color=REASON_COLORS[r], label=r) for r in reasons],
+               loc="upper left", ncol=len(reasons), frameon=False, fontsize=8,
+               bbox_to_anchor=(0.01, 0.995), labelcolor=INK)
+    fig.suptitle("Where requests waited before their KV reached the GPU\n"
+                 "x-axis scale differs per panel", x=0.01, y=1.06, ha="left",
+                 fontsize=10, color=INK)
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=200, bbox_inches="tight", facecolor=SURFACE)
+    plt.close(fig)
+    return out_path
+
+
 def main(argv=None):
     import argparse
     from pathlib import Path
@@ -180,6 +252,7 @@ def main(argv=None):
     for metric, name in (("first_decode_token_p50_s", "latency_p50.png"),
                          ("first_decode_token_p99_s", "latency_p99.png")):
         print(plot_latency(df, out / name, metric=metric))
+    print(plot_waits(df, out / "waits.png"))
 
 
 if __name__ == "__main__":
