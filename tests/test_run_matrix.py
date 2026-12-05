@@ -46,6 +46,19 @@ def test_policy_spec_can_set_predictor_margin():
         "DecodeTimedPredicted", {"KV_STAGING_PREDICTOR_MARGIN": "0.5"})
 
 
+def test_fifo_option_turns_off_network_sharing():
+    assert parse_policy("BufferedPull+fifo") == (
+        "BufferedPull", {"KV_STAGING_SHARE_NETWORK_BANDWIDTH": "false"})
+    assert parse_policy("DecodeTimedPredicted@0.5+fifo") == (
+        "DecodeTimedPredicted", {"KV_STAGING_PREDICTOR_MARGIN": "0.5",
+                                 "KV_STAGING_SHARE_NETWORK_BANDWIDTH": "false"})
+
+
+def test_unknown_option_is_rejected():
+    with pytest.raises(ValueError, match="only \\+fifo"):
+        parse_policy("BufferedPull+lifo")
+
+
 def test_build_run_sets_budget_policy_and_paths(tmp_path):
     command, env, run_dir = build_run("t.csv", 40, 0.6, "DecodeTimedPredicted@1",
                                       slots=4, out_dir=tmp_path, overrides=["seed=1"])

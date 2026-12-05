@@ -8,7 +8,7 @@ prompt_processors: ["h100-80gb"]
 token_processors: ["a100-80gb"]
 transfer_bandwidth: ${oc.decode:${oc.env:KV_STAGING_NETWORK_BANDWIDTH_GIBPS,25}}
 pcie_bandwidth: ${oc.decode:${oc.env:KV_STAGING_PCIE_BANDWIDTH_GIBPS,32}}
-share_network_bandwidth: true
+share_network_bandwidth: ${oc.decode:${oc.env:KV_STAGING_SHARE_NETWORK_BANDWIDTH,true}}
 cpu_buffer_gib: ${oc.decode:${oc.env:KV_STAGING_CPU_BUFFER_GIB,64}}
 page_tokens: ${oc.decode:${oc.env:KV_STAGING_PAGE_TOKENS,16}}
 generation_cap: ${oc.decode:${oc.env:KV_STAGING_GENERATION_CAP,512}}
