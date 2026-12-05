@@ -103,3 +103,10 @@ def test_skips_rates_that_would_run_past_end_time(tmp_path, capsys):
     out = capsys.readouterr()
     assert len(out.out.strip().splitlines()) == 1  # only the 1x run
     assert "SKIPPING  40 GiB, 1e-05x" in out.err
+
+
+def test_summary_row_without_wait_breakdown():
+    metrics = {"requests_completed": 10, "copy_wait_request_seconds": None}
+    row = summary_row(160, 1.0, "ProgressivePrefill", metrics, requests_in_trace=10)
+    assert row["requests_completed"] == 10
+    assert not any(key.endswith("_request_seconds") for key in row)

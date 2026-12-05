@@ -104,7 +104,9 @@ def summary_row(budget, multiplier, spec, metrics, requests_in_trace=None):
     """One summary CSV row, with column names matching the earlier pilot CSVs."""
     row = {"gpu_budget_gib": budget, "arrival_multiplier": multiplier, "policy": spec,
            "requests_in_trace": requests_in_trace}
-    waits = metrics.pop("copy_wait_request_seconds", {})
+    # None when the breakdown isn't defined (e.g. progressive prefill, where a
+    # request's four KV groups wait for different things at once).
+    waits = metrics.pop("copy_wait_request_seconds", None) or {}
     row.update(metrics)
     row.update({f"{reason}_request_seconds": seconds for reason, seconds in waits.items()})
     return row
