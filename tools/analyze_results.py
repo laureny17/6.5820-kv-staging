@@ -95,6 +95,7 @@ POLICY_LABELS = {
     "DirectPush": "Direct push",
     "BufferedPull": "Buffered pull",
     "EagerStaged": "Eager staged",
+    "ProgressivePrefill": "Progressive prefill (4 groups)",
     "DecodeTimedOracle": "Decode-timed (oracle)",
     "DecodeTimedPredicted@0": "Decode-timed (predicted, margin 0)",
     "DecodeTimedPredicted@0.5": "Decode-timed (predicted, margin 0.5)",
