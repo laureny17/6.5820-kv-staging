@@ -125,68 +125,119 @@ def policy_order(policies):
     return known + sorted(set(policies) - set(known))
 
 
+# Paper layout: full text width of a two-column paper, 8 pt text to sit
+# comfortably next to 10 pt body text. Titles and notes belong in the LaTeX
+# caption, so figures carry only panel labels, axes, and a legend.
+FIG_WIDTH = 7.0
+
+
+def paper_style():
+    """Matplotlib settings shared by every figure (Times-style serif text)."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    plt.rcParams.update({
+        "font.family": "serif",
+        "font.serif": ["Times New Roman", "Times", "STIXGeneric", "DejaVu Serif"],
+        "mathtext.fontset": "stix",
+        "font.size": 8,
+        "axes.titlesize": 8.5,
+        "axes.titleweight": "normal",
+        "axes.titlelocation": "left",
+        "axes.titlepad": 5,
+        "axes.labelsize": 8,
+        "axes.labelcolor": INK_SECONDARY,
+        "axes.edgecolor": GRID,
+        "axes.spines.top": False,
+        "axes.spines.right": False,
+        "xtick.labelsize": 7.5,
+        "ytick.labelsize": 7.5,
+        "xtick.color": INK_SECONDARY,
+        "ytick.color": INK_SECONDARY,
+        "xtick.major.size": 0,
+        "ytick.major.size": 0,
+        "legend.fontsize": 7.5,
+        "legend.frameon": False,
+        "text.color": INK,
+        "figure.facecolor": SURFACE,
+    })
+    return plt
+
+
+def top_legend(fig, axes, handles, top=0.94, ncol=None):
+    """Legend above the first panel, left-aligned with the plot area."""
+    fig.tight_layout(rect=(0, 0, 1, top))
+    x0 = axes[0][0].get_position().x0
+    fig.legend(handles=handles, loc="lower left", bbox_to_anchor=(x0, top),
+               ncol=ncol or len(handles), handlelength=1.6, columnspacing=1.4,
+               borderaxespad=0, labelcolor=INK)
+
+
+def save(fig, out_path):
+    """Write the figure as a 300 dpi PNG and close it."""
+    import matplotlib.pyplot as plt
+    fig.savefig(out_path, dpi=300, bbox_inches="tight")
+    plt.close(fig)
+    return out_path
+
+
+def style_axes(ax, grid_axis="x"):
+    ax.grid(axis=grid_axis, color=GRID, linewidth=0.6, zorder=0)
+    ax.set_axisbelow(True)
+    ax.spines["left"].set_visible(False)
+
+
+def condition_label(budget, rate):
+    return f"{budget:g} GiB, {LOAD_LEVELS.get(rate, f'{rate:g}x')}"
+
+
 def plot_latency(df, out_path, metric="first_decode_token_p50_s", baseline="BufferedPull"):
     """
     Small multiples of one latency metric: rows are GPU KV budgets, columns are
     load levels, one bar per policy, and a dashed line at the baseline's value.
-    Panels have independent x scales because latency spans orders of magnitude.
+    Panels have independent x scales (latency spans orders of magnitude);
+    say so in the caption.
     """
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
+    plt = paper_style()
+    from matplotlib.lines import Line2D
 
     budgets = sorted(df["gpu_budget_gib"].unique(), reverse=True)
     rates = sorted(df["arrival_multiplier"].unique())
     policies = policy_order(df["policy"])
-    labels = [POLICY_LABELS.get(p, p) for p in policies]
     y = list(range(len(policies)))
 
     fig, axes = plt.subplots(len(budgets), len(rates), squeeze=False, sharey=True,
-                             figsize=(3.4 * len(rates) + 2.4,
-                                      0.28 * len(policies) * len(budgets) + 1.4))
-    fig.patch.set_facecolor(SURFACE)
+                             figsize=(FIG_WIDTH, 0.17 * len(policies) * len(budgets) + 0.9))
     for i, budget in enumerate(budgets):
         for j, rate in enumerate(rates):
             ax = axes[i][j]
             cell = df[(df["gpu_budget_gib"] == budget) & (df["arrival_multiplier"] == rate)]
             cell = cell.set_index("policy").reindex(policies)
-            ax.barh(y, cell[metric], height=0.55, color=BAR_COLOR, zorder=2)
+            ax.barh(y, cell[metric], height=0.6, color=BAR_COLOR, zorder=2)
             if baseline in cell.index and pd.notna(cell.loc[baseline, metric]):
                 ax.axvline(cell.loc[baseline, metric], color=INK_SECONDARY,
-                           linestyle=(0, (3, 3)), linewidth=1, zorder=3)
-            load = LOAD_LEVELS.get(rate, f"{rate:g}x")
-            ax.set_title(f"{budget:g} GiB · {load} ({rate:g}×)", fontsize=9, color=INK, loc="left")
-            ax.grid(axis="x", color=GRID, linewidth=0.8, zorder=0)
-            ax.set_axisbelow(True)
-            for side in ("top", "right", "left"):
-                ax.spines[side].set_visible(False)
-            ax.spines["bottom"].set_color(GRID)
-            ax.tick_params(colors=INK_SECONDARY, labelsize=8, length=0)
+                           linestyle=(0, (3, 2)), linewidth=0.8, zorder=3)
+            ax.set_title(condition_label(budget, rate))
+            style_axes(ax)
             ax.set_xlim(left=0)
             if i == len(budgets) - 1:
-                ax.set_xlabel("seconds", fontsize=8, color=INK_SECONDARY)
-        axes[i][0].set_yticks(y, labels, fontsize=8, color=INK)
+                ax.set_xlabel("seconds")
+        axes[i][0].set_yticks(y, [POLICY_LABELS.get(p, p) for p in policies], color=INK)
     axes[0][0].invert_yaxis()  # shared y: flip once so the first policy is on top
 
-    title = METRIC_TITLES.get(metric, metric)
-    fig.suptitle(f"{title}\ndashed line: {POLICY_LABELS.get(baseline, baseline)} · "
-                 "x-axis scale differs per panel",
-                 x=0.01, ha="left", fontsize=10, color=INK)
-    fig.tight_layout()
-    fig.savefig(out_path, dpi=200, bbox_inches="tight", facecolor=SURFACE)
-    plt.close(fig)
-    return out_path
+    top_legend(fig, axes, [Line2D([], [], color=INK_SECONDARY, linestyle=(0, (3, 2)),
+                                  linewidth=0.8, label=f"{POLICY_LABELS.get(baseline, baseline)}")],
+               top=0.95)
+    return save(fig, out_path)
 
 
 def plot_waits(df, out_path):
     """
     Small multiples of where requests waited: rows are GPU KV budgets, columns
     are load levels, one stacked bar per policy split by wait reason (average
-    seconds per request). Panels have independent x scales.
+    seconds per request). Independent x scales; say so in the caption.
     """
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
+    plt = paper_style()
     from matplotlib.patches import Patch
 
     long = wait_breakdown(df)
@@ -198,9 +249,7 @@ def plot_waits(df, out_path):
     y = list(range(len(policies)))
 
     fig, axes = plt.subplots(len(budgets), len(rates), squeeze=False, sharey=True,
-                             figsize=(3.4 * len(rates) + 2.4,
-                                      0.28 * len(policies) * len(budgets) + 1.8))
-    fig.patch.set_facecolor(SURFACE)
+                             figsize=(FIG_WIDTH, 0.17 * len(policies) * len(budgets) + 1.0))
     for i, budget in enumerate(budgets):
         for j, rate in enumerate(rates):
             ax = axes[i][j]
@@ -210,35 +259,21 @@ def plot_waits(df, out_path):
             left = pd.Series(0.0, index=policies)
             for reason in reasons:
                 widths = table[reason].fillna(0)
-                # White edges give the 2px-style surface gap between segments.
-                ax.barh(y, widths, left=left, height=0.55, color=REASON_COLORS[reason],
-                        edgecolor=SURFACE, linewidth=0.8, zorder=2)
+                ax.barh(y, widths, left=left, height=0.6, color=REASON_COLORS[reason],
+                        edgecolor=SURFACE, linewidth=0.5, zorder=2)
                 left += widths
-            load = LOAD_LEVELS.get(rate, f"{rate:g}x")
-            ax.set_title(f"{budget:g} GiB · {load} ({rate:g}×)", fontsize=9, color=INK, loc="left")
-            ax.grid(axis="x", color=GRID, linewidth=0.8, zorder=0)
-            ax.set_axisbelow(True)
-            for side in ("top", "right", "left"):
-                ax.spines[side].set_visible(False)
-            ax.spines["bottom"].set_color(GRID)
-            ax.tick_params(colors=INK_SECONDARY, labelsize=8, length=0)
+            ax.set_title(condition_label(budget, rate))
+            style_axes(ax)
             ax.set_xlim(left=0)
             if i == len(budgets) - 1:
-                unit = "seconds per request" if value == "seconds_per_request" else "request-seconds"
-                ax.set_xlabel(unit, fontsize=8, color=INK_SECONDARY)
-        axes[i][0].set_yticks(y, [POLICY_LABELS.get(p, p) for p in policies], fontsize=8, color=INK)
+                ax.set_xlabel("seconds per request" if value == "seconds_per_request"
+                              else "request-seconds")
+        axes[i][0].set_yticks(y, [POLICY_LABELS.get(p, p) for p in policies], color=INK)
     axes[0][0].invert_yaxis()
 
-    fig.legend(handles=[Patch(color=REASON_COLORS[r], label=r) for r in reasons],
-               loc="upper left", ncol=len(reasons), frameon=False, fontsize=8,
-               bbox_to_anchor=(0.01, 0.995), labelcolor=INK)
-    fig.suptitle("Where requests waited before their KV reached the GPU\n"
-                 "x-axis scale differs per panel", x=0.01, y=1.06, ha="left",
-                 fontsize=10, color=INK)
-    fig.tight_layout()
-    fig.savefig(out_path, dpi=200, bbox_inches="tight", facecolor=SURFACE)
-    plt.close(fig)
-    return out_path
+    top_legend(fig, axes, [Patch(color=REASON_COLORS[r], label=r) for r in reasons],
+               top=0.92, ncol=3)
+    return save(fig, out_path)
 
 
 def place_end_labels(ax, ends, min_gap=0.07):
@@ -255,8 +290,8 @@ def place_end_labels(ax, ends, min_gap=0.07):
     for k in range(1, len(ys)):
         ys[k] = max(ys[k], ys[k - 1] + gap)
     for (y, x, text), label_y in zip(ends, ys):
-        ax.annotate(text, (x, y), xytext=(x + 0.04, label_y), textcoords="data",
-                    va="center", fontsize=8, color=INK)
+        ax.annotate(text, (x, y), xytext=(x + 0.05, label_y), textcoords="data",
+                    va="center", fontsize=7.5, color=INK)
 
 
 def plot_predictor(df, out_path, prefix="DecodeTimedPredicted@", min_rel_gap=0.01):
@@ -264,11 +299,10 @@ def plot_predictor(df, out_path, prefix="DecodeTimedPredicted@", min_rel_gap=0.0
     Share of the oracle's gain over buffered pull that the predicted policy gets,
     against its safety margin. Rows: median and P99. Columns: GPU KV budgets.
     One line per load level. Conditions where the oracle beat pull by less than
-    min_rel_gap of pull's value are left out (no meaningful gain to share).
+    min_rel_gap of pull's value are left out (no meaningful gain to share) and
+    named in the panel label.
     """
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
+    plt = paper_style()
     from matplotlib.lines import Line2D
 
     metrics = [m for m in METRIC_TITLES if m in df]
@@ -277,16 +311,15 @@ def plot_predictor(df, out_path, prefix="DecodeTimedPredicted@", min_rel_gap=0.0
     colors = dict(zip(rates, PALETTE))
 
     fig, axes = plt.subplots(len(metrics), len(budgets), squeeze=False, sharex=True,
-                             figsize=(4.2 * len(budgets) + 1.4, 3.0 * len(metrics) + 1.0))
-    fig.patch.set_facecolor(SURFACE)
+                             figsize=(FIG_WIDTH, 2.1 * len(metrics) + 0.6))
     for i, metric in enumerate(metrics):
         share = share_of_oracle_gain(df, metric=metric, min_rel_gap=min_rel_gap)
         share = share[share["policy"].str.startswith(prefix)].copy()
         share["margin"] = share["policy"].str[len(prefix):].str.split("+").str[0].astype(float)
         for j, budget in enumerate(budgets):
             ax = axes[i][j]
-            ax.axhline(0, color=INK_SECONDARY, linewidth=1, zorder=1)
-            ax.axhline(1, color=INK_SECONDARY, linewidth=1, linestyle=(0, (3, 3)), zorder=1)
+            ax.axhline(0, color=INK_SECONDARY, linewidth=0.8, zorder=1)
+            ax.axhline(1, color=INK_SECONDARY, linewidth=0.8, linestyle=(0, (3, 2)), zorder=1)
             skipped, ends = [], []
             for rate in rates:
                 line = share[(share["gpu_budget_gib"] == budget)
@@ -297,40 +330,30 @@ def plot_predictor(df, out_path, prefix="DecodeTimedPredicted@", min_rel_gap=0.0
                     skipped.append(load)
                     continue
                 ax.plot(line["margin"], line["share_of_oracle_gain"], color=colors[rate],
-                        linewidth=2, solid_capstyle="round", zorder=2)
-                ax.scatter(line["margin"], line["share_of_oracle_gain"], s=40, color=colors[rate],
-                           edgecolor=SURFACE, linewidth=1.5, zorder=3)
+                        linewidth=1.5, solid_capstyle="round", zorder=2)
+                ax.scatter(line["margin"], line["share_of_oracle_gain"], s=22, color=colors[rate],
+                           edgecolor=SURFACE, linewidth=1, zorder=3)
                 ends.append((line["share_of_oracle_gain"].iloc[-1], line["margin"].iloc[-1], load))
             place_end_labels(ax, ends)
-            title = f"{METRIC_TITLES[metric].split(' time')[0]} · {budget:g} GiB"
+            label = f"{METRIC_TITLES[metric].split(' time')[0]}, {budget:g} GiB"
             if skipped:
-                title += f"\n(no oracle gain at {', '.join(skipped)})"
-            ax.set_title(title, fontsize=9, color=INK, loc="left")
-            ax.grid(axis="y", color=GRID, linewidth=0.8, zorder=0)
-            for side in ("top", "right", "left"):
-                ax.spines[side].set_visible(False)
-            ax.spines["bottom"].set_color(GRID)
-            ax.tick_params(colors=INK_SECONDARY, labelsize=8, length=0)
+                label += f" (no oracle gain: {', '.join(skipped)})"
+            ax.set_title(label)
+            style_axes(ax, grid_axis="y")
             ax.set_xticks([0, 0.5, 1])
-            ax.set_xlim(-0.1, 1.35)
+            ax.set_xlim(-0.1, 1.4)
             if i == len(metrics) - 1:
-                ax.set_xlabel("safety margin (copy times)", fontsize=8, color=INK_SECONDARY)
+                ax.set_xlabel("safety margin (copy times)")
             if j == 0:
-                ax.set_ylabel("share of oracle gain", fontsize=8, color=INK_SECONDARY)
+                ax.set_ylabel("share of oracle gain")
 
-    handles = [Line2D([], [], color=colors[r], linewidth=2, marker="o", markersize=6,
+    handles = [Line2D([], [], color=colors[r], linewidth=1.5, marker="o", markersize=4.5,
                       markeredgecolor=SURFACE, label=LOAD_LEVELS.get(r, f"{r:g}x")) for r in rates]
-    handles += [Line2D([], [], color=INK_SECONDARY, linewidth=1, label="0 = buffered pull"),
-                Line2D([], [], color=INK_SECONDARY, linewidth=1, linestyle=(0, (3, 3)),
-                       label="1 = oracle")]
-    fig.legend(handles=handles, loc="upper left", ncol=len(handles), frameon=False, fontsize=8,
-               bbox_to_anchor=(0.01, 0.995), labelcolor=INK)
-    fig.suptitle("How much of the oracle's improvement the predicted policy captures",
-                 x=0.01, y=1.04, ha="left", fontsize=10, color=INK)
-    fig.tight_layout()
-    fig.savefig(out_path, dpi=200, bbox_inches="tight", facecolor=SURFACE)
-    plt.close(fig)
-    return out_path
+    handles += [Line2D([], [], color=INK_SECONDARY, linewidth=0.8, label="buffered pull (0)"),
+                Line2D([], [], color=INK_SECONDARY, linewidth=0.8, linestyle=(0, (3, 2)),
+                       label="oracle (1)")]
+    top_legend(fig, axes, handles, top=0.93)
+    return save(fig, out_path)
 
 
 NETWORK_RULES = ["BufferedPull+fifo", "BufferedPullSmallestFirst",
@@ -344,11 +367,9 @@ def plot_network(df, out_path, baseline="BufferedPull", rules=NETWORK_RULES, cli
     median and P99. Rows are rules; columns are budget x load. Each cell prints
     the percent change in latency vs the baseline. Cell color is a diverging
     scale (blue = faster, plum = slower, light gray = about the same),
-    saturating at +/-clip percent.
+    saturating at +/-clip percent; explain it in the caption.
     """
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
+    plt = paper_style()
     from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
 
     metrics = [m for m in METRIC_TITLES if m in df]
@@ -360,8 +381,7 @@ def plot_network(df, out_path, baseline="BufferedPull", rules=NETWORK_RULES, cli
     norm = TwoSlopeNorm(vmin=-clip, vcenter=0, vmax=clip)
 
     fig, axes = plt.subplots(len(metrics), 1, squeeze=False,
-                             figsize=(1.05 * len(columns) + 2.6, (0.5 * len(rules) + 1.1) * len(metrics)))
-    fig.patch.set_facecolor(SURFACE)
+                             figsize=(FIG_WIDTH, (0.3 * len(rules) + 0.75) * len(metrics)))
     for i, metric in enumerate(metrics):
         ax = axes[i][0]
         change = change_vs_baseline(df, metric, baseline).set_index(
@@ -373,36 +393,24 @@ def plot_network(df, out_path, baseline="BufferedPull", rules=NETWORK_RULES, cli
                 if pd.isna(value):
                     text, ink = "–", INK_SECONDARY
                 else:
-                    text = "0%" if round(value) == 0 else f"{value:+.0f}%"
+                    text = "0%" if round(value) == 0 else f"{value:+.0f}%".replace("-", "−")
                     ink = SURFACE if abs(value) > 0.6 * clip else INK
-                ax.text(x, y, text, ha="center", va="center", fontsize=8, color=ink)
-        # Thin white lines between cells; a wider gap between the two budgets.
+                ax.text(x, y, text, ha="center", va="center", fontsize=7.5, color=ink)
         ax.set_xticks([x - 0.5 for x in range(1, len(columns))], minor=True)
         ax.set_yticks([y - 0.5 for y in range(1, len(rules))], minor=True)
-        ax.grid(which="minor", color=SURFACE, linewidth=2)
+        ax.grid(which="minor", color=SURFACE, linewidth=1.5)
         for k in range(1, len(budgets)):
-            ax.axvline(k * len(rates) - 0.5, color=SURFACE, linewidth=6)
+            ax.axvline(k * len(rates) - 0.5, color=SURFACE, linewidth=5)
         ax.tick_params(which="both", length=0)
         ax.set_xticks(range(len(columns)),
-                      [LOAD_LEVELS.get(r, f"{r:g}x").replace(" ", "\n") for _, r in columns],
-                      fontsize=8, color=INK_SECONDARY)
+                      [f"{b:g} GiB\n{LOAD_LEVELS.get(r, f'{r:g}x')}" for b, r in columns])
         ax.xaxis.tick_top()
-        ax.set_yticks(range(len(rules)), [POLICY_LABELS.get(r, r) for r in rules],
-                      fontsize=8, color=INK)
+        ax.set_yticks(range(len(rules)), [POLICY_LABELS.get(r, r) for r in rules], color=INK)
         for side in ax.spines.values():
             side.set_visible(False)
-        for k, budget in enumerate(budgets):
-            ax.text((k + 0.5) * len(rates) - 0.5, -1.25, f"{budget:g} GiB GPU KV budget",
-                    ha="center", va="bottom", fontsize=8.5, color=INK)
-        ax.set_title(METRIC_TITLES[metric], fontsize=9.5, color=INK, loc="left", pad=46)
-
-    fig.suptitle("Network rules: change in latency vs equal bandwidth sharing\n"
-                 "all rules use buffered pull's copy rule · blue = faster, plum = slower",
-                 x=0.01, ha="left", fontsize=10, color=INK)
+        ax.set_title(METRIC_TITLES[metric].split(" time")[0], pad=24)
     fig.tight_layout()
-    fig.savefig(out_path, dpi=200, bbox_inches="tight", facecolor=SURFACE)
-    plt.close(fig)
-    return out_path
+    return save(fig, out_path)
 
 
 def main(argv=None):
