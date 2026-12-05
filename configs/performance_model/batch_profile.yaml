@@ -1,0 +1,3 @@
+_target_: kvstage.timing.BatchProfilePerformanceModel
+db_path: data/perf_model.csv
+decode_prompt_tokens: 512

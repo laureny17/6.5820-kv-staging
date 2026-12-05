@@ -19,3 +19,7 @@ Use [the proposal](proposal.txt) first and [the feedback](feedback.txt) second. 
 **Prompt-length pilot.** The oracle improved first-decode latency at all three fixed prompt lengths. At 8,192 tokens it lowered P50 by 5.96 s, P99 by 11.13 s, and staged GPU memory-time by 65.19 GB·s. Both policies encountered prefill memory pressure in that case. [Prompt-length results](../results/prompt_length_pilot/README.md)
 
 **Output-length variance pilot.** All six runs completed with the same 11,165 output tokens. Oracle P50 gains were 2.72 s for nearly uniform lengths, 5.86 s for original capped lengths, and 4.62 s for the more variable mix. [Variance results](../results/output_variance_pilot/README.md)
+
+**Decode timing sensitivity.** The optional 512-token batch profile preserved a 5.11 s oracle P50 gain at 160 GiB and eliminated the small 40 GiB P99 gain. The stock model remains the default. Actual-context hardware validation is still open. [Timing results](../results/decode_timing_pilot/README.md)
+
+**Four-policy matrix pilot.** All 24 configurations completed on the sample. At 160 GiB, eager staging beat the oracle on P50 and P99 at 0.60×, while the oracle beat eager staging on both at 1×. Direct push had the lowest P50 in five of six settings and used more reserved GPU memory-time. The five-policy held-out matrix remains open. [Pilot matrix](../results/four_policy_matrix/README.md)

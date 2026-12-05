@@ -10,7 +10,7 @@
 
 ## Decode profile extrapolation
 
-**2026-12-05 · Open for experiment validation.** The BLOOM-176B A100 TP8 database interpolates token time on `prompt_size × batch_size`, with a minimum profiled value of 128. For a decode-only iteration, SplitwiseSim passes the number of active requests as `batch_tokens`. Decode batches in the staging setup are capped at 64, so these lookups extrapolate, including the smoke test's batch size of 1. The smoke test verifies topology and request completion. Decode timing needs validation before using this setup to draw quantitative conclusions.
+**2026-12-05 · Open for experiment validation.** The BLOOM-176B A100 TP8 database interpolates token time on `prompt_size × batch_size`, with a minimum profiled value of 128. For a decode-only iteration, SplitwiseSim passes the number of active requests as `batch_tokens`. Decode batches in the staging setup are capped at 64, so these lookups extrapolate, including the smoke test's batch size of 1. The smoke test verifies topology and request completion. Decode timing needs validation before using this setup to draw quantitative conclusions. A [batch-profile sensitivity pilot](../results/decode_timing_pilot/README.md) uses the measured 512-token context at several batch sizes. The high-budget oracle benefit persisted. Validation across actual decode contexts remains open.
 
 ## Staging capacity wake-ups
 
