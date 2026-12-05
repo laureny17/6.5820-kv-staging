@@ -1,0 +1,5 @@
+The project documents are in the /docs folder. 
+The source of truth (up to change) is 'proposal.txt', then 'feedback.txt'
+We derived tasks.txt and progress_checklist.md based on this.
+
+As you complete the tasks, update progress_checklist.md and report any bugs or issues in archive.md. At the end of a session, put a brief summary of the current state of the project in digest.md.
