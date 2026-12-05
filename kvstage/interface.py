@@ -26,6 +26,7 @@ The simulator also writes an event log (one row per EventType occurrence)
 with columns EVENT_LOG_COLUMNS. Metrics are computed from that log only.
 """
 
+import math
 from abc import ABC, abstractmethod
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -150,11 +151,17 @@ class StartCopy:
 
 @dataclass(frozen=True)
 class RecheckAt:
-    time: float                # absolute simulation time > now; inf waits for an event
+    """
+    Ask again at `time` (absolute, must be > now). Use WAIT_FOR_EVENT
+    (time = inf) to set no timer and wait for the next WakeReason event.
+    """
+    time: float
     reason: 'DeferReason | None' = None
 
 
 Decision = StartCopy | RecheckAt
+
+WAIT_FOR_EVENT = RecheckAt(math.inf)
 
 
 class CopyPolicy(ABC):
@@ -162,6 +169,8 @@ class CopyPolicy(ABC):
 
     name: str = "base"
     uses_true_remaining_tokens: bool = False
+    requires_decode_slot: bool = False
+    uses_direct_path: bool = False
 
     @abstractmethod
     def decide(self, state: ControllerState) -> Decision:

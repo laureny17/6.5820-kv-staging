@@ -14,6 +14,8 @@ from simulator import cancel_event, clock, schedule_event
 
 class StagedCopyController:
     def __init__(self, policy, network, pcie, events):
+        if policy.uses_direct_path:
+            raise ValueError("Direct push needs a direct prefill-to-GPU path; use a staged policy here")
         self.policy = policy
         self.network = network
         self.pcie = pcie
@@ -132,6 +134,8 @@ class StagedCopyController:
             blocked = DeferReason.NO_PAGES
         elif state.pcie_busy:
             blocked = DeferReason.PCIE_BUSY
+        elif self.policy.requires_decode_slot and state.free_slots == 0:
+            blocked = DeferReason.NO_SLOT
         elif isinstance(decision, RecheckAt) and decision.reason is not None:
             blocked = decision.reason
         else:
