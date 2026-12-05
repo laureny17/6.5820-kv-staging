@@ -72,11 +72,14 @@ class Simulator:
         """
         Run the simulation until the end time.
         """
-        while self.events and self.time < self.end_time:
+        while self.events:
             event = heapq.heappop(self.events)
             if event in self.deleted_events:
                 self.deleted_events.remove(event)
                 continue
+            if event.time > self.end_time:
+                self.time = self.end_time
+                break
             self.time = event.time
             event.action()
             self.logger.debug(f"{event.time},{event.action}")

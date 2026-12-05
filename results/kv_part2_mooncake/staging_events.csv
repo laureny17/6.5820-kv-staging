@@ -1,0 +1,2459 @@
+t,request_id,event,bytes,pages,detail,policy
+0,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 0, ""capacity"": 64}",eager_staged
+0,4,arrive,0,0,"{""output_tokens"": 3}",eager_staged
+0,0,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+0,0,prefill_start,0,0,,eager_staged
+0,1,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+0,1,prefill_start,0,0,,eager_staged
+0,3,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+0,2,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+0,5,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+1.1448084628600128,0,net_rate,26843545600.0,0,,eager_staged
+1.1448084628600128,0,copy_deferred,0,0,kv_not_ready,eager_staged
+1.1448084628600128,0,prefill_end,0,0,,eager_staged
+1.1448084628600128,0,net_start,27131166720,0,,eager_staged
+1.1448084628600128,2,prefill_start,0,0,,eager_staged
+1.2497290281526574,0,net_rate,13421772800.0,0,,eager_staged
+1.2497290281526574,1,net_rate,13421772800.0,0,,eager_staged
+1.2497290281526574,1,prefill_end,0,0,,eager_staged
+1.2497290281526574,1,net_start,29395107840,0,,eager_staged
+1.2497290281526574,3,prefill_start,0,0,,eager_staged
+1.2497290281526574,5,prefill_start,0,0,,eager_staged
+2.3785389650992528,4,prefill_start,0,0,,eager_staged
+2.3785389650992528,2,prefill_end,0,0,,eager_staged
+2.4626242408302375,3,prefill_end,0,0,,eager_staged
+2.4626242408302375,5,prefill_end,0,0,,eager_staged
+3.0,8,arrive,0,0,"{""output_tokens"": 14}",eager_staged
+3.0,6,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+3.0,6,prefill_start,0,0,,eager_staged
+3.0,9,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+3.0,7,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+3.0,10,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+3.0,11,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+3.061317340926743,1,net_rate,26843545600.0,0,,eager_staged
+3.061317340926743,0,pages_alloc,27167293440,423,staged,eager_staged
+3.061317340926743,0,net_end,27131166720,0,,eager_staged
+3.061317340926743,0,pcie_start,27131166720,0,,eager_staged
+3.250576285125638,1,copy_deferred,0,0,pcie_busy,eager_staged
+3.250576285125638,1,net_end,29395107840,0,,eager_staged
+3.523719486701438,4,prefill_end,0,0,,eager_staged
+3.523719486701438,9,prefill_start,0,0,,eager_staged
+3.523719486701438,10,prefill_start,0,0,,eager_staged
+3.850938217238999,2,net_rate,13421772800.0,0,,eager_staged
+3.850938217238999,3,net_rate,13421772800.0,0,,eager_staged
+3.850938217238999,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 1, ""capacity"": 64}",eager_staged
+3.850938217238999,1,pages_alloc,29415178240,458,staged,eager_staged
+3.850938217238999,0,pcie_end,27131166720,0,,eager_staged
+3.850938217238999,0,decode_admit,0,0,,eager_staged
+3.850938217238999,1,pcie_start,29395107840,0,,eager_staged
+3.850938217238999,3,net_start,9196257280,0,,eager_staged
+3.850938217238999,2,net_start,29049896960,0,,eager_staged
+3.8984564593613285,2,copy_deferred,0,0,kv_not_ready,eager_staged
+3.8984564593613285,0,first_decode_token,0,0,,eager_staged
+4.064071715808581,8,prefill_start,0,0,,eager_staged
+4.064071715808581,6,prefill_end,0,0,,eager_staged
+4.326120638462293,0,pages_alloc,64225280,1,growth,eager_staged
+4.536112777785874,2,net_rate,26843545600.0,0,,eager_staged
+4.536112777785874,3,copy_deferred,0,0,pcie_busy,eager_staged
+4.536112777785874,3,net_end,9196257280,0,,eager_staged
+4.706448452071763,2,net_rate,13421772800.0,0,,eager_staged
+4.706448452071763,5,net_rate,13421772800.0,0,,eager_staged
+4.706448452071763,3,pages_alloc,9248440320,144,staged,eager_staged
+4.706448452071763,1,pcie_end,29395107840,0,,eager_staged
+4.706448452071763,3,pcie_start,9196257280,0,,eager_staged
+4.706448452071763,5,net_start,19408076800,0,,eager_staged
+4.708710293716081,9,prefill_end,0,0,,eager_staged
+4.708710293716081,7,prefill_start,0,0,,eager_staged
+4.708710293716081,10,prefill_end,0,0,,eager_staged
+4.753784817563258,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 2, ""capacity"": 64}",eager_staged
+4.753784817563258,1,decode_admit,0,0,,eager_staged
+4.801303798727834,1,first_decode_token,0,0,,eager_staged
+4.956464447292092,7,prefill_end,0,0,,eager_staged
+4.974094764785386,3,pcie_end,9196257280,0,,eager_staged
+4.991379723386136,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 3, ""capacity"": 64}",eager_staged
+4.991379723386136,3,decode_admit,0,0,,eager_staged
+5.038899443592958,1,pages_alloc,64225280,1,growth,eager_staged
+5.038899443592958,3,first_decode_token,0,0,,eager_staged
+5.086419163799779,0,pages_alloc,64225280,1,growth,eager_staged
+5.3141728027034105,8,prefill_end,0,0,,eager_staged
+5.3141728027034105,11,prefill_start,0,0,,eager_staged
+5.6566558062816386,3,pages_alloc,64225280,1,growth,eager_staged
+5.799214966902103,1,pages_alloc,64225280,1,growth,eager_staged
+5.844988529281235,5,net_rate,26843545600.0,0,,eager_staged
+5.844988529281235,2,pages_alloc,29094051840,453,staged,eager_staged
+5.844988529281235,2,net_end,29049896960,0,,eager_staged
+5.844988529281235,2,pcie_start,29049896960,0,,eager_staged
+5.846734687108925,0,pages_alloc,64225280,1,growth,eager_staged
+5.846734687108925,5,copy_deferred,0,0,kv_not_ready,eager_staged
+5.998725692824936,5,copy_deferred,0,0,pcie_busy,eager_staged
+5.998725692824936,5,net_end,19408076800,0,,eager_staged
+5.999,12,arrive,0,0,"{""output_tokens"": 26}",eager_staged
+5.999,14,arrive,0,0,"{""output_tokens"": 11}",eager_staged
+5.999,14,prefill_start,0,0,,eager_staged
+5.999,13,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+6.309413651210079,11,prefill_end,0,0,,eager_staged
+6.309413651210079,13,prefill_start,0,0,,eager_staged
+6.416971329590784,3,pages_alloc,64225280,1,growth,eager_staged
+6.559530490211249,1,pages_alloc,64225280,1,growth,eager_staged
+6.607050210418071,0,pages_alloc,64225280,1,growth,eager_staged
+6.6904518051906585,4,net_rate,26843545600.0,0,,eager_staged
+6.6904518051906585,5,pages_alloc,19460259840,303,staged,eager_staged
+6.6904518051906585,4,net_start,27139194880,0,,eager_staged
+6.6904518051906585,2,pcie_end,29049896960,0,,eager_staged
+6.6904518051906585,5,pcie_start,19408076800,0,,eager_staged
+6.702089650831714,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 4, ""capacity"": 64}",eager_staged
+6.702089650831714,4,copy_deferred,0,0,kv_not_ready,eager_staged
+6.702089650831714,2,decode_admit,0,0,,eager_staged
+6.749610110080782,2,first_decode_token,0,0,,eager_staged
+7.177294243322399,3,pages_alloc,64225280,1,growth,eager_staged
+7.233102560981412,12,prefill_start,0,0,,eager_staged
+7.233102560981412,14,prefill_end,0,0,,eager_staged
+7.255301181869125,4,net_rate,13421772800.0,0,,eager_staged
+7.255301181869125,6,net_rate,13421772800.0,0,,eager_staged
+7.255301181869125,5,pcie_end,19408076800,0,,eager_staged
+7.255301181869125,6,net_start,25389056000,0,,eager_staged
+7.2592633331717025,13,prefill_end,0,0,,eager_staged
+7.2723351618205365,2,pages_alloc,64225280,1,growth,eager_staged
+7.2723351618205365,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 5, ""capacity"": 64}",eager_staged
+7.2723351618205365,5,decode_admit,0,0,,eager_staged
+7.319856360111851,1,pages_alloc,64225280,1,growth,eager_staged
+7.319856360111851,5,first_decode_token,0,0,,eager_staged
+7.367377558403166,0,pages_alloc,64225280,1,growth,eager_staged
+7.3687108308037255,12,prefill_end,0,0,,eager_staged
+7.937631937898941,3,pages_alloc,64225280,1,growth,eager_staged
+7.937631937898941,5,pages_alloc,64225280,1,growth,eager_staged
+8.032674334481571,2,pages_alloc,64225280,1,growth,eager_staged
+8.080195532772887,1,pages_alloc,64225280,1,growth,eager_staged
+8.127716731064202,0,pages_alloc,64225280,1,growth,eager_staged
+8.147630016402816,6,net_rate,26843545600.0,0,,eager_staged
+8.147630016402816,4,pages_alloc,27167293440,423,staged,eager_staged
+8.147630016402816,4,net_end,27139194880,0,,eager_staged
+8.147630016402816,4,pcie_start,27139194880,0,,eager_staged
+8.175237929355518,6,copy_deferred,0,0,kv_not_ready,eager_staged
+8.647281639175034,6,copy_deferred,0,0,pcie_busy,eager_staged
+8.647281639175034,6,net_end,25389056000,0,,eager_staged
+8.697971110559989,3,pages_alloc,64225280,1,growth,eager_staged
+8.697971110559989,5,pages_alloc,64225280,1,growth,eager_staged
+8.79301350714262,2,pages_alloc,64225280,1,growth,eager_staged
+8.840534705433935,1,pages_alloc,64225280,1,growth,eager_staged
+8.88805590372525,0,pages_alloc,64225280,1,growth,eager_staged
+8.937484542922592,10,net_rate,8947848533.333334,0,,eager_staged
+8.937484542922592,9,net_rate,8947848533.333334,0,,eager_staged
+8.937484542922592,7,net_rate,8947848533.333334,0,,eager_staged
+8.937484542922592,6,pages_alloc,25433210880,396,staged,eager_staged
+8.937484542922592,4,pcie_end,27139194880,0,,eager_staged
+8.937484542922592,6,pcie_start,25389056000,0,,eager_staged
+8.937484542922592,9,net_start,3676897280,0,,eager_staged
+8.937484542922592,7,net_start,8080343040,0,,eager_staged
+8.937484542922592,10,net_start,24325324800,0,,eager_staged
+8.983098300307882,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 6, ""capacity"": 64}",eager_staged
+8.983098300307882,10,copy_deferred,0,0,kv_not_ready,eager_staged
+8.983098300307882,4,decode_admit,0,0,,eager_staged
+9.0,17,arrive,0,0,"{""output_tokens"": 31}",eager_staged
+9.0,17,prefill_start,0,0,,eager_staged
+9.0,18,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+9.0,18,prefill_start,0,0,,eager_staged
+9.0,15,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+9.0,16,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+9.030620237641443,4,first_decode_token,0,0,,eager_staged
+9.078142174975005,4,pages_free,27167293440,423,,eager_staged
+9.078142174975005,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 5, ""capacity"": 64}",eager_staged
+9.078142174975005,4,complete,0,0,,eager_staged
+9.142273875008925,18,prefill_end,0,0,,eager_staged
+9.142273875008925,16,prefill_start,0,0,,eager_staged
+9.299532561997282,17,prefill_end,0,0,,eager_staged
+9.299532561997282,15,prefill_start,0,0,,eager_staged
+9.348409835891342,10,net_rate,13421772800.0,0,,eager_staged
+9.348409835891342,7,net_rate,13421772800.0,0,,eager_staged
+9.348409835891342,9,copy_deferred,0,0,pcie_busy,eager_staged
+9.348409835891342,9,net_end,3676897280,0,,eager_staged
+9.458311761305529,3,pages_alloc,64225280,1,growth,eager_staged
+9.458311761305529,5,pages_alloc,64225280,1,growth,eager_staged
+9.484723579172638,15,prefill_end,0,0,,eager_staged
+9.55335415788816,2,pages_alloc,64225280,1,growth,eager_staged
+9.600875356179476,1,pages_alloc,64225280,1,growth,eager_staged
+9.648396554470791,0,pages_alloc,64225280,1,growth,eager_staged
+9.67640332420311,10,net_rate,8947848533.333334,0,,eager_staged
+9.67640332420311,7,net_rate,8947848533.333334,0,,eager_staged
+9.67640332420311,8,net_rate,8947848533.333334,0,,eager_staged
+9.67640332420311,9,pages_alloc,3725066240,58,staged,eager_staged
+9.67640332420311,8,net_start,29403136000,0,,eager_staged
+9.67640332420311,6,pcie_end,25389056000,0,,eager_staged
+9.67640332420311,9,pcie_start,3676897280,0,,eager_staged
+9.676536504821396,10,net_rate,13421772800.0,0,,eager_staged
+9.676536504821396,8,net_rate,13421772800.0,0,,eager_staged
+9.676536504821396,7,copy_deferred,0,0,pcie_busy,eager_staged
+9.676536504821396,7,net_end,8080343040,0,,eager_staged
+9.695917752762107,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 6, ""capacity"": 64}",eager_staged
+9.695917752762107,6,decode_admit,0,0,,eager_staged
+9.735566518449417,16,prefill_end,0,0,,eager_staged
+9.743439690095668,6,first_decode_token,0,0,,eager_staged
+9.783415119247055,7,pages_alloc,8092385280,126,staged,eager_staged
+9.783415119247055,9,pcie_end,3676897280,0,,eager_staged
+9.783415119247055,7,pcie_start,8080343040,0,,eager_staged
+9.79096162742923,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 7, ""capacity"": 64}",eager_staged
+9.79096162742923,9,decode_admit,0,0,,eager_staged
+9.838484303805037,9,first_decode_token,0,0,,eager_staged
+9.886006980180845,0,pages_free,27681095680,431,,eager_staged
+9.886006980180845,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 6, ""capacity"": 64}",eager_staged
+9.886006980180845,0,complete,0,0,,eager_staged
+10.018584053115463,7,pcie_end,8080343040,0,,eager_staged
+10.02857279218153,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 7, ""capacity"": 64}",eager_staged
+10.02857279218153,7,decode_admit,0,0,,eager_staged
+10.076095468557337,7,first_decode_token,0,0,,eager_staged
+10.21866349768476,3,pages_alloc,64225280,1,growth,eager_staged
+10.21866349768476,5,pages_alloc,64225280,1,growth,eager_staged
+10.21866349768476,7,pages_alloc,64225280,1,growth,eager_staged
+10.266186174060568,6,pages_alloc,64225280,1,growth,eager_staged
+10.313708850436376,2,pages_alloc,64225280,1,growth,eager_staged
+10.361231526812183,1,pages_alloc,64225280,1,growth,eager_staged
+10.408754203187991,9,pages_alloc,64225280,1,growth,eager_staged
+10.788935614194452,1,pages_free,29928980480,466,,eager_staged
+10.788935614194452,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 6, ""capacity"": 64}",eager_staged
+10.788935614194452,1,complete,0,0,,eager_staged
+10.88688196380577,8,net_rate,26843545600.0,0,,eager_staged
+10.88688196380577,10,pages_alloc,24341381120,379,staged,eager_staged
+10.88688196380577,10,net_end,24325324800,0,,eager_staged
+10.88688196380577,10,pcie_start,24325324800,0,,eager_staged
+10.931501426195137,8,copy_deferred,0,0,kv_not_ready,eager_staged
+10.979023363528698,3,pages_alloc,64225280,1,growth,eager_staged
+10.979023363528698,5,pages_alloc,64225280,1,growth,eager_staged
+10.979023363528698,7,pages_alloc,64225280,1,growth,eager_staged
+11.02654530086226,6,pages_alloc,64225280,1,growth,eager_staged
+11.02654530086226,3,pages_free,9762242560,152,,eager_staged
+11.02654530086226,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 5, ""capacity"": 64}",eager_staged
+11.02654530086226,3,complete,0,0,,eager_staged
+11.074066499153576,2,pages_alloc,64225280,1,growth,eager_staged
+11.169108895736207,9,pages_alloc,64225280,1,growth,eager_staged
+11.377017013625716,8,copy_deferred,0,0,pcie_busy,eager_staged
+11.377017013625716,8,net_end,29403136000,0,,eager_staged
+11.59484209258995,11,net_rate,26843545600.0,0,,eager_staged
+11.59484209258995,8,pages_alloc,29415178240,458,staged,eager_staged
+11.59484209258995,8,pcie_start,29403136000,0,,eager_staged
+11.59484209258995,10,pcie_end,24325324800,0,,eager_staged
+11.59484209258995,11,net_start,23903846400,0,,eager_staged
+11.596799680358046,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 6, ""capacity"": 64}",eager_staged
+11.596799680358046,11,copy_deferred,0,0,kv_not_ready,eager_staged
+11.596799680358046,10,decode_admit,0,0,,eager_staged
+11.644321617691608,10,first_decode_token,0,0,,eager_staged
+11.739365492358731,5,pages_alloc,64225280,1,growth,eager_staged
+11.739365492358731,7,pages_alloc,64225280,1,growth,eager_staged
+11.786887429692293,6,pages_alloc,64225280,1,growth,eager_staged
+11.834409367025854,2,pages_alloc,64225280,1,growth,eager_staged
+11.834409367025854,10,pages_alloc,64225280,1,growth,eager_staged
+11.929453241692977,9,pages_alloc,64225280,1,growth,eager_staged
+12.0,22,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+12.0,22,prefill_start,0,0,,eager_staged
+12.0,21,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+12.0,21,prefill_start,0,0,,eager_staged
+12.0,20,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+12.0,19,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+12.137128495566628,22,prefill_end,0,0,,eager_staged
+12.137128495566628,20,prefill_start,0,0,,eager_staged
+12.234890704970269,21,prefill_end,0,0,,eager_staged
+12.234890704970269,19,prefill_start,0,0,,eager_staged
+12.38792310063127,20,prefill_end,0,0,,eager_staged
+12.450585977630233,11,net_rate,13421772800.0,0,,eager_staged
+12.450585977630233,14,net_rate,13421772800.0,0,,eager_staged
+12.450585977630233,8,pcie_end,29403136000,0,,eager_staged
+12.450585977630233,14,net_start,29057925120,0,,eager_staged
+12.452194552362155,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 7, ""capacity"": 64}",eager_staged
+12.452194552362155,8,decode_admit,0,0,,eager_staged
+12.499717228737962,5,pages_alloc,64225280,1,growth,eager_staged
+12.499717228737962,7,pages_alloc,64225280,1,growth,eager_staged
+12.499717228737962,8,first_decode_token,0,0,,eager_staged
+12.520073549346542,14,net_rate,26843545600.0,0,,eager_staged
+12.520073549346542,11,pages_alloc,23956029440,373,staged,eager_staged
+12.520073549346542,11,net_end,23903846400,0,,eager_staged
+12.520073549346542,11,pcie_start,23903846400,0,,eager_staged
+12.54723990511377,6,pages_alloc,64225280,1,growth,eager_staged
+12.54723990511377,14,copy_deferred,0,0,kv_not_ready,eager_staged
+12.594762581489578,2,pages_alloc,64225280,1,growth,eager_staged
+12.594762581489578,10,pages_alloc,64225280,1,growth,eager_staged
+12.642285257865385,8,pages_alloc,64225280,1,growth,eager_staged
+12.689807934241193,9,pages_alloc,64225280,1,growth,eager_staged
+12.737330610617,2,pages_free,29607854080,461,,eager_staged
+12.737330610617,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 6, ""capacity"": 64}",eager_staged
+12.737330610617,2,complete,0,0,,eager_staged
+12.793623338829207,19,prefill_end,0,0,,eager_staged
+13.069984171951932,8,pages_free,29479403520,459,,eager_staged
+13.069984171951932,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 5, ""capacity"": 64}",eager_staged
+13.069984171951932,8,complete,0,0,,eager_staged
+13.215767042235946,14,net_rate,6710886400.0,0,,eager_staged
+13.215767042235946,13,net_rate,6710886400.0,0,,eager_staged
+13.215767042235946,12,net_rate,6710886400.0,0,,eager_staged
+13.215767042235946,18,net_rate,6710886400.0,0,,eager_staged
+13.215767042235946,12,net_start,4230840320,0,,eager_staged
+13.215767042235946,11,pcie_end,23903846400,0,,eager_staged
+13.215767042235946,18,net_start,4459642880,0,,eager_staged
+13.215767042235946,13,net_start,22924410880,0,,eager_staged
+13.260068965117194,5,pages_alloc,64225280,1,growth,eager_staged
+13.260068965117194,7,pages_alloc,64225280,1,growth,eager_staged
+13.260068965117194,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 6, ""capacity"": 64}",eager_staged
+13.260068965117194,11,decode_admit,0,0,,eager_staged
+13.307590902450755,6,pages_alloc,64225280,1,growth,eager_staged
+13.307590902450755,5,pages_free,19974062080,311,,eager_staged
+13.307590902450755,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 5, ""capacity"": 64}",eager_staged
+13.307590902450755,5,complete,0,0,,eager_staged
+13.307590902450755,11,first_decode_token,0,0,,eager_staged
+13.35511210074207,10,pages_alloc,64225280,1,growth,eager_staged
+13.450154497324702,9,pages_alloc,64225280,1,growth,eager_staged
+13.846211378173447,14,net_rate,8947848533.333334,0,,eager_staged
+13.846211378173447,13,net_rate,8947848533.333334,0,,eager_staged
+13.846211378173447,18,net_rate,8947848533.333334,0,,eager_staged
+13.846211378173447,12,pages_alloc,4238868480,66,staged,eager_staged
+13.846211378173447,12,net_end,4230840320,0,,eager_staged
+13.846211378173447,12,pcie_start,4230840320,0,,eager_staged
+13.871782056884383,14,net_rate,13421772800.0,0,,eager_staged
+13.871782056884383,13,net_rate,13421772800.0,0,,eager_staged
+13.871782056884383,18,copy_deferred,0,0,pcie_busy,eager_staged
+13.871782056884383,18,net_end,4459642880,0,,eager_staged
+13.925366480237857,11,pages_alloc,64225280,1,growth,eager_staged
+13.96934503753624,14,net_rate,8947848533.333334,0,,eager_staged
+13.96934503753624,13,net_rate,8947848533.333334,0,,eager_staged
+13.96934503753624,17,net_rate,8947848533.333334,0,,eager_staged
+13.96934503753624,18,pages_alloc,4495769600,70,staged,eager_staged
+13.96934503753624,12,pcie_end,4230840320,0,,eager_staged
+13.96934503753624,17,net_start,9208299520,0,,eager_staged
+13.96934503753624,18,pcie_start,4459642880,0,,eager_staged
+13.972887678529172,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 6, ""capacity"": 64}",eager_staged
+13.972887678529172,12,decode_admit,0,0,,eager_staged
+14.020409615862734,7,pages_alloc,64225280,1,growth,eager_staged
+14.020409615862734,12,first_decode_token,0,0,,eager_staged
+14.067931553196296,6,pages_alloc,64225280,1,growth,eager_staged
+14.09913772781334,14,net_rate,6710886400.0,0,,eager_staged
+14.09913772781334,13,net_rate,6710886400.0,0,,eager_staged
+14.09913772781334,17,net_rate,6710886400.0,0,,eager_staged
+14.09913772781334,15,net_rate,6710886400.0,0,,eager_staged
+14.09913772781334,18,pcie_end,4459642880,0,,eager_staged
+14.09913772781334,15,net_start,5932810240,0,,eager_staged
+14.115453490529857,10,pages_alloc,64225280,1,growth,eager_staged
+14.115453490529857,12,pages_alloc,64225280,1,growth,eager_staged
+14.115453490529857,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 7, ""capacity"": 64}",eager_staged
+14.115453490529857,18,decode_admit,0,0,,eager_staged
+14.162976166905665,18,first_decode_token,0,0,,eager_staged
+14.210498843281473,9,pages_alloc,64225280,1,growth,eager_staged
+14.474635418649926,13,net_rate,8947848533.333334,0,,eager_staged
+14.474635418649926,17,net_rate,8947848533.333334,0,,eager_staged
+14.474635418649926,15,net_rate,8947848533.333334,0,,eager_staged
+14.474635418649926,14,pages_alloc,29094051840,453,staged,eager_staged
+14.474635418649926,14,net_end,29057925120,0,,eager_staged
+14.474635418649926,14,pcie_start,29057925120,0,,eager_staged
+14.495634901536318,13,copy_deferred,0,0,kv_not_ready,eager_staged
+14.590680254287934,18,pages_alloc,64225280,1,growth,eager_staged
+14.685725607039549,11,pages_alloc,64225280,1,growth,eager_staged
+14.780770959791164,7,pages_alloc,64225280,1,growth,eager_staged
+14.828293636166972,6,pages_alloc,64225280,1,growth,eager_staged
+14.85605536341311,13,net_rate,13421772800.0,0,,eager_staged
+14.85605536341311,17,net_rate,13421772800.0,0,,eager_staged
+14.85605536341311,15,copy_deferred,0,0,pcie_busy,eager_staged
+14.85605536341311,15,net_end,5932810240,0,,eager_staged
+14.87581631254278,10,pages_alloc,64225280,1,growth,eager_staged
+14.87581631254278,12,pages_alloc,64225280,1,growth,eager_staged
+14.970861665294395,9,pages_alloc,64225280,1,growth,eager_staged
+15.0,27,arrive,0,0,"{""output_tokens"": 24}",eager_staged
+15.0,29,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+15.0,29,prefill_start,0,0,,eager_staged
+15.0,28,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+15.0,28,prefill_start,0,0,,eager_staged
+15.0,25,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+15.0,23,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+15.0,24,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+15.0,26,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+15.013569871978378,13,net_rate,26843545600.0,0,,eager_staged
+15.013569871978378,17,net_end,9208299520,0,,eager_staged
+15.122360029485549,29,prefill_end,0,0,,eager_staged
+15.122360029485549,25,prefill_start,0,0,,eager_staged
+15.160952370797625,12,pages_free,4367319040,68,,eager_staged
+15.160952370797625,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 6, ""capacity"": 64}",eager_staged
+15.160952370797625,12,complete,0,0,,eager_staged
+15.309618703918074,13,net_end,22924410880,0,,eager_staged
+15.310599531357667,27,prefill_start,0,0,,eager_staged
+15.310599531357667,28,prefill_end,0,0,,eager_staged
+15.32033234476687,16,net_rate,8947848533.333334,0,,eager_staged
+15.32033234476687,22,net_rate,8947848533.333334,0,,eager_staged
+15.32033234476687,21,net_rate,8947848533.333334,0,,eager_staged
+15.32033234476687,15,pages_alloc,5972951040,93,staged,eager_staged
+15.32033234476687,14,pcie_end,29057925120,0,,eager_staged
+15.32033234476687,15,pcie_start,5932810240,0,,eager_staged
+15.32033234476687,22,net_start,4283023360,0,,eager_staged
+15.32033234476687,21,net_start,7638794240,0,,eager_staged
+15.32033234476687,16,net_start,15281602560,0,,eager_staged
+15.351040120131872,18,pages_alloc,64225280,1,growth,eager_staged
+15.351040120131872,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 7, ""capacity"": 64}",eager_staged
+15.351040120131872,17,copy_deferred,0,0,pcie_busy,eager_staged
+15.351040120131872,14,decode_admit,0,0,,eager_staged
+15.39856279650768,14,first_decode_token,0,0,,eager_staged
+15.446085472883487,11,pages_alloc,64225280,1,growth,eager_staged
+15.492999848123803,16,net_rate,6710886400.0,0,,eager_staged
+15.492999848123803,22,net_rate,6710886400.0,0,,eager_staged
+15.492999848123803,21,net_rate,6710886400.0,0,,eager_staged
+15.492999848123803,20,net_rate,6710886400.0,0,,eager_staged
+15.492999848123803,17,pages_alloc,9248440320,144,staged,eager_staged
+15.492999848123803,17,pcie_start,9208299520,0,,eager_staged
+15.492999848123803,15,pcie_end,5932810240,0,,eager_staged
+15.492999848123803,20,net_start,8184709120,0,,eager_staged
+15.493608149259295,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 8, ""capacity"": 64}",eager_staged
+15.493608149259295,13,copy_deferred,0,0,pcie_busy,eager_staged
+15.493608149259295,15,decode_admit,0,0,,eager_staged
+15.541131564677348,7,pages_alloc,64225280,1,growth,eager_staged
+15.541131564677348,15,first_decode_token,0,0,,eager_staged
+15.588654980095402,6,pages_alloc,64225280,1,growth,eager_staged
+15.636178395513456,10,pages_alloc,64225280,1,growth,eager_staged
+15.731225226349563,9,pages_alloc,64225280,1,growth,eager_staged
+15.731225226349563,6,pages_free,25947013120,404,,eager_staged
+15.731225226349563,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 7, ""capacity"": 64}",eager_staged
+15.731225226349563,6,complete,0,0,,eager_staged
+15.760996636148706,13,pages_alloc,22928424960,357,staged,eager_staged
+15.760996636148706,17,pcie_end,9208299520,0,,eager_staged
+15.760996636148706,13,pcie_start,22924410880,0,,eager_staged
+15.778747902725371,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 8, ""capacity"": 64}",eager_staged
+15.778747902725371,16,copy_deferred,0,0,kv_not_ready,eager_staged
+15.778747902725371,17,decode_admit,0,0,,eager_staged
+15.826271318143425,14,pages_alloc,64225280,1,growth,eager_staged
+15.826271318143425,9,pages_free,4238868480,66,,eager_staged
+15.826271318143425,14,pages_free,29158277120,454,,eager_staged
+15.826271318143425,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 6, ""capacity"": 64}",eager_staged
+15.826271318143425,9,complete,0,0,,eager_staged
+15.826271318143425,14,complete,0,0,,eager_staged
+15.826271318143425,17,first_decode_token,0,0,,eager_staged
+15.900996725158308,16,net_rate,8947848533.333334,0,,eager_staged
+15.900996725158308,21,net_rate,8947848533.333334,0,,eager_staged
+15.900996725158308,20,net_rate,8947848533.333334,0,,eager_staged
+15.900996725158308,22,copy_deferred,0,0,pcie_busy,eager_staged
+15.900996725158308,22,net_end,4283023360,0,,eager_staged
+16.01286634207066,25,prefill_end,0,0,,eager_staged
+16.01286634207066,23,prefill_start,0,0,,eager_staged
+16.01635906747767,15,pages_alloc,64225280,1,growth,eager_staged
+16.06388100481123,7,pages_free,8606187520,134,,eager_staged
+16.06388100481123,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 5, ""capacity"": 64}",eager_staged
+16.06388100481123,7,complete,0,0,,eager_staged
+16.09785954298991,27,prefill_end,0,0,,eager_staged
+16.09785954298991,26,prefill_start,0,0,,eager_staged
+16.111402203102543,18,pages_alloc,64225280,1,growth,eager_staged
+16.20644459968517,11,pages_alloc,64225280,1,growth,eager_staged
+16.27603334625206,16,net_rate,13421772800.0,0,,eager_staged
+16.27603334625206,20,net_rate,13421772800.0,0,,eager_staged
+16.27603334625206,21,net_end,7638794240,0,,eager_staged
+16.301486996267798,17,pages_alloc,64225280,1,growth,eager_staged
+16.396529392850425,10,pages_alloc,64225280,1,growth,eager_staged
+16.428184803720725,16,net_rate,5368709120.0,0,,eager_staged
+16.428184803720725,20,net_rate,5368709120.0,0,,eager_staged
+16.428184803720725,19,net_rate,5368709120.0,0,,eager_staged
+16.428184803720725,29,net_rate,5368709120.0,0,,eager_staged
+16.428184803720725,28,net_rate,5368709120.0,0,,eager_staged
+16.428184803720725,22,pages_alloc,4303093760,67,staged,eager_staged
+16.428184803720725,13,pcie_end,22924410880,0,,eager_staged
+16.428184803720725,22,pcie_start,4283023360,0,,eager_staged
+16.428184803720725,29,net_start,3753164800,0,,eager_staged
+16.428184803720725,28,net_start,9437102080,0,,eager_staged
+16.428184803720725,19,net_start,14567096320,0,,eager_staged
+16.437269902623115,16,net_rate,6710886400.0,0,,eager_staged
+16.437269902623115,19,net_rate,6710886400.0,0,,eager_staged
+16.437269902623115,29,net_rate,6710886400.0,0,,eager_staged
+16.437269902623115,28,net_rate,6710886400.0,0,,eager_staged
+16.437269902623115,21,copy_deferred,0,0,pcie_busy,eager_staged
+16.437269902623115,20,net_end,8184709120,0,,eager_staged
+16.44405059114174,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 6, ""capacity"": 64}",eager_staged
+16.44405059114174,13,decode_admit,0,0,,eager_staged
+16.4915725284753,13,first_decode_token,0,0,,eager_staged
+16.53909446580886,13,pages_alloc,64225280,1,growth,eager_staged
+16.552837189432395,21,pages_alloc,7642808320,119,staged,eager_staged
+16.552837189432395,22,pcie_end,4283023360,0,,eager_staged
+16.552837189432395,21,pcie_start,7638794240,0,,eager_staged
+16.58661640314242,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 7, ""capacity"": 64}",eager_staged
+16.58661640314242,20,copy_deferred,0,0,pcie_busy,eager_staged
+16.58661640314242,22,decode_admit,0,0,,eager_staged
+16.634139079518224,22,first_decode_token,0,0,,eager_staged
+16.77515536188723,20,pages_alloc,8220835840,128,staged,eager_staged
+16.77515536188723,21,pcie_end,7638794240,0,,eager_staged
+16.77515536188723,20,pcie_start,8184709120,0,,eager_staged
+16.776707108645642,15,pages_alloc,64225280,1,growth,eager_staged
+16.776707108645642,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 8, ""capacity"": 64}",eager_staged
+16.776707108645642,21,decode_admit,0,0,,eager_staged
+16.824230524063697,21,first_decode_token,0,0,,eager_staged
+16.871753939481753,18,pages_alloc,64225280,1,growth,eager_staged
+16.871753939481753,22,pages_alloc,64225280,1,growth,eager_staged
+16.871753939481753,21,pages_alloc,64225280,1,growth,eager_staged
+16.966800770317864,11,pages_alloc,64225280,1,growth,eager_staged
+16.989266960219954,16,net_rate,8947848533.333334,0,,eager_staged
+16.989266960219954,19,net_rate,8947848533.333334,0,,eager_staged
+16.989266960219954,28,net_rate,8947848533.333334,0,,eager_staged
+16.989266960219954,29,copy_deferred,0,0,pcie_busy,eager_staged
+16.989266960219954,29,net_end,3753164800,0,,eager_staged
+17.01336174845339,16,net_rate,6710886400.0,0,,eager_staged
+17.01336174845339,19,net_rate,6710886400.0,0,,eager_staged
+17.01336174845339,28,net_rate,6710886400.0,0,,eager_staged
+17.01336174845339,25,net_rate,6710886400.0,0,,eager_staged
+17.01336174845339,29,pages_alloc,3789291520,59,staged,eager_staged
+17.01336174845339,20,pcie_end,8184709120,0,,eager_staged
+17.01336174845339,29,pcie_start,3753164800,0,,eager_staged
+17.01336174845339,25,net_start,21643919360,0,,eager_staged
+17.01432418573592,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 9, ""capacity"": 64}",eager_staged
+17.01432418573592,20,decode_admit,0,0,,eager_staged
+17.06184834019622,17,pages_alloc,64225280,1,growth,eager_staged
+17.06184834019622,20,first_decode_token,0,0,,eager_staged
+17.114329961467575,23,prefill_end,0,0,,eager_staged
+17.122593220468772,29,pcie_end,3753164800,0,,eager_staged
+17.156896649116824,10,pages_alloc,64225280,1,growth,eager_staged
+17.156896649116824,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 10, ""capacity"": 64}",eager_staged
+17.156896649116824,29,decode_admit,0,0,,eager_staged
+17.20442154261937,17,pages_free,9376890880,146,,eager_staged
+17.20442154261937,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 9, ""capacity"": 64}",eager_staged
+17.20442154261937,17,complete,0,0,,eager_staged
+17.20442154261937,29,first_decode_token,0,0,,eager_staged
+17.256534499986056,19,net_rate,8947848533.333334,0,,eager_staged
+17.256534499986056,28,net_rate,8947848533.333334,0,,eager_staged
+17.256534499986056,25,net_rate,8947848533.333334,0,,eager_staged
+17.256534499986056,16,pages_alloc,15285616640,238,staged,eager_staged
+17.256534499986056,16,net_end,15281602560,0,,eager_staged
+17.256534499986056,16,pcie_start,15281602560,0,,eager_staged
+17.299469851539975,13,pages_alloc,64225280,1,growth,eager_staged
+17.299469851539975,19,copy_deferred,0,0,kv_not_ready,eager_staged
+17.388701062152627,24,prefill_start,0,0,,eager_staged
+17.388701062152627,26,prefill_end,0,0,,eager_staged
+17.48956646938118,20,pages_alloc,64225280,1,growth,eager_staged
+17.507118304629167,24,prefill_end,0,0,,eager_staged
+17.537090623841483,15,pages_alloc,64225280,1,growth,eager_staged
+17.632138932762086,18,pages_alloc,64225280,1,growth,eager_staged
+17.632138932762086,22,pages_alloc,64225280,1,growth,eager_staged
+17.632138932762086,21,pages_alloc,64225280,1,growth,eager_staged
+17.632138932762086,29,pages_alloc,64225280,1,growth,eager_staged
+17.632138932762086,10,pages_free,24855183360,387,,eager_staged
+17.632138932762086,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 8, ""capacity"": 64}",eager_staged
+17.632138932762086,10,complete,0,0,,eager_staged
+17.68528964029062,19,net_rate,13421772800.0,0,,eager_staged
+17.68528964029062,25,net_rate,13421772800.0,0,,eager_staged
+17.68528964029062,28,copy_deferred,0,0,pcie_busy,eager_staged
+17.68528964029062,28,net_end,9437102080,0,,eager_staged
+17.701287669999484,19,net_rate,8947848533.333334,0,,eager_staged
+17.701287669999484,25,net_rate,8947848533.333334,0,,eager_staged
+17.701287669999484,27,net_rate,8947848533.333334,0,,eager_staged
+17.701287669999484,28,pages_alloc,9441116160,147,staged,eager_staged
+17.701287669999484,27,net_start,19416104960,0,,eager_staged
+17.701287669999484,16,pcie_end,15281602560,0,,eager_staged
+17.701287669999484,28,pcie_start,9437102080,0,,eager_staged
+17.727185763598197,11,pages_alloc,64225280,1,growth,eager_staged
+17.727185763598197,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 9, ""capacity"": 64}",eager_staged
+17.727185763598197,16,decode_admit,0,0,,eager_staged
+17.774709918058498,16,first_decode_token,0,0,,eager_staged
+17.8222340725188,16,pages_alloc,64225280,1,growth,eager_staged
+17.975943488938693,28,pcie_end,9437102080,0,,eager_staged
+18.0,31,arrive,0,0,"{""output_tokens"": 57}",eager_staged
+18.0,31,prefill_start,0,0,,eager_staged
+18.0,30,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+18.0,30,prefill_start,0,0,,eager_staged
+18.012330690360006,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 10, ""capacity"": 64}",eager_staged
+18.012330690360006,28,decode_admit,0,0,,eager_staged
+18.059855583862554,13,pages_alloc,64225280,1,growth,eager_staged
+18.059855583862554,28,first_decode_token,0,0,,eager_staged
+18.1073804773651,28,pages_alloc,64225280,1,growth,eager_staged
+18.11841724247654,31,prefill_end,0,0,,eager_staged
+18.249955157872744,20,pages_alloc,64225280,1,growth,eager_staged
+18.250612158639314,25,net_rate,13421772800.0,0,,eager_staged
+18.250612158639314,27,net_rate,13421772800.0,0,,eager_staged
+18.250612158639314,19,pages_alloc,14579138560,227,staged,eager_staged
+18.250612158639314,19,net_end,14567096320,0,,eager_staged
+18.250612158639314,19,pcie_start,14567096320,0,,eager_staged
+18.29748005137529,15,pages_alloc,64225280,1,growth,eager_staged
+18.29748005137529,25,copy_deferred,0,0,kv_not_ready,eager_staged
+18.392529838380387,18,pages_alloc,64225280,1,growth,eager_staged
+18.392529838380387,22,pages_alloc,64225280,1,growth,eager_staged
+18.392529838380387,21,pages_alloc,64225280,1,growth,eager_staged
+18.392529838380387,29,pages_alloc,64225280,1,growth,eager_staged
+18.487579625385482,11,pages_alloc,64225280,1,growth,eager_staged
+18.582629412390578,16,pages_alloc,64225280,1,growth,eager_staged
+18.674570460183503,25,net_rate,8947848533.333334,0,,eager_staged
+18.674570460183503,27,net_rate,8947848533.333334,0,,eager_staged
+18.674570460183503,23,net_rate,8947848533.333334,0,,eager_staged
+18.674570460183503,19,pcie_end,14567096320,0,,eager_staged
+18.674570460183503,23,net_start,26195886080,0,,eager_staged
+18.677679199395673,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 11, ""capacity"": 64}",eager_staged
+18.677679199395673,19,decode_admit,0,0,,eager_staged
+18.725204831940466,19,first_decode_token,0,0,,eager_staged
+18.820256097030054,13,pages_alloc,64225280,1,growth,eager_staged
+18.867781729574848,28,pages_alloc,64225280,1,growth,eager_staged
+18.867781729574848,19,pages_alloc,64225280,1,growth,eager_staged
+19.01035862720923,20,pages_alloc,64225280,1,growth,eager_staged
+19.057884259754022,15,pages_alloc,64225280,1,growth,eager_staged
+19.15293552484361,18,pages_alloc,64225280,1,growth,eager_staged
+19.15293552484361,22,pages_alloc,64225280,1,growth,eager_staged
+19.15293552484361,21,pages_alloc,64225280,1,growth,eager_staged
+19.15293552484361,29,pages_alloc,64225280,1,growth,eager_staged
+19.247986789933197,11,pages_alloc,64225280,1,growth,eager_staged
+19.27307325508503,27,net_rate,13421772800.0,0,,eager_staged
+19.27307325508503,23,net_rate,13421772800.0,0,,eager_staged
+19.27307325508503,25,pages_alloc,21643919360,337,staged,eager_staged
+19.27307325508503,25,net_end,21643919360,0,,eager_staged
+19.27307325508503,25,pcie_start,21643919360,0,,eager_staged
+19.29551242247799,11,pages_free,24469831680,381,,eager_staged
+19.29551242247799,27,copy_deferred,0,0,kv_not_ready,eager_staged
+19.29551242247799,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 10, ""capacity"": 64}",eager_staged
+19.29551242247799,11,complete,0,0,,eager_staged
+19.34303731598054,16,pages_alloc,64225280,1,growth,eager_staged
+19.363765032628528,30,prefill_end,0,0,,eager_staged
+19.530509313341394,23,net_rate,26843545600.0,0,,eager_staged
+19.530509313341394,27,copy_deferred,0,0,pcie_busy,eager_staged
+19.530509313341394,27,net_end,19416104960,0,,eager_staged
+19.580661783493277,13,pages_alloc,64225280,1,growth,eager_staged
+19.628186676995824,28,pages_alloc,64225280,1,growth,eager_staged
+19.628186676995824,19,pages_alloc,64225280,1,growth,eager_staged
+19.770761357503467,20,pages_alloc,64225280,1,growth,eager_staged
+19.818286251006015,15,pages_alloc,64225280,1,growth,eager_staged
+19.902994214557687,27,pages_alloc,19460259840,303,staged,eager_staged
+19.902994214557687,27,pcie_start,19416104960,0,,eager_staged
+19.902994214557687,25,pcie_end,21643919360,0,,eager_staged
+19.91333603801111,18,pages_alloc,64225280,1,growth,eager_staged
+19.91333603801111,22,pages_alloc,64225280,1,growth,eager_staged
+19.91333603801111,21,pages_alloc,64225280,1,growth,eager_staged
+19.91333603801111,29,pages_alloc,64225280,1,growth,eager_staged
+19.91333603801111,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 11, ""capacity"": 64}",eager_staged
+19.91333603801111,23,copy_deferred,0,0,kv_not_ready,eager_staged
+19.91333603801111,25,decode_admit,0,0,,eager_staged
+19.960861670555904,25,pages_alloc,64225280,1,growth,eager_staged
+19.960861670555904,25,first_decode_token,0,0,,eager_staged
+20.103438568190285,16,pages_alloc,64225280,1,growth,eager_staged
+20.15096420073508,18,pages_free,5009571840,78,,eager_staged
+20.15096420073508,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 10, ""capacity"": 64}",eager_staged
+20.15096420073508,18,complete,0,0,,eager_staged
+20.178163155313744,23,copy_deferred,0,0,pcie_busy,eager_staged
+20.178163155313744,23,net_end,26195886080,0,,eager_staged
+20.34106377474527,13,pages_alloc,64225280,1,growth,eager_staged
+20.388588668247817,28,pages_alloc,64225280,1,growth,eager_staged
+20.388588668247817,19,pages_alloc,64225280,1,growth,eager_staged
+20.468077241443673,26,net_rate,8947848533.333334,0,,eager_staged
+20.468077241443673,24,net_rate,8947848533.333334,0,,eager_staged
+20.468077241443673,31,net_rate,8947848533.333334,0,,eager_staged
+20.468077241443673,23,pages_alloc,26203914240,408,staged,eager_staged
+20.468077241443673,27,pcie_end,19416104960,0,,eager_staged
+20.468077241443673,31,net_start,3608657920,0,,eager_staged
+20.468077241443673,23,pcie_start,26195886080,0,,eager_staged
+20.468077241443673,24,net_start,3608657920,0,,eager_staged
+20.468077241443673,26,net_start,30282219520,0,,eager_staged
+20.483638455252912,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 11, ""capacity"": 64}",eager_staged
+20.483638455252912,26,copy_deferred,0,0,kv_not_ready,eager_staged
+20.483638455252912,27,decode_admit,0,0,,eager_staged
+20.531164087797706,20,pages_alloc,64225280,1,growth,eager_staged
+20.531164087797706,27,first_decode_token,0,0,,eager_staged
+20.5786897203425,15,pages_alloc,64225280,1,growth,eager_staged
+20.673740985432087,22,pages_alloc,64225280,1,growth,eager_staged
+20.673740985432087,21,pages_alloc,64225280,1,growth,eager_staged
+20.673740985432087,29,pages_alloc,64225280,1,growth,eager_staged
+20.72126661797688,25,pages_alloc,64225280,1,growth,eager_staged
+20.86384351561126,16,pages_alloc,64225280,1,growth,eager_staged
+20.871376191638987,26,net_rate,13421772800.0,0,,eager_staged
+20.871376191638987,31,net_rate,13421772800.0,0,,eager_staged
+20.871376191638987,26,net_rate,26843545600.0,0,,eager_staged
+20.871376191638987,24,copy_deferred,0,0,pcie_busy,eager_staged
+20.871376191638987,31,net_end,3608657920,0,,eager_staged
+20.871376191638987,24,net_end,3608657920,0,,eager_staged
+21.0,33,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+21.0,33,prefill_start,0,0,,eager_staged
+21.0,32,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+21.0,32,prefill_start,0,0,,eager_staged
+21.0,34,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+21.053946045790436,27,pages_alloc,64225280,1,growth,eager_staged
+21.10147167833523,13,pages_alloc,64225280,1,growth,eager_staged
+21.148997310880024,28,pages_alloc,64225280,1,growth,eager_staged
+21.148997310880024,19,pages_alloc,64225280,1,growth,eager_staged
+21.230477868579904,24,pages_alloc,3660840960,57,staged,eager_staged
+21.230477868579904,23,pcie_end,26195886080,0,,eager_staged
+21.230477868579904,24,pcie_start,3608657920,0,,eager_staged
+21.24404857596961,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 12, ""capacity"": 64}",eager_staged
+21.24404857596961,31,copy_deferred,0,0,pcie_busy,eager_staged
+21.24404857596961,23,decode_admit,0,0,,eager_staged
+21.29157494755665,20,pages_alloc,64225280,1,growth,eager_staged
+21.29157494755665,23,first_decode_token,0,0,,eager_staged
+21.335503636859933,26,net_rate,13421772800.0,0,,eager_staged
+21.335503636859933,30,net_rate,13421772800.0,0,,eager_staged
+21.335503636859933,31,pages_alloc,3660840960,57,staged,eager_staged
+21.335503636859933,31,pcie_start,3608657920,0,,eager_staged
+21.335503636859933,24,pcie_end,3608657920,0,,eager_staged
+21.335503636859933,30,net_start,31855738880,0,,eager_staged
+21.33910131914369,15,pages_alloc,64225280,1,growth,eager_staged
+21.33910131914369,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 13, ""capacity"": 64}",eager_staged
+21.33910131914369,24,decode_admit,0,0,,eager_staged
+21.36904089587479,33,prefill_end,0,0,,eager_staged
+21.36904089587479,34,prefill_start,0,0,,eager_staged
+21.386628429772976,23,pages_alloc,64225280,1,growth,eager_staged
+21.386628429772976,24,first_decode_token,0,0,,eager_staged
+21.434155540402262,22,pages_alloc,64225280,1,growth,eager_staged
+21.434155540402262,21,pages_alloc,64225280,1,growth,eager_staged
+21.434155540402262,29,pages_alloc,64225280,1,growth,eager_staged
+21.440529405139962,31,pcie_end,3608657920,0,,eager_staged
+21.472526767262252,32,prefill_end,0,0,,eager_staged
+21.481682651031548,25,pages_alloc,64225280,1,growth,eager_staged
+21.481682651031548,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 14, ""capacity"": 64}",eager_staged
+21.481682651031548,31,decode_admit,0,0,,eager_staged
+21.52921050070308,15,pages_free,6486753280,101,,eager_staged
+21.52921050070308,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 13, ""capacity"": 64}",eager_staged
+21.52921050070308,15,complete,0,0,,eager_staged
+21.52921050070308,31,first_decode_token,0,0,,eager_staged
+21.576737611332366,27,pages_free,19524485120,304,,eager_staged
+21.576737611332366,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 12, ""capacity"": 64}",eager_staged
+21.576737611332366,27,complete,0,0,,eager_staged
+21.624263982919405,16,pages_alloc,64225280,1,growth,eager_staged
+21.861895840854604,13,pages_alloc,64225280,1,growth,eager_staged
+21.909422212441644,28,pages_alloc,64225280,1,growth,eager_staged
+21.909422212441644,19,pages_alloc,64225280,1,growth,eager_staged
+22.004474955615724,24,pages_alloc,64225280,1,growth,eager_staged
+22.052001327202763,20,pages_alloc,64225280,1,growth,eager_staged
+22.147054070376843,23,pages_alloc,64225280,1,growth,eager_staged
+22.147054070376843,31,pages_alloc,64225280,1,growth,eager_staged
+22.194580441963883,22,pages_alloc,64225280,1,growth,eager_staged
+22.194580441963883,21,pages_alloc,64225280,1,growth,eager_staged
+22.194580441963883,29,pages_alloc,64225280,1,growth,eager_staged
+22.242106813550922,25,pages_alloc,64225280,1,growth,eager_staged
+22.358328804506698,34,prefill_end,0,0,,eager_staged
+22.38468592831204,16,pages_alloc,64225280,1,growth,eager_staged
+22.394583951496166,30,net_rate,26843545600.0,0,,eager_staged
+22.394583951496166,26,pages_alloc,30314332160,472,staged,eager_staged
+22.394583951496166,26,net_end,30282219520,0,,eager_staged
+22.394583951496166,26,pcie_start,30282219520,0,,eager_staged
+22.43221229989908,30,copy_deferred,0,0,kv_not_ready,eager_staged
+22.47973867148612,13,pages_free,23442227200,365,,eager_staged
+22.47973867148612,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 11, ""capacity"": 64}",eager_staged
+22.47973867148612,13,complete,0,0,,eager_staged
+22.622315569120502,22,pages_free,4816896000,75,,eager_staged
+22.622315569120502,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 10, ""capacity"": 64}",eager_staged
+22.622315569120502,22,complete,0,0,,eager_staged
+22.66984046262305,28,pages_alloc,64225280,1,growth,eager_staged
+22.66984046262305,19,pages_alloc,64225280,1,growth,eager_staged
+22.764890249628145,24,pages_alloc,64225280,1,growth,eager_staged
+22.812415143130693,20,pages_alloc,64225280,1,growth,eager_staged
+22.812415143130693,21,pages_free,8156610560,127,,eager_staged
+22.812415143130693,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 9, ""capacity"": 64}",eager_staged
+22.812415143130693,21,complete,0,0,,eager_staged
+22.907463452051296,23,pages_alloc,64225280,1,growth,eager_staged
+22.907463452051296,31,pages_alloc,64225280,1,growth,eager_staged
+22.954987606511597,29,pages_alloc,64225280,1,growth,eager_staged
+23.0025117609719,25,pages_alloc,64225280,1,growth,eager_staged
+23.0500359154322,20,pages_free,8734638080,136,,eager_staged
+23.0500359154322,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 8, ""capacity"": 64}",eager_staged
+23.0500359154322,20,complete,0,0,,eager_staged
+23.05176254417805,30,copy_deferred,0,0,pcie_busy,eager_staged
+23.05176254417805,30,net_end,31855738880,0,,eager_staged
+23.14508274626831,16,pages_alloc,64225280,1,growth,eager_staged
+23.192606161686367,29,pages_free,4303093760,67,,eager_staged
+23.192606161686367,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 7, ""capacity"": 64}",eager_staged
+23.192606161686367,29,complete,0,0,,eager_staged
+23.275912534259838,33,net_rate,13421772800.0,0,,eager_staged
+23.275912534259838,32,net_rate,13421772800.0,0,,eager_staged
+23.275912534259838,30,pages_alloc,31855738880,496,staged,eager_staged
+23.275912534259838,26,pcie_end,30282219520,0,,eager_staged
+23.275912534259838,30,pcie_start,31855738880,0,,eager_staged
+23.275912534259838,33,net_start,10645340160,0,,eager_staged
+23.275912534259838,32,net_start,12784844800,0,,eager_staged
+23.28765151443798,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 8, ""capacity"": 64}",eager_staged
+23.28765151443798,33,copy_deferred,0,0,kv_not_ready,eager_staged
+23.28765151443798,26,decode_admit,0,0,,eager_staged
+23.335174929856034,26,first_decode_token,0,0,,eager_staged
+23.430221760692145,28,pages_alloc,64225280,1,growth,eager_staged
+23.430221760692145,19,pages_alloc,64225280,1,growth,eager_staged
+23.525268591528256,24,pages_alloc,64225280,1,growth,eager_staged
+23.667838837782423,23,pages_alloc,64225280,1,growth,eager_staged
+23.667838837782423,31,pages_alloc,64225280,1,growth,eager_staged
+23.715362253200478,26,pages_alloc,64225280,1,growth,eager_staged
+23.762885668618534,25,pages_alloc,64225280,1,growth,eager_staged
+23.762885668618534,16,pages_free,15799418880,246,,eager_staged
+23.762885668618534,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 7, ""capacity"": 64}",eager_staged
+23.762885668618534,16,complete,0,0,,eager_staged
+24.0,35,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+24.0,35,prefill_start,0,0,,eager_staged
+24.04802172687337,28,pages_free,9954918400,155,,eager_staged
+24.04802172687337,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 6, ""capacity"": 64}",eager_staged
+24.04802172687337,28,complete,0,0,,eager_staged
+24.069052182697337,32,net_rate,26843545600.0,0,,eager_staged
+24.069052182697337,33,copy_deferred,0,0,pcie_busy,eager_staged
+24.069052182697337,33,net_end,10645340160,0,,eager_staged
+24.14306560154049,31,pages_free,3853516800,60,,eager_staged
+24.14306560154049,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 5, ""capacity"": 64}",eager_staged
+24.14306560154049,31,complete,0,0,,eager_staged
+24.148754941486402,32,net_end,12784844800,0,,eager_staged
+24.190586799831802,19,pages_alloc,64225280,1,growth,eager_staged
+24.203036557697338,34,net_rate,26843545600.0,0,,eager_staged
+24.203036557697338,33,pages_alloc,10661396480,166,staged,eager_staged
+24.203036557697338,30,pcie_end,31855738880,0,,eager_staged
+24.203036557697338,33,pcie_start,10645340160,0,,eager_staged
+24.203036557697338,34,net_start,23775395840,0,,eager_staged
+24.238107998123116,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 6, ""capacity"": 64}",eager_staged
+24.238107998123116,32,copy_deferred,0,0,pcie_busy,eager_staged
+24.238107998123116,30,decode_admit,0,0,,eager_staged
+24.268467384845323,34,net_rate,13421772800.0,0,,eager_staged
+24.268467384845323,35,net_rate,13421772800.0,0,,eager_staged
+24.268467384845323,35,prefill_end,0,0,,eager_staged
+24.268467384845323,35,net_start,8566046720,0,,eager_staged
+24.285629935456676,24,pages_alloc,64225280,1,growth,eager_staged
+24.285629935456676,30,pages_alloc,64225280,1,growth,eager_staged
+24.285629935456676,30,first_decode_token,0,0,,eager_staged
+24.428195747457355,23,pages_alloc,64225280,1,growth,eager_staged
+24.475717684790915,26,pages_alloc,64225280,1,growth,eager_staged
+24.512856732868237,32,pages_alloc,12845056000,200,staged,eager_staged
+24.512856732868237,33,pcie_end,10645340160,0,,eager_staged
+24.512856732868237,32,pcie_start,12784844800,0,,eager_staged
+24.523239622124475,25,pages_alloc,64225280,1,growth,eager_staged
+24.523239622124475,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 7, ""capacity"": 64}",eager_staged
+24.523239622124475,34,copy_deferred,0,0,kv_not_ready,eager_staged
+24.523239622124475,33,decode_admit,0,0,,eager_staged
+24.57076229850028,33,first_decode_token,0,0,,eager_staged
+24.7133303276277,19,pages_free,15092940800,235,,eager_staged
+24.7133303276277,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 6, ""capacity"": 64}",eager_staged
+24.7133303276277,19,complete,0,0,,eager_staged
+24.760852264961258,33,pages_alloc,64225280,1,growth,eager_staged
+24.88494468834309,32,pcie_end,12784844800,0,,eager_staged
+24.903418076961938,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 7, ""capacity"": 64}",eager_staged
+24.903418076961938,32,decode_admit,0,0,,eager_staged
+24.90668759968907,34,net_rate,26843545600.0,0,,eager_staged
+24.90668759968907,35,pages_alloc,8606187520,134,staged,eager_staged
+24.90668759968907,35,net_end,8566046720,0,,eager_staged
+24.90668759968907,35,pcie_start,8566046720,0,,eager_staged
+24.950940753337743,32,first_decode_token,0,0,,eager_staged
+25.045986106089355,24,pages_alloc,64225280,1,growth,eager_staged
+25.045986106089355,30,pages_alloc,64225280,1,growth,eager_staged
+25.15599237111241,35,pcie_end,8566046720,0,,eager_staged
+25.188554135216773,23,pages_alloc,64225280,1,growth,eager_staged
+25.188554135216773,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 8, ""capacity"": 64}",eager_staged
+25.188554135216773,35,decode_admit,0,0,,eager_staged
+25.23607755063483,26,pages_alloc,64225280,1,growth,eager_staged
+25.23607755063483,35,first_decode_token,0,0,,eager_staged
+25.283600966052884,25,pages_alloc,64225280,1,growth,eager_staged
+25.40784917976765,34,pages_alloc,23827578880,371,staged,eager_staged
+25.40784917976765,34,net_end,23775395840,0,,eager_staged
+25.40784917976765,34,pcie_start,23775395840,0,,eager_staged
+25.52121804314316,33,pages_alloc,64225280,1,growth,eager_staged
+25.663788289397328,32,pages_alloc,64225280,1,growth,eager_staged
+25.711311704815383,35,pages_alloc,64225280,1,growth,eager_staged
+25.806358535651494,24,pages_alloc,64225280,1,growth,eager_staged
+25.806358535651494,30,pages_alloc,64225280,1,growth,eager_staged
+25.94892878190566,23,pages_alloc,64225280,1,growth,eager_staged
+25.94892878190566,25,pages_free,22157721600,345,,eager_staged
+25.94892878190566,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 7, ""capacity"": 64}",eager_staged
+25.94892878190566,25,complete,0,0,,eager_staged
+25.996451458281467,26,pages_alloc,64225280,1,growth,eager_staged
+26.09980426933674,34,pcie_end,23775395840,0,,eager_staged
+26.139019487408884,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 8, ""capacity"": 64}",eager_staged
+26.139019487408884,34,decode_admit,0,0,,eager_staged
+26.18654290282694,34,first_decode_token,0,0,,eager_staged
+26.28158973366305,33,pages_alloc,64225280,1,growth,eager_staged
+26.424159979917217,32,pages_alloc,64225280,1,growth,eager_staged
+26.471683395335273,35,pages_alloc,64225280,1,growth,eager_staged
+26.566730226171384,24,pages_alloc,64225280,1,growth,eager_staged
+26.566730226171384,30,pages_alloc,64225280,1,growth,eager_staged
+26.70930047242555,23,pages_alloc,64225280,1,growth,eager_staged
+26.756823887843606,26,pages_alloc,64225280,1,growth,eager_staged
+26.80434730326166,34,pages_alloc,64225280,1,growth,eager_staged
+27.0,37,arrive,0,0,"{""output_tokens"": 48}",eager_staged
+27.0,37,prefill_start,0,0,,eager_staged
+27.0,36,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+27.0,38,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+27.0,38,prefill_start,0,0,,eager_staged
+27.04196438035194,33,pages_alloc,64225280,1,growth,eager_staged
+27.124550466712776,37,net_rate,26843545600.0,0,,eager_staged
+27.124550466712776,37,copy_deferred,0,0,kv_not_ready,eager_staged
+27.124550466712776,37,prefill_end,0,0,,eager_staged
+27.124550466712776,37,net_start,3833446400,0,,eager_staged
+27.184534626606105,32,pages_alloc,64225280,1,growth,eager_staged
+27.23205804202416,35,pages_alloc,64225280,1,growth,eager_staged
+27.267357473548714,37,pages_alloc,3853516800,60,staged,eager_staged
+27.267357473548714,37,net_end,3833446400,0,,eager_staged
+27.267357473548714,37,pcie_start,3833446400,0,,eager_staged
+27.279581457442216,23,pages_free,26717716480,416,,eager_staged
+27.279581457442216,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 7, ""capacity"": 64}",eager_staged
+27.279581457442216,23,complete,0,0,,eager_staged
+27.327104133818022,24,pages_alloc,64225280,1,growth,eager_staged
+27.327104133818022,30,pages_alloc,64225280,1,growth,eager_staged
+27.374626810193828,24,pages_free,4174643200,65,,eager_staged
+27.374626810193828,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 6, ""capacity"": 64}",eager_staged
+27.374626810193828,24,complete,0,0,,eager_staged
+27.37892544763929,37,pcie_end,3833446400,0,,eager_staged
+27.422148747527388,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 7, ""capacity"": 64}",eager_staged
+27.422148747527388,37,decode_admit,0,0,,eager_staged
+27.469671423903193,37,first_decode_token,0,0,,eager_staged
+27.517194100279,26,pages_alloc,64225280,1,growth,eager_staged
+27.564716776654805,34,pages_alloc,64225280,1,growth,eager_staged
+27.707284805782223,37,pages_alloc,64225280,1,growth,eager_staged
+27.732381347161798,38,net_rate,26843545600.0,0,,eager_staged
+27.732381347161798,38,copy_deferred,0,0,kv_not_ready,eager_staged
+27.732381347161798,36,prefill_start,0,0,,eager_staged
+27.732381347161798,38,prefill_end,0,0,,eager_staged
+27.732381347161798,38,net_start,18231951360,0,,eager_staged
+27.802330158533834,33,pages_alloc,64225280,1,growth,eager_staged
+27.911374520918024,38,net_rate,13421772800.0,0,,eager_staged
+27.911374520918024,36,net_rate,13421772800.0,0,,eager_staged
+27.911374520918024,36,prefill_end,0,0,,eager_staged
+27.911374520918024,36,net_start,5720064000,0,,eager_staged
+27.944898187661252,32,pages_alloc,64225280,1,growth,eager_staged
+27.992420864037058,35,pages_alloc,64225280,1,growth,eager_staged
+28.08746621678867,30,pages_alloc,64225280,1,growth,eager_staged
+28.277556922291893,26,pages_alloc,64225280,1,growth,eager_staged
+28.3250795986677,34,pages_alloc,64225280,1,growth,eager_staged
+28.33755249943365,38,net_rate,26843545600.0,0,,eager_staged
+28.33755249943365,36,pages_alloc,5780275200,90,staged,eager_staged
+28.33755249943365,36,net_end,5720064000,0,,eager_staged
+28.33755249943365,36,pcie_start,5720064000,0,,eager_staged
+28.467647627795117,37,pages_alloc,64225280,1,growth,eager_staged
+28.504028272291315,36,pcie_end,5720064000,0,,eager_staged
+28.515170304170923,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 8, ""capacity"": 64}",eager_staged
+28.515170304170923,36,decode_admit,0,0,,eager_staged
+28.562693719588978,33,pages_alloc,64225280,1,growth,eager_staged
+28.562693719588978,36,first_decode_token,0,0,,eager_staged
+28.624663451653987,38,pages_alloc,18239979520,284,staged,eager_staged
+28.624663451653987,38,net_end,18231951360,0,,eager_staged
+28.624663451653987,38,pcie_start,18231951360,0,,eager_staged
+28.705263965843145,32,pages_alloc,64225280,1,growth,eager_staged
+28.7527873812612,35,pages_alloc,64225280,1,growth,eager_staged
+28.84783421209731,30,pages_alloc,64225280,1,growth,eager_staged
+29.037927873769533,26,pages_alloc,64225280,1,growth,eager_staged
+29.08545128918759,34,pages_alloc,64225280,1,growth,eager_staged
+29.155283072930843,38,pcie_end,18231951360,0,,eager_staged
+29.1804981200237,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 9, ""capacity"": 64}",eager_staged
+29.1804981200237,38,decode_admit,0,0,,eager_staged
+29.228022274484,37,pages_alloc,64225280,1,growth,eager_staged
+29.228022274484,38,first_decode_token,0,0,,eager_staged
+29.275546428944303,36,pages_alloc,64225280,1,growth,eager_staged
+29.323070583404604,33,pages_alloc,64225280,1,growth,eager_staged
+29.323070583404604,38,pages_alloc,64225280,1,growth,eager_staged
+29.323070583404604,26,pages_free,30828134400,480,,eager_staged
+29.323070583404604,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 8, ""capacity"": 64}",eager_staged
+29.323070583404604,26,complete,0,0,,eager_staged
+29.46564082965877,32,pages_alloc,64225280,1,growth,eager_staged
+29.513164245076826,35,pages_alloc,64225280,1,growth,eager_staged
+29.608211075912937,30,pages_alloc,64225280,1,growth,eager_staged
+29.655734491330993,37,pages_free,4046192640,63,,eager_staged
+29.655734491330993,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 7, ""capacity"": 64}",eager_staged
+29.655734491330993,37,complete,0,0,,eager_staged
+29.845825196834216,34,pages_alloc,64225280,1,growth,eager_staged
+30.03591590233744,36,pages_alloc,64225280,1,growth,eager_staged
+30.083438578713245,33,pages_alloc,64225280,1,growth,eager_staged
+30.083438578713245,38,pages_alloc,64225280,1,growth,eager_staged
+30.226006607840663,32,pages_alloc,64225280,1,growth,eager_staged
+30.27352928421647,35,pages_alloc,64225280,1,growth,eager_staged
+30.27352928421647,30,pages_free,32369541120,504,,eager_staged
+30.27352928421647,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 6, ""capacity"": 64}",eager_staged
+30.27352928421647,30,complete,0,0,,eager_staged
+30.558660908217828,33,pages_free,11175198720,174,,eager_staged
+30.558660908217828,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 5, ""capacity"": 64}",eager_staged
+30.558660908217828,33,complete,0,0,,eager_staged
+30.60618210650914,34,pages_alloc,64225280,1,growth,eager_staged
+30.796266899674396,36,pages_alloc,64225280,1,growth,eager_staged
+30.84378809796571,38,pages_alloc,64225280,1,growth,eager_staged
+30.938830494548338,32,pages_free,13294632960,207,,eager_staged
+30.938830494548338,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 4, ""capacity"": 64}",eager_staged
+30.938830494548338,32,complete,0,0,,eager_staged
+31.033871413046473,35,pages_alloc,64225280,1,growth,eager_staged
+31.223953250042744,35,pages_free,9119989760,142,,eager_staged
+31.223953250042744,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 3, ""capacity"": 64}",eager_staged
+31.223953250042744,35,complete,0,0,,eager_staged
+31.36651241066321,34,pages_alloc,64225280,1,growth,eager_staged
+31.556591291490495,36,pages_alloc,64225280,1,growth,eager_staged
+31.604111011697317,38,pages_alloc,64225280,1,growth,eager_staged
+32.12682793397236,34,pages_alloc,64225280,1,growth,eager_staged
+32.17434765417918,34,pages_free,24341381120,379,,eager_staged
+32.17434765417918,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 2, ""capacity"": 64}",eager_staged
+32.17434765417918,34,complete,0,0,,eager_staged
+32.31690459767292,36,pages_alloc,64225280,1,growth,eager_staged
+32.364423578837496,38,pages_alloc,64225280,1,growth,eager_staged
+33.0,40,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+33.0,40,prefill_start,0,0,,eager_staged
+33.0,39,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+33.0,39,prefill_start,0,0,,eager_staged
+33.07720829630618,36,pages_alloc,64225280,1,growth,eager_staged
+33.120388635981044,40,net_rate,26843545600.0,0,,eager_staged
+33.120388635981044,40,copy_deferred,0,0,kv_not_ready,eager_staged
+33.120388635981044,40,prefill_end,0,0,,eager_staged
+33.120388635981044,40,net_start,3680911360,0,,eager_staged
+33.12472727747076,38,pages_alloc,64225280,1,growth,eager_staged
+33.16706524868545,40,net_rate,13421772800.0,0,,eager_staged
+33.16706524868545,39,net_rate,13421772800.0,0,,eager_staged
+33.16706524868545,39,prefill_end,0,0,,eager_staged
+33.16706524868545,39,net_start,5310627840,0,,eager_staged
+33.34796129085477,39,net_rate,26843545600.0,0,,eager_staged
+33.34796129085477,40,pages_alloc,3725066240,58,staged,eager_staged
+33.34796129085477,40,net_end,3680911360,0,,eager_staged
+33.34796129085477,40,pcie_start,3680911360,0,,eager_staged
+33.36232218329366,39,copy_deferred,0,0,kv_not_ready,eager_staged
+33.455089911002474,40,pcie_end,3680911360,0,,eager_staged
+33.455349573481044,39,pages_alloc,5330698240,83,staged,eager_staged
+33.455349573481044,39,net_end,5310627840,0,,eager_staged
+33.455349573481044,39,pcie_start,5310627840,0,,eager_staged
+33.457360145622815,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 3, ""capacity"": 64}",eager_staged
+33.457360145622815,40,decode_admit,0,0,,eager_staged
+33.504879865829636,40,first_decode_token,0,0,,eager_staged
+33.609909185755214,39,pcie_end,5310627840,0,,eager_staged
+33.6474390264501,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 4, ""capacity"": 64}",eager_staged
+33.6474390264501,39,decode_admit,0,0,,eager_staged
+33.69495948569917,39,first_decode_token,0,0,,eager_staged
+33.837520863446386,36,pages_alloc,64225280,1,growth,eager_staged
+33.88504132269546,38,pages_alloc,64225280,1,growth,eager_staged
+33.93256178194453,39,pages_alloc,64225280,1,growth,eager_staged
+34.02760270044267,40,pages_alloc,64225280,1,growth,eager_staged
+34.550327752182454,36,pages_free,6229852160,97,,eager_staged
+34.550327752182454,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 3, ""capacity"": 64}",eager_staged
+34.550327752182454,36,complete,0,0,,eager_staged
+34.6453671925961,38,pages_alloc,64225280,1,growth,eager_staged
+34.69288691280292,39,pages_alloc,64225280,1,growth,eager_staged
+34.78792635321656,40,pages_alloc,64225280,1,growth,eager_staged
+35.21560383507796,38,pages_free,18753781760,292,,eager_staged
+35.21560383507796,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 2, ""capacity"": 64}",eager_staged
+35.21560383507796,38,complete,0,0,,eager_staged
+35.45319874090085,39,pages_alloc,64225280,1,growth,eager_staged
+35.54823670323001,40,pages_alloc,64225280,1,growth,eager_staged
+36.0,42,arrive,0,0,"{""output_tokens"": 31}",eager_staged
+36.0,42,prefill_start,0,0,,eager_staged
+36.0,45,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+36.0,45,prefill_start,0,0,,eager_staged
+36.0,44,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+36.0,43,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+36.0,41,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+36.21350243953412,39,pages_alloc,64225280,1,growth,eager_staged
+36.21466000852669,42,net_rate,26843545600.0,0,,eager_staged
+36.21466000852669,42,copy_deferred,0,0,kv_not_ready,eager_staged
+36.21466000852669,42,prefill_end,0,0,,eager_staged
+36.21466000852669,42,net_start,6944358400,0,,eager_staged
+36.21466000852669,44,prefill_start,0,0,,eager_staged
+36.21466000852669,43,prefill_start,0,0,,eager_staged
+36.308540401863276,40,pages_alloc,64225280,1,growth,eager_staged
+36.318754140360056,42,net_rate,13421772800.0,0,,eager_staged
+36.318754140360056,45,net_rate,13421772800.0,0,,eager_staged
+36.318754140360056,45,prefill_end,0,0,,eager_staged
+36.318754140360056,45,net_start,9605693440,0,,eager_staged
+36.318754140360056,41,prefill_start,0,0,,eager_staged
+36.62796089622458,45,net_rate,26843545600.0,0,,eager_staged
+36.62796089622458,42,pages_alloc,7000555520,109,staged,eager_staged
+36.62796089622458,42,net_end,6944358400,0,,eager_staged
+36.62796089622458,42,pcie_start,6944358400,0,,eager_staged
+36.64117327001533,45,copy_deferred,0,0,kv_not_ready,eager_staged
+36.733227857819585,45,net_rate,13421772800.0,0,,eager_staged
+36.733227857819585,41,net_rate,13421772800.0,0,,eager_staged
+36.733227857819585,41,prefill_end,0,0,,eager_staged
+36.733227857819585,41,net_start,11584634880,0,,eager_staged
+36.75145286102206,45,net_rate,8947848533.333334,0,,eager_staged
+36.75145286102206,41,net_rate,8947848533.333334,0,,eager_staged
+36.75145286102206,43,net_rate,8947848533.333334,0,,eager_staged
+36.75145286102206,45,net_rate,6710886400.0,0,,eager_staged
+36.75145286102206,41,net_rate,6710886400.0,0,,eager_staged
+36.75145286102206,43,net_rate,6710886400.0,0,,eager_staged
+36.75145286102206,44,net_rate,6710886400.0,0,,eager_staged
+36.75145286102206,44,prefill_end,0,0,,eager_staged
+36.75145286102206,44,net_start,4367319040,0,,eager_staged
+36.75145286102206,43,prefill_end,0,0,,eager_staged
+36.75145286102206,43,net_start,9750200320,0,,eager_staged
+36.83006832572897,42,pcie_end,6944358400,0,,eager_staged
+36.831249194673646,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 3, ""capacity"": 64}",eager_staged
+36.831249194673646,42,decode_admit,0,0,,eager_staged
+36.87876891488047,42,first_decode_token,0,0,,eager_staged
+36.97380835529411,39,pages_alloc,64225280,1,growth,eager_staged
+37.068847795707754,40,pages_alloc,64225280,1,growth,eager_staged
+37.10688135978929,41,net_rate,8947848533.333334,0,,eager_staged
+37.10688135978929,43,net_rate,8947848533.333334,0,,eager_staged
+37.10688135978929,44,net_rate,8947848533.333334,0,,eager_staged
+37.10688135978929,45,pages_alloc,9633792000,150,staged,eager_staged
+37.10688135978929,45,net_end,9605693440,0,,eager_staged
+37.10688135978929,45,pcie_start,9605693440,0,,eager_staged
+37.116367515914575,41,copy_deferred,0,0,kv_not_ready,eager_staged
+37.32839592321387,41,net_rate,13421772800.0,0,,eager_staged
+37.32839592321387,43,net_rate,13421772800.0,0,,eager_staged
+37.32839592321387,44,copy_deferred,0,0,pcie_busy,eager_staged
+37.32839592321387,44,net_end,4367319040,0,,eager_staged
+37.38644383308641,44,pages_alloc,4367319040,68,staged,eager_staged
+37.38644383308641,45,pcie_end,9605693440,0,,eager_staged
+37.38644383308641,44,pcie_start,4367319040,0,,eager_staged
+37.401485837155505,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 4, ""capacity"": 64}",eager_staged
+37.401485837155505,45,decode_admit,0,0,,eager_staged
+37.449006296404576,45,first_decode_token,0,0,,eager_staged
+37.513549545977035,44,pcie_end,4367319040,0,,eager_staged
+37.54404721490272,42,pages_alloc,64225280,1,growth,eager_staged
+37.54404721490272,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 5, ""capacity"": 64}",eager_staged
+37.54404721490272,44,decode_admit,0,0,,eager_staged
+37.59156841319403,44,pages_alloc,64225280,1,growth,eager_staged
+37.59156841319403,44,first_decode_token,0,0,,eager_staged
+37.729451831416995,41,net_rate,26843545600.0,0,,eager_staged
+37.729451831416995,43,pages_alloc,9762242560,152,staged,eager_staged
+37.729451831416995,43,net_end,9750200320,0,,eager_staged
+37.729451831416995,43,pcie_start,9750200320,0,,eager_staged
+37.734132008067974,39,pages_alloc,64225280,1,growth,eager_staged
+37.78165320635929,45,pages_alloc,64225280,1,growth,eager_staged
+37.78867734251107,41,copy_deferred,0,0,pcie_busy,eager_staged
+37.78867734251107,41,net_end,11584634880,0,,eager_staged
+37.8291744046506,40,pages_alloc,64225280,1,growth,eager_staged
+38.013220008449466,41,pages_alloc,11624775680,181,staged,eager_staged
+38.013220008449466,43,pcie_end,9750200320,0,,eager_staged
+38.013220008449466,41,pcie_start,11584634880,0,,eager_staged
+38.019259197815856,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 6, ""capacity"": 64}",eager_staged
+38.019259197815856,43,decode_admit,0,0,,eager_staged
+38.06678113514942,43,first_decode_token,0,0,,eager_staged
+38.20934694715011,43,pages_alloc,64225280,1,growth,eager_staged
+38.25686888448367,42,pages_free,7064780800,110,,eager_staged
+38.25686888448367,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 5, ""capacity"": 64}",eager_staged
+38.25686888448367,42,complete,0,0,,eager_staged
+38.35037725790015,41,pcie_end,11584634880,0,,eager_staged
+38.3519112810663,44,pages_alloc,64225280,1,growth,eager_staged
+38.3519112810663,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 6, ""capacity"": 64}",eager_staged
+38.3519112810663,41,decode_admit,0,0,,eager_staged
+38.399433218399864,41,first_decode_token,0,0,,eager_staged
+38.49447709306699,39,pages_alloc,64225280,1,growth,eager_staged
+38.541999030400554,45,pages_alloc,64225280,1,growth,eager_staged
+38.58952096773412,40,pages_alloc,64225280,1,growth,eager_staged
+38.8746525917355,41,pages_alloc,64225280,1,growth,eager_staged
+38.969696466402624,43,pages_alloc,64225280,1,growth,eager_staged
+39.0,48,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+39.0,48,prefill_start,0,0,,eager_staged
+39.0,47,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+39.0,47,prefill_start,0,0,,eager_staged
+39.0,46,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+39.112262278403314,44,pages_alloc,64225280,1,growth,eager_staged
+39.11830772061518,48,net_rate,26843545600.0,0,,eager_staged
+39.11830772061518,48,copy_deferred,0,0,kv_not_ready,eager_staged
+39.11830772061518,48,prefill_end,0,0,,eager_staged
+39.11830772061518,48,net_start,3604643840,0,,eager_staged
+39.11830772061518,46,prefill_start,0,0,,eager_staged
+39.15350015742848,48,net_rate,13421772800.0,0,,eager_staged
+39.15350015742848,47,net_rate,13421772800.0,0,,eager_staged
+39.15350015742848,47,prefill_end,0,0,,eager_staged
+39.15350015742848,47,net_start,4844994560,0,,eager_staged
+39.254828090404004,39,pages_alloc,64225280,1,growth,eager_staged
+39.30235002773757,45,pages_alloc,64225280,1,growth,eager_staged
+39.34987196507113,40,pages_alloc,64225280,1,growth,eager_staged
+39.35168217833312,47,net_rate,26843545600.0,0,,eager_staged
+39.35168217833312,48,pages_alloc,3660840960,57,staged,eager_staged
+39.35168217833312,48,net_end,3604643840,0,,eager_staged
+39.35168217833312,48,pcie_start,3604643840,0,,eager_staged
+39.397393902404694,47,copy_deferred,0,0,kv_not_ready,eager_staged
+39.43308128018549,47,copy_deferred,0,0,pcie_busy,eager_staged
+39.43308128018549,47,net_end,4844994560,0,,eager_staged
+39.45659112150939,47,pages_alloc,4881121280,76,staged,eager_staged
+39.45659112150939,48,pcie_end,3604643840,0,,eager_staged
+39.45659112150939,47,pcie_start,4844994560,0,,eager_staged
+39.49243777707182,40,pages_free,4238868480,66,,eager_staged
+39.49243777707182,40,complete,0,0,,eager_staged
+39.49243777707182,48,decode_admit,0,0,,eager_staged
+39.539959714405384,48,first_decode_token,0,0,,eager_staged
+39.59759902174743,47,pcie_end,4844994560,0,,eager_staged
+39.63500358907251,41,pages_alloc,64225280,1,growth,eager_staged
+39.63500358907251,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 7, ""capacity"": 64}",eager_staged
+39.63500358907251,47,decode_admit,0,0,,eager_staged
+39.65898372025454,46,net_rate,26843545600.0,0,,eager_staged
+39.65898372025454,46,copy_deferred,0,0,kv_not_ready,eager_staged
+39.65898372025454,46,prefill_end,0,0,,eager_staged
+39.65898372025454,46,net_start,14193786880,0,,eager_staged
+39.68252626544832,39,pages_free,5844500480,91,,eager_staged
+39.68252626544832,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 6, ""capacity"": 64}",eager_staged
+39.68252626544832,39,complete,0,0,,eager_staged
+39.68252626544832,47,first_decode_token,0,0,,eager_staged
+39.73004820278188,43,pages_alloc,64225280,1,growth,eager_staged
+39.87261401478257,44,pages_alloc,64225280,1,growth,eager_staged
+40.062701764116824,45,pages_alloc,64225280,1,growth,eager_staged
+40.11022370145039,47,pages_alloc,64225280,1,growth,eager_staged
+40.18774348587954,46,pages_alloc,14193786880,221,staged,eager_staged
+40.18774348587954,46,net_end,14193786880,0,,eager_staged
+40.18774348587954,46,pcie_start,14193786880,0,,eager_staged
+40.205267576117514,48,pages_alloc,64225280,1,growth,eager_staged
+40.39535532545177,41,pages_alloc,64225280,1,growth,eager_staged
+40.490399200118894,43,pages_alloc,64225280,1,growth,eager_staged
+40.60083705277407,46,pcie_end,14193786880,0,,eager_staged
+40.632965012119584,44,pages_alloc,64225280,1,growth,eager_staged
+40.632965012119584,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 7, ""capacity"": 64}",eager_staged
+40.632965012119584,46,decode_admit,0,0,,eager_staged
+40.68048768849539,46,pages_alloc,64225280,1,growth,eager_staged
+40.68048768849539,46,first_decode_token,0,0,,eager_staged
+40.82305571762281,45,pages_alloc,64225280,1,growth,eager_staged
+40.87057839399861,47,pages_alloc,64225280,1,growth,eager_staged
+40.965623746750225,48,pages_alloc,64225280,1,growth,eager_staged
+41.15571445225345,41,pages_alloc,64225280,1,growth,eager_staged
+41.25075980500506,43,pages_alloc,64225280,1,growth,eager_staged
+41.39332783413248,44,pages_alloc,64225280,1,growth,eager_staged
+41.440850510508284,46,pages_alloc,64225280,1,growth,eager_staged
+41.5834185396357,45,pages_alloc,64225280,1,growth,eager_staged
+41.63094121601151,47,pages_alloc,64225280,1,growth,eager_staged
+41.72598656876312,48,pages_alloc,64225280,1,growth,eager_staged
+41.91607727426634,41,pages_alloc,64225280,1,growth,eager_staged
+41.999,51,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+41.999,51,prefill_start,0,0,,eager_staged
+41.999,50,arrive,0,0,"{""output_tokens"": 89}",eager_staged
+41.999,50,prefill_start,0,0,,eager_staged
+41.999,49,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+42.011122627017954,43,pages_alloc,64225280,1,growth,eager_staged
+42.15369065614537,44,pages_alloc,64225280,1,growth,eager_staged
+42.20121333252118,46,pages_alloc,64225280,1,growth,eager_staged
+42.23307212187718,51,net_rate,26843545600.0,0,,eager_staged
+42.23307212187718,51,copy_deferred,0,0,kv_not_ready,eager_staged
+42.23307212187718,51,prefill_end,0,0,,eager_staged
+42.23307212187718,51,net_start,7610695680,0,,eager_staged
+42.23307212187718,49,prefill_start,0,0,,eager_staged
+42.343781361648595,45,pages_alloc,64225280,1,growth,eager_staged
+42.3913040380244,47,pages_alloc,64225280,1,growth,eager_staged
+42.48634939077601,48,pages_alloc,64225280,1,growth,eager_staged
+42.516592629689676,51,pages_alloc,7642808320,119,staged,eager_staged
+42.516592629689676,51,net_end,7610695680,0,,eager_staged
+42.516592629689676,51,pcie_start,7610695680,0,,eager_staged
+42.67644009627924,41,pages_alloc,64225280,1,growth,eager_staged
+42.73809302641819,51,pcie_end,7610695680,0,,eager_staged
+42.77148544903085,43,pages_alloc,64225280,1,growth,eager_staged
+42.77148544903085,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 8, ""capacity"": 64}",eager_staged
+42.77148544903085,51,decode_admit,0,0,,eager_staged
+42.819008864448904,51,first_decode_token,0,0,,eager_staged
+42.914055695285015,44,pages_alloc,64225280,1,growth,eager_staged
+42.96157911070307,46,pages_alloc,64225280,1,growth,eager_staged
+43.01265775624421,50,net_rate,26843545600.0,0,,eager_staged
+43.01265775624421,50,copy_deferred,0,0,kv_not_ready,eager_staged
+43.01265775624421,50,prefill_end,0,0,,eager_staged
+43.01265775624421,50,net_start,24301240320,0,,eager_staged
+43.08134976722571,50,net_rate,13421772800.0,0,,eager_staged
+43.08134976722571,49,net_rate,13421772800.0,0,,eager_staged
+43.08134976722571,49,prefill_end,0,0,,eager_staged
+43.08134976722571,49,net_start,20732723200,0,,eager_staged
+43.10414935695724,45,pages_alloc,64225280,1,growth,eager_staged
+43.15167277237529,47,pages_alloc,64225280,1,growth,eager_staged
+43.19919618779335,51,pages_alloc,64225280,1,growth,eager_staged
+43.2467196032114,48,pages_alloc,64225280,1,growth,eager_staged
+43.436813264883625,41,pages_alloc,64225280,1,growth,eager_staged
+43.436813264883625,45,pages_free,10147594240,158,,eager_staged
+43.436813264883625,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 7, ""capacity"": 64}",eager_staged
+43.436813264883625,45,complete,0,0,,eager_staged
+43.53185861763524,43,pages_alloc,64225280,1,growth,eager_staged
+43.57938129401104,44,pages_free,4881121280,76,,eager_staged
+43.57938129401104,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 6, ""capacity"": 64}",eager_staged
+43.57938129401104,44,complete,0,0,,eager_staged
+43.72194710601173,46,pages_alloc,64225280,1,growth,eager_staged
+43.912034855345986,47,pages_alloc,64225280,1,growth,eager_staged
+43.95955679267955,51,pages_alloc,64225280,1,growth,eager_staged
+44.00707873001311,48,pages_alloc,64225280,1,growth,eager_staged
+44.054600667346676,43,pages_free,10276044800,160,,eager_staged
+44.054600667346676,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 5, ""capacity"": 64}",eager_staged
+44.054600667346676,43,complete,0,0,,eager_staged
+44.19716426222062,41,pages_alloc,64225280,1,growth,eager_staged
+44.38724905538587,41,pages_free,12138577920,189,,eager_staged
+44.38724905538587,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 4, ""capacity"": 64}",eager_staged
+44.38724905538587,41,complete,0,0,,eager_staged
+44.482289973884015,46,pages_alloc,64225280,1,growth,eager_staged
+44.626058019178835,50,net_rate,26843545600.0,0,,eager_staged
+44.626058019178835,49,pages_alloc,20744765440,323,staged,eager_staged
+44.626058019178835,49,net_end,20732723200,0,,eager_staged
+44.626058019178835,49,pcie_start,20732723200,0,,eager_staged
+44.6723718108803,47,pages_alloc,64225280,1,growth,eager_staged
+44.69030363026765,50,copy_deferred,0,0,pcie_busy,eager_staged
+44.69030363026765,50,net_end,24301240320,0,,eager_staged
+44.71989227012937,51,pages_alloc,64225280,1,growth,eager_staged
+44.76741272937844,48,pages_alloc,64225280,1,growth,eager_staged
+45.0,54,arrive,0,0,"{""output_tokens"": 28}",eager_staged
+45.0,54,prefill_start,0,0,,eager_staged
+45.0,52,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+45.0,55,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+45.0,55,prefill_start,0,0,,eager_staged
+45.0,53,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+45.229459680098024,50,pages_alloc,24341381120,379,staged,eager_staged
+45.229459680098024,50,pcie_start,24301240320,0,,eager_staged
+45.229459680098024,49,pcie_end,20732723200,0,,eager_staged
+45.242617321869155,46,pages_alloc,64225280,1,growth,eager_staged
+45.242617321869155,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 5, ""capacity"": 64}",eager_staged
+45.242617321869155,49,decode_admit,0,0,,eager_staged
+45.27332131877532,55,net_rate,26843545600.0,0,,eager_staged
+45.27332131877532,55,copy_deferred,0,0,kv_not_ready,eager_staged
+45.27332131877532,52,prefill_start,0,0,,eager_staged
+45.27332131877532,55,prefill_end,0,0,,eager_staged
+45.27332131877532,55,net_start,8666398720,0,,eager_staged
+45.29013852016047,49,first_decode_token,0,0,,eager_staged
+45.39272425800411,55,net_rate,13421772800.0,0,,eager_staged
+45.39272425800411,52,net_rate,13421772800.0,0,,eager_staged
+45.39272425800411,52,prefill_end,0,0,,eager_staged
+45.39272425800411,52,net_start,3644784640,0,,eager_staged
+45.43270211503441,47,pages_alloc,64225280,1,growth,eager_staged
+45.43270211503441,49,pages_alloc,64225280,1,growth,eager_staged
+45.48022331332572,51,pages_alloc,64225280,1,growth,eager_staged
+45.52774451161704,48,pages_alloc,64225280,1,growth,eager_staged
+45.52774451161704,48,pages_free,4174643200,65,,eager_staged
+45.52774451161704,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 4, ""capacity"": 64}",eager_staged
+45.52774451161704,48,complete,0,0,,eager_staged
+45.664281875191605,55,net_rate,26843545600.0,0,,eager_staged
+45.664281875191605,52,copy_deferred,0,0,pcie_busy,eager_staged
+45.664281875191605,52,net_end,3644784640,0,,eager_staged
+45.67030588936425,47,pages_free,5394923520,84,,eager_staged
+45.67030588936425,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 3, ""capacity"": 64}",eager_staged
+45.67030588936425,47,complete,0,0,,eager_staged
+45.731948638111255,55,net_end,8666398720,0,,eager_staged
+45.936718858259646,52,pages_alloc,3660840960,57,staged,eager_staged
+45.936718858259646,50,pcie_end,24301240320,0,,eager_staged
+45.936718858259646,52,pcie_start,3644784640,0,,eager_staged
+45.95542421060518,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 4, ""capacity"": 64}",eager_staged
+45.95542421060518,55,copy_deferred,0,0,pcie_busy,eager_staged
+45.95542421060518,50,decode_admit,0,0,,eager_staged
+46.00294466985425,46,pages_alloc,64225280,1,growth,eager_staged
+46.00294466985425,50,first_decode_token,0,0,,eager_staged
+46.04279605247351,55,pages_alloc,8670412800,135,staged,eager_staged
+46.04279605247351,52,pcie_end,3644784640,0,,eager_staged
+46.04279605247351,55,pcie_start,8666398720,0,,eager_staged
+46.05046512910332,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 5, ""capacity"": 64}",eager_staged
+46.05046512910332,52,decode_admit,0,0,,eager_staged
+46.06444377455075,54,net_rate,26843545600.0,0,,eager_staged
+46.06444377455075,54,copy_deferred,0,0,kv_not_ready,eager_staged
+46.06444377455075,54,prefill_end,0,0,,eager_staged
+46.06444377455075,54,net_start,25397084160,0,,eager_staged
+46.06444377455075,53,prefill_start,0,0,,eager_staged
+46.097986327394636,52,first_decode_token,0,0,,eager_staged
+46.18264197330457,54,net_rate,13421772800.0,0,,eager_staged
+46.18264197330457,53,net_rate,13421772800.0,0,,eager_staged
+46.18264197330457,53,prefill_end,0,0,,eager_staged
+46.18264197330457,53,net_start,3600629760,0,,eager_staged
+46.193028723977264,49,pages_alloc,64225280,1,growth,eager_staged
+46.24054992226858,51,pages_alloc,64225280,1,growth,eager_staged
+46.28807112055989,52,pages_alloc,64225280,1,growth,eager_staged
+46.29502145149085,55,pcie_end,8666398720,0,,eager_staged
+46.335592318851205,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 6, ""capacity"": 64}",eager_staged
+46.335592318851205,55,decode_admit,0,0,,eager_staged
+46.38311425618477,55,first_decode_token,0,0,,eager_staged
+46.43063619351833,55,pages_alloc,64225280,1,growth,eager_staged
+46.4509097955702,54,net_rate,26843545600.0,0,,eager_staged
+46.4509097955702,53,pages_alloc,3660840960,57,staged,eager_staged
+46.4509097955702,53,net_end,3600629760,0,,eager_staged
+46.4509097955702,53,pcie_start,3600629760,0,,eager_staged
+46.478158130851895,50,pages_alloc,64225280,1,growth,eager_staged
+46.55570191364271,53,pcie_end,3600629760,0,,eager_staged
+46.57320200551902,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 7, ""capacity"": 64}",eager_staged
+46.57320200551902,53,decode_admit,0,0,,eager_staged
+46.62072468189483,53,first_decode_token,0,0,,eager_staged
+46.668247358270634,46,pages_free,14707589120,229,,eager_staged
+46.668247358270634,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 6, ""capacity"": 64}",eager_staged
+46.668247358270634,46,complete,0,0,,eager_staged
+46.953378982272014,49,pages_alloc,64225280,1,growth,eager_staged
+47.00090091960558,51,pages_alloc,64225280,1,growth,eager_staged
+47.04842285693914,52,pages_alloc,64225280,1,growth,eager_staged
+47.144692797988256,54,pages_alloc,25433210880,396,staged,eager_staged
+47.144692797988256,54,net_end,25397084160,0,,eager_staged
+47.144692797988256,54,pcie_start,25397084160,0,,eager_staged
+47.19098866893983,55,pages_alloc,64225280,1,growth,eager_staged
+47.238510606273394,50,pages_alloc,64225280,1,growth,eager_staged
+47.33355448094052,53,pages_alloc,64225280,1,growth,eager_staged
+47.71372997960903,49,pages_alloc,64225280,1,growth,eager_staged
+47.76125191694259,51,pages_alloc,64225280,1,growth,eager_staged
+47.808773854276154,52,pages_alloc,64225280,1,growth,eager_staged
+47.88384522947629,54,pcie_end,25397084160,0,,eager_staged
+47.90381772894328,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 7, ""capacity"": 64}",eager_staged
+47.90381772894328,54,decode_admit,0,0,,eager_staged
+47.95134040531909,55,pages_alloc,64225280,1,growth,eager_staged
+47.95134040531909,54,first_decode_token,0,0,,eager_staged
+47.99886308169489,50,pages_alloc,64225280,1,growth,eager_staged
+48.0,59,arrive,0,0,"{""output_tokens"": 10}",eager_staged
+48.0,57,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+48.0,57,prefill_start,0,0,,eager_staged
+48.0,56,arrive,0,0,"{""output_tokens"": 111}",eager_staged
+48.0,61,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+48.0,61,prefill_start,0,0,,eager_staged
+48.0,60,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+48.0,58,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+48.093908434446504,53,pages_alloc,64225280,1,growth,eager_staged
+48.12016959225832,57,net_rate,26843545600.0,0,,eager_staged
+48.12016959225832,57,copy_deferred,0,0,kv_not_ready,eager_staged
+48.12016959225832,59,prefill_start,0,0,,eager_staged
+48.12016959225832,57,prefill_end,0,0,,eager_staged
+48.12016959225832,57,net_start,3672883200,0,,eager_staged
+48.25699515378176,57,pages_alloc,3725066240,58,staged,eager_staged
+48.25699515378176,57,net_end,3672883200,0,,eager_staged
+48.25699515378176,57,pcie_start,3672883200,0,,eager_staged
+48.363890123721944,57,pcie_end,3672883200,0,,eager_staged
+48.36815762671807,59,net_rate,26843545600.0,0,,eager_staged
+48.36815762671807,59,copy_deferred,0,0,kv_not_ready,eager_staged
+48.36815762671807,59,prefill_end,0,0,,eager_staged
+48.36815762671807,59,net_start,8088371200,0,,eager_staged
+48.36815762671807,58,prefill_start,0,0,,eager_staged
+48.37904449270134,54,pages_alloc,64225280,1,growth,eager_staged
+48.37904449270134,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 8, ""capacity"": 64}",eager_staged
+48.37904449270134,57,decode_admit,0,0,,eager_staged
+48.426567908119395,57,first_decode_token,0,0,,eager_staged
+48.4340836105367,59,net_rate,13421772800.0,0,,eager_staged
+48.4340836105367,61,net_rate,13421772800.0,0,,eager_staged
+48.4340836105367,56,prefill_start,0,0,,eager_staged
+48.4340836105367,61,prefill_end,0,0,,eager_staged
+48.4340836105367,61,net_start,11990056960,0,,eager_staged
+48.4340836105367,60,prefill_start,0,0,,eager_staged
+48.47409132353745,49,pages_alloc,64225280,1,growth,eager_staged
+48.521614738955506,51,pages_alloc,64225280,1,growth,eager_staged
+48.56913815437356,52,pages_alloc,64225280,1,growth,eager_staged
+48.71170840062773,55,pages_alloc,64225280,1,growth,eager_staged
+48.759231816045784,50,pages_alloc,64225280,1,growth,eager_staged
+48.80675523146384,51,pages_free,8156610560,127,,eager_staged
+48.80675523146384,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 7, ""capacity"": 64}",eager_staged
+48.80675523146384,51,complete,0,0,,eager_staged
+48.854277907839645,53,pages_alloc,64225280,1,growth,eager_staged
+48.90486225813382,61,net_rate,26843545600.0,0,,eager_staged
+48.90486225813382,59,pages_alloc,8092385280,126,staged,eager_staged
+48.90486225813382,59,net_end,8088371200,0,,eager_staged
+48.90486225813382,59,pcie_start,8088371200,0,,eager_staged
+48.94932326059126,61,copy_deferred,0,0,kv_not_ready,eager_staged
+49.04436861334287,57,pages_alloc,64225280,1,growth,eager_staged
+49.05902390320075,61,net_rate,13421772800.0,0,,eager_staged
+49.05902390320075,60,net_rate,13421772800.0,0,,eager_staged
+49.05902390320075,61,net_rate,8947848533.333334,0,,eager_staged
+49.05902390320075,60,net_rate,8947848533.333334,0,,eager_staged
+49.05902390320075,56,net_rate,8947848533.333334,0,,eager_staged
+49.05902390320075,56,prefill_end,0,0,,eager_staged
+49.05902390320075,56,net_start,12142592000,0,,eager_staged
+49.05902390320075,60,prefill_end,0,0,,eager_staged
+49.05902390320075,60,net_start,3797319680,0,,eager_staged
+49.13941396609448,54,pages_alloc,64225280,1,growth,eager_staged
+49.140264842209746,59,pcie_end,8088371200,0,,eager_staged
+49.186936642470286,54,pages_free,25561661440,398,,eager_staged
+49.186936642470286,54,complete,0,0,,eager_staged
+49.186936642470286,59,decode_admit,0,0,,eager_staged
+49.230364282737085,60,net_rate,13421772800.0,0,,eager_staged
+49.230364282737085,56,net_rate,13421772800.0,0,,eager_staged
+49.230364282737085,61,pages_alloc,12010127360,187,staged,eager_staged
+49.230364282737085,61,net_end,11990056960,0,,eager_staged
+49.230364282737085,61,pcie_start,11990056960,0,,eager_staged
+49.23445931884609,49,pages_alloc,64225280,1,growth,eager_staged
+49.23445931884609,60,copy_deferred,0,0,kv_not_ready,eager_staged
+49.23445931884609,59,first_decode_token,0,0,,eager_staged
+49.2819819952219,59,pages_alloc,64225280,1,growth,eager_staged
+49.329504671597704,52,pages_alloc,64225280,1,growth,eager_staged
+49.399059726327444,56,net_rate,26843545600.0,0,,eager_staged
+49.399059726327444,60,copy_deferred,0,0,pcie_busy,eager_staged
+49.399059726327444,60,net_end,3797319680,0,,eager_staged
+49.47207270072512,55,pages_alloc,64225280,1,growth,eager_staged
+49.51959537710093,50,pages_alloc,64225280,1,growth,eager_staged
+49.579320867667505,60,pages_alloc,3853516800,60,staged,eager_staged
+49.579320867667505,61,pcie_end,11990056960,0,,eager_staged
+49.579320867667505,60,pcie_start,3797319680,0,,eager_staged
+49.61464072985254,53,pages_alloc,64225280,1,growth,eager_staged
+49.61464072985254,59,pages_free,8156610560,127,,eager_staged
+49.61464072985254,56,copy_deferred,0,0,kv_not_ready,eager_staged
+49.61464072985254,59,complete,0,0,,eager_staged
+49.61464072985254,61,decode_admit,0,0,,eager_staged
+49.662163406228345,61,first_decode_token,0,0,,eager_staged
+49.68983741582424,60,pcie_end,3797319680,0,,eager_staged
+49.70968608260415,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 8, ""capacity"": 64}",eager_staged
+49.70968608260415,60,decode_admit,0,0,,eager_staged
+49.709945346444634,56,pages_alloc,12202803200,190,staged,eager_staged
+49.709945346444634,56,net_end,12142592000,0,,eager_staged
+49.709945346444634,56,pcie_start,12142592000,0,,eager_staged
+49.712947663495804,58,net_rate,26843545600.0,0,,eager_staged
+49.712947663495804,58,copy_deferred,0,0,kv_not_ready,eager_staged
+49.712947663495804,58,prefill_end,0,0,,eager_staged
+49.712947663495804,58,net_start,31446302720,0,,eager_staged
+49.757209498022206,60,first_decode_token,0,0,,eager_staged
+49.80473291344026,57,pages_alloc,64225280,1,growth,eager_staged
+49.89977974427637,61,pages_alloc,64225280,1,growth,eager_staged
+49.994826575112484,49,pages_alloc,64225280,1,growth,eager_staged
+50.063341285317925,56,pcie_end,12142592000,0,,eager_staged
+50.089873405948595,52,pages_alloc,64225280,1,growth,eager_staged
+50.089873405948595,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 9, ""capacity"": 64}",eager_staged
+50.089873405948595,56,decode_admit,0,0,,eager_staged
+50.13739756040889,50,pages_free,24662507520,384,,eager_staged
+50.13739756040889,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 8, ""capacity"": 64}",eager_staged
+50.13739756040889,50,complete,0,0,,eager_staged
+50.13739756040889,56,first_decode_token,0,0,,eager_staged
+50.232444391245004,55,pages_alloc,64225280,1,growth,eager_staged
+50.37501463749917,53,pages_alloc,64225280,1,growth,eager_staged
+50.422538052917226,60,pages_alloc,64225280,1,growth,eager_staged
+50.56510829917139,57,pages_alloc,64225280,1,growth,eager_staged
+50.6601551300075,61,pages_alloc,64225280,1,growth,eager_staged
+50.755201960843614,49,pages_alloc,64225280,1,growth,eager_staged
+50.850248791679725,52,pages_alloc,64225280,1,growth,eager_staged
+50.850248791679725,56,pages_alloc,64225280,1,growth,eager_staged
+50.88441372794893,58,pages_alloc,31470387200,490,staged,eager_staged
+50.88441372794893,58,net_end,31446302720,0,,eager_staged
+50.88441372794893,58,pcie_start,31446302720,0,,eager_staged
+50.99281903793389,55,pages_alloc,64225280,1,growth,eager_staged
+51.0,64,arrive,0,0,"{""output_tokens"": 75}",eager_staged
+51.0,64,prefill_start,0,0,,eager_staged
+51.0,66,arrive,0,0,"{""output_tokens"": 15}",eager_staged
+51.0,63,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+51.0,63,prefill_start,0,0,,eager_staged
+51.0,62,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+51.0,65,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+51.11841724247654,63,net_rate,26843545600.0,0,,eager_staged
+51.11841724247654,63,copy_deferred,0,0,kv_not_ready,eager_staged
+51.11841724247654,66,prefill_start,0,0,,eager_staged
+51.11841724247654,63,prefill_end,0,0,,eager_staged
+51.11841724247654,63,net_start,3608657920,0,,eager_staged
+51.11841724247654,62,prefill_start,0,0,,eager_staged
+51.13538928418806,53,pages_alloc,64225280,1,growth,eager_staged
+51.139350363962166,63,net_rate,13421772800.0,0,,eager_staged
+51.139350363962166,64,net_rate,13421772800.0,0,,eager_staged
+51.139350363962166,64,prefill_end,0,0,,eager_staged
+51.139350363962166,64,net_start,4359290880,0,,eager_staged
+51.139350363962166,65,prefill_start,0,0,,eager_staged
+51.18291269960611,60,pages_alloc,64225280,1,growth,eager_staged
+51.277959530442224,49,pages_free,21258567680,331,,eager_staged
+51.277959530442224,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 7, ""capacity"": 64}",eager_staged
+51.277959530442224,49,complete,0,0,,eager_staged
+51.32548220681803,57,pages_alloc,64225280,1,growth,eager_staged
+51.36635008778779,64,net_rate,26843545600.0,0,,eager_staged
+51.36635008778779,63,copy_deferred,0,0,pcie_busy,eager_staged
+51.36635008778779,63,net_end,3608657920,0,,eager_staged
+51.41524646610935,64,net_end,4359290880,0,,eager_staged
+51.42052755956964,61,pages_alloc,64225280,1,growth,eager_staged
+51.610618265072866,52,pages_alloc,64225280,1,growth,eager_staged
+51.610618265072866,56,pages_alloc,64225280,1,growth,eager_staged
+51.75318629420028,55,pages_alloc,64225280,1,growth,eager_staged
+51.799621590802936,63,pages_alloc,3660840960,57,staged,eager_staged
+51.799621590802936,58,pcie_end,31446302720,0,,eager_staged
+51.799621590802936,63,pcie_start,3608657920,0,,eager_staged
+51.80070897057609,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 8, ""capacity"": 64}",eager_staged
+51.80070897057609,64,copy_deferred,0,0,pcie_busy,eager_staged
+51.80070897057609,58,decode_admit,0,0,,eager_staged
+51.848232385994145,58,first_decode_token,0,0,,eager_staged
+51.8957558014122,53,pages_alloc,64225280,1,growth,eager_staged
+51.904647359082965,64,pages_alloc,4367319040,68,staged,eager_staged
+51.904647359082965,64,pcie_start,4359290880,0,,eager_staged
+51.904647359082965,63,pcie_end,3608657920,0,,eager_staged
+51.943279216830256,60,pages_alloc,64225280,1,growth,eager_staged
+51.943279216830256,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 9, ""capacity"": 64}",eager_staged
+51.943279216830256,63,decode_admit,0,0,,eager_staged
+51.99080337129055,63,first_decode_token,0,0,,eager_staged
+52.03151942176607,64,pcie_end,4359290880,0,,eager_staged
+52.03832752575085,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 10, ""capacity"": 64}",eager_staged
+52.03832752575085,64,decode_admit,0,0,,eager_staged
+52.07878240114296,65,net_rate,26843545600.0,0,,eager_staged
+52.07878240114296,65,copy_deferred,0,0,kv_not_ready,eager_staged
+52.07878240114296,65,prefill_end,0,0,,eager_staged
+52.07878240114296,65,net_start,22699622400,0,,eager_staged
+52.0858524192534,57,pages_alloc,64225280,1,growth,eager_staged
+52.0858524192534,52,pages_free,4174643200,65,,eager_staged
+52.0858524192534,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 9, ""capacity"": 64}",eager_staged
+52.0858524192534,52,complete,0,0,,eager_staged
+52.0858524192534,64,first_decode_token,0,0,,eager_staged
+52.1333765737137,58,pages_alloc,64225280,1,growth,eager_staged
+52.180900728173995,61,pages_alloc,64225280,1,growth,eager_staged
+52.180900728173995,64,pages_alloc,64225280,1,growth,eager_staged
+52.31233745930332,65,net_rate,13421772800.0,0,,eager_staged
+52.31233745930332,62,net_rate,13421772800.0,0,,eager_staged
+52.31233745930332,65,net_rate,8947848533.333334,0,,eager_staged
+52.31233745930332,62,net_rate,8947848533.333334,0,,eager_staged
+52.31233745930332,66,net_rate,8947848533.333334,0,,eager_staged
+52.31233745930332,66,prefill_end,0,0,,eager_staged
+52.31233745930332,66,net_start,23843635200,0,,eager_staged
+52.31233745930332,62,prefill_end,0,0,,eager_staged
+52.31233745930332,62,net_start,4351262720,0,,eager_staged
+52.37099734601519,56,pages_alloc,64225280,1,growth,eager_staged
+52.37099734601519,55,pages_free,9184215040,143,,eager_staged
+52.37099734601519,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 8, ""capacity"": 64}",eager_staged
+52.37099734601519,55,complete,0,0,,eager_staged
+52.608614423105465,63,pages_alloc,64225280,1,growth,eager_staged
+52.608614423105465,53,pages_free,4110417920,64,,eager_staged
+52.608614423105465,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 7, ""capacity"": 64}",eager_staged
+52.608614423105465,53,complete,0,0,,eager_staged
+52.703659775857076,60,pages_alloc,64225280,1,growth,eager_staged
+52.79862896320957,65,net_rate,13421772800.0,0,,eager_staged
+52.79862896320957,66,net_rate,13421772800.0,0,,eager_staged
+52.79862896320957,62,pages_alloc,4367319040,68,staged,eager_staged
+52.79862896320957,62,net_end,4351262720,0,,eager_staged
+52.79862896320957,62,pcie_start,4351262720,0,,eager_staged
+52.846227804984494,57,pages_alloc,64225280,1,growth,eager_staged
+52.8937504813603,58,pages_alloc,64225280,1,growth,eager_staged
+52.92526737568516,62,pcie_end,4351262720,0,,eager_staged
+52.941273157736106,61,pages_alloc,64225280,1,growth,eager_staged
+52.941273157736106,64,pages_alloc,64225280,1,growth,eager_staged
+52.941273157736106,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 8, ""capacity"": 64}",eager_staged
+52.941273157736106,62,decode_admit,0,0,,eager_staged
+52.98879657315416,62,first_decode_token,0,0,,eager_staged
+53.13136681940833,56,pages_alloc,64225280,1,growth,eager_staged
+53.17889023482638,62,pages_alloc,64225280,1,growth,eager_staged
+53.368983896498605,63,pages_alloc,64225280,1,growth,eager_staged
+53.464030727334716,60,pages_alloc,64225280,1,growth,eager_staged
+53.60660097358888,57,pages_alloc,64225280,1,growth,eager_staged
+53.65412438900694,58,pages_alloc,64225280,1,growth,eager_staged
+53.698578173060724,66,net_rate,26843545600.0,0,,eager_staged
+53.698578173060724,65,pages_alloc,22735749120,354,staged,eager_staged
+53.698578173060724,65,net_end,22699622400,0,,eager_staged
+53.698578173060724,65,pcie_start,22699622400,0,,eager_staged
+53.701647804424994,61,pages_alloc,64225280,1,growth,eager_staged
+53.701647804424994,64,pages_alloc,64225280,1,growth,eager_staged
+53.701647804424994,66,copy_deferred,0,0,kv_not_ready,eager_staged
+53.891741466097216,56,pages_alloc,64225280,1,growth,eager_staged
+53.93926488151527,62,pages_alloc,64225280,1,growth,eager_staged
+53.97475102907265,66,copy_deferred,0,0,pcie_busy,eager_staged
+53.97475102907265,66,net_end,23843635200,0,,eager_staged
+54.0,69,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+54.0,68,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+54.0,68,prefill_start,0,0,,eager_staged
+54.0,67,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+54.0,67,prefill_start,0,0,,eager_staged
+54.12935854318749,63,pages_alloc,64225280,1,growth,eager_staged
+54.224405374023604,60,pages_alloc,64225280,1,growth,eager_staged
+54.27895188213411,68,net_rate,26843545600.0,0,,eager_staged
+54.27895188213411,69,prefill_start,0,0,,eager_staged
+54.27895188213411,68,prefill_end,0,0,,eager_staged
+54.27895188213411,68,net_start,8782807040,0,,eager_staged
+54.3592241348222,66,pages_alloc,23891804160,372,staged,eager_staged
+54.3592241348222,66,pcie_start,23843635200,0,,eager_staged
+54.3592241348222,65,pcie_end,22699622400,0,,eager_staged
+54.36697562027777,57,pages_alloc,64225280,1,growth,eager_staged
+54.36697562027777,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 9, ""capacity"": 64}",eager_staged
+54.36697562027777,68,copy_deferred,0,0,kv_not_ready,eager_staged
+54.36697562027777,65,decode_admit,0,0,,eager_staged
+54.405911829796835,68,net_rate,13421772800.0,0,,eager_staged
+54.405911829796835,69,net_rate,13421772800.0,0,,eager_staged
+54.405911829796835,69,prefill_end,0,0,,eager_staged
+54.405911829796835,69,net_start,3921756160,0,,eager_staged
+54.41449977473807,58,pages_alloc,64225280,1,growth,eager_staged
+54.41449977473807,57,pages_free,4238868480,66,,eager_staged
+54.41449977473807,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 8, ""capacity"": 64}",eager_staged
+54.41449977473807,57,complete,0,0,,eager_staged
+54.41449977473807,65,first_decode_token,0,0,,eager_staged
+54.462023190156124,61,pages_alloc,64225280,1,growth,eager_staged
+54.462023190156124,64,pages_alloc,64225280,1,growth,eager_staged
+54.652116851828346,56,pages_alloc,64225280,1,growth,eager_staged
+54.69810543331246,68,net_rate,26843545600.0,0,,eager_staged
+54.69810543331246,69,copy_deferred,0,0,pcie_busy,eager_staged
+54.69810543331246,69,net_end,3921756160,0,,eager_staged
+54.6996402672464,62,pages_alloc,64225280,1,growth,eager_staged
+54.75223374248567,68,net_end,8782807040,0,,eager_staged
+54.83637176559901,67,net_rate,26843545600.0,0,,eager_staged
+54.83637176559901,67,prefill_end,0,0,,eager_staged
+54.83637176559901,67,net_start,20475822080,0,,eager_staged
+54.84221051350057,65,pages_alloc,64225280,1,growth,eager_staged
+54.88973392891862,63,pages_alloc,64225280,1,growth,eager_staged
+54.984780759754734,60,pages_alloc,64225280,1,growth,eager_staged
+55.05316525115521,69,pages_alloc,3981967360,62,staged,eager_staged
+55.05316525115521,66,pcie_end,23843635200,0,,eager_staged
+55.05316525115521,69,pcie_start,3921756160,0,,eager_staged
+55.079827590590845,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 9, ""capacity"": 64}",eager_staged
+55.079827590590845,68,copy_deferred,0,0,pcie_busy,eager_staged
+55.079827590590845,66,decode_admit,0,0,,eager_staged
+55.12735174505114,66,first_decode_token,0,0,,eager_staged
+55.1673033775285,68,pages_alloc,8798863360,137,staged,eager_staged
+55.1673033775285,69,pcie_end,3921756160,0,,eager_staged
+55.1673033775285,68,pcie_start,8782807040,0,,eager_staged
+55.17487589951144,58,pages_alloc,64225280,1,growth,eager_staged
+55.17487589951144,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 10, ""capacity"": 64}",eager_staged
+55.17487589951144,67,copy_deferred,0,0,kv_not_ready,eager_staged
+55.17487589951144,69,decode_admit,0,0,,eager_staged
+55.22240079301399,61,pages_alloc,64225280,1,growth,eager_staged
+55.22240079301399,64,pages_alloc,64225280,1,growth,eager_staged
+55.22240079301399,69,first_decode_token,0,0,,eager_staged
+55.317450580019084,56,pages_free,12588154880,196,,eager_staged
+55.317450580019084,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 9, ""capacity"": 64}",eager_staged
+55.317450580019084,56,complete,0,0,,eager_staged
+55.422916704554865,68,pcie_end,8782807040,0,,eager_staged
+55.46002304339998,62,pages_alloc,64225280,1,growth,eager_staged
+55.46002304339998,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 10, ""capacity"": 64}",eager_staged
+55.46002304339998,68,decode_admit,0,0,,eager_staged
+55.507547936902526,68,first_decode_token,0,0,,eager_staged
+55.555072830405074,64,pages_free,4688445440,73,,eager_staged
+55.555072830405074,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 9, ""capacity"": 64}",eager_staged
+55.555072830405074,64,complete,0,0,,eager_staged
+55.59915557907557,67,pages_alloc,20487864320,319,staged,eager_staged
+55.59915557907557,67,net_end,20475822080,0,,eager_staged
+55.59915557907557,67,pcie_start,20475822080,0,,eager_staged
+55.60259698486537,65,pages_alloc,64225280,1,growth,eager_staged
+55.65012113932567,63,pages_alloc,64225280,1,growth,eager_staged
+55.65012113932567,61,pages_free,12523929600,195,,eager_staged
+55.65012113932567,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 8, ""capacity"": 64}",eager_staged
+55.65012113932567,61,complete,0,0,,eager_staged
+55.697644554743725,66,pages_alloc,64225280,1,growth,eager_staged
+55.697644554743725,68,pages_alloc,64225280,1,growth,eager_staged
+55.74516797016178,60,pages_alloc,64225280,1,growth,eager_staged
+55.74516797016178,60,pages_free,4367319040,68,,eager_staged
+55.74516797016178,66,pages_free,23956029440,373,,eager_staged
+55.74516797016178,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 6, ""capacity"": 64}",eager_staged
+55.74516797016178,60,complete,0,0,,eager_staged
+55.74516797016178,66,complete,0,0,,eager_staged
+55.935255719496034,58,pages_alloc,64225280,1,growth,eager_staged
+55.935255719496034,69,pages_alloc,64225280,1,growth,eager_staged
+56.195080433354136,67,pcie_end,20475822080,0,,eager_staged
+56.220387343497414,62,pages_alloc,64225280,1,growth,eager_staged
+56.220387343497414,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 7, ""capacity"": 64}",eager_staged
+56.220387343497414,67,decode_admit,0,0,,eager_staged
+56.26791001987322,67,first_decode_token,0,0,,eager_staged
+56.36295537262483,65,pages_alloc,64225280,1,growth,eager_staged
+56.41047804900064,63,pages_alloc,64225280,1,growth,eager_staged
+56.41047804900064,67,pages_alloc,64225280,1,growth,eager_staged
+56.45800072537644,68,pages_alloc,64225280,1,growth,eager_staged
+56.69561410725547,58,pages_alloc,64225280,1,growth,eager_staged
+56.69561410725547,69,pages_alloc,64225280,1,growth,eager_staged
+56.98075016551031,62,pages_alloc,64225280,1,growth,eager_staged
+57.0,72,arrive,0,0,"{""output_tokens"": 21}",eager_staged
+57.0,73,arrive,0,0,"{""output_tokens"": 35}",eager_staged
+57.0,75,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+57.0,75,prefill_start,0,0,,eager_staged
+57.0,74,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+57.0,74,prefill_start,0,0,,eager_staged
+57.0,70,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+57.0,71,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+57.123318194637726,65,pages_alloc,64225280,1,growth,eager_staged
+57.17084087101353,63,pages_alloc,64225280,1,growth,eager_staged
+57.17084087101353,67,pages_alloc,64225280,1,growth,eager_staged
+57.17419861563954,75,net_rate,26843545600.0,0,,eager_staged
+57.17419861563954,75,copy_deferred,0,0,kv_not_ready,eager_staged
+57.17419861563954,72,prefill_start,0,0,,eager_staged
+57.17419861563954,75,prefill_end,0,0,,eager_staged
+57.17419861563954,75,net_start,5555486720,0,,eager_staged
+57.17419861563954,70,prefill_start,0,0,,eager_staged
+57.21836354738934,68,pages_alloc,64225280,1,growth,eager_staged
+57.23489070497027,75,net_rate,13421772800.0,0,,eager_staged
+57.23489070497027,74,net_rate,13421772800.0,0,,eager_staged
+57.23489070497027,74,prefill_end,0,0,,eager_staged
+57.23489070497027,74,net_start,7638794240,0,,eager_staged
+57.23489070497027,71,prefill_start,0,0,,eager_staged
+57.45597692926837,58,pages_alloc,64225280,1,growth,eager_staged
+57.45597692926837,69,pages_alloc,64225280,1,growth,eager_staged
+57.52742254193381,74,net_rate,26843545600.0,0,,eager_staged
+57.52742254193381,75,pages_alloc,5587599360,87,staged,eager_staged
+57.52742254193381,75,net_end,5555486720,0,,eager_staged
+57.52742254193381,75,pcie_start,5555486720,0,,eager_staged
+57.55102228201998,74,copy_deferred,0,0,kv_not_ready,eager_staged
+57.59799188624466,74,net_rate,13421772800.0,0,,eager_staged
+57.59799188624466,72,net_rate,13421772800.0,0,,eager_staged
+57.59799188624466,74,net_rate,8947848533.333334,0,,eager_staged
+57.59799188624466,72,net_rate,8947848533.333334,0,,eager_staged
+57.59799188624466,70,net_rate,8947848533.333334,0,,eager_staged
+57.59799188624466,72,prefill_end,0,0,,eager_staged
+57.59799188624466,72,net_start,3684925440,0,,eager_staged
+57.59799188624466,70,prefill_end,0,0,,eager_staged
+57.59799188624466,70,net_start,8096399360,0,,eager_staged
+57.689108485537325,75,pcie_end,5555486720,0,,eager_staged
+57.693590311147396,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 8, ""capacity"": 64}",eager_staged
+57.693590311147396,75,decode_admit,0,0,,eager_staged
+57.74111372656545,62,pages_alloc,64225280,1,growth,eager_staged
+57.74111372656545,75,first_decode_token,0,0,,eager_staged
+57.801187880093366,72,net_rate,13421772800.0,0,,eager_staged
+57.801187880093366,70,net_rate,13421772800.0,0,,eager_staged
+57.801187880093366,74,pages_alloc,7642808320,119,staged,eager_staged
+57.801187880093366,74,net_end,7638794240,0,,eager_staged
+57.801187880093366,74,pcie_start,7638794240,0,,eager_staged
+57.83616055740156,58,pages_free,31984189440,498,,eager_staged
+57.83616055740156,72,copy_deferred,0,0,kv_not_ready,eager_staged
+57.83616055740156,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 7, ""capacity"": 64}",eager_staged
+57.83616055740156,58,complete,0,0,,eager_staged
+57.88368323377737,65,pages_alloc,64225280,1,growth,eager_staged
+57.931205910153174,63,pages_alloc,64225280,1,growth,eager_staged
+57.931205910153174,67,pages_alloc,64225280,1,growth,eager_staged
+57.940272224037976,70,net_rate,26843545600.0,0,,eager_staged
+57.940272224037976,72,copy_deferred,0,0,pcie_busy,eager_staged
+57.940272224037976,72,net_end,3684925440,0,,eager_staged
+57.97872858652898,68,pages_alloc,64225280,1,growth,eager_staged
+57.97872858652898,63,pages_free,4174643200,65,,eager_staged
+57.97872858652898,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 6, ""capacity"": 64}",eager_staged
+57.97872858652898,63,complete,0,0,,eager_staged
+58.0235060525482,72,pages_alloc,3725066240,58,staged,eager_staged
+58.0235060525482,72,pcie_start,3684925440,0,,eager_staged
+58.0235060525482,74,pcie_end,7638794240,0,,eager_staged
+58.026250523862544,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 7, ""capacity"": 64}",eager_staged
+58.026250523862544,70,copy_deferred,0,0,kv_not_ready,eager_staged
+58.026250523862544,74,decode_admit,0,0,,eager_staged
+58.07377320023835,74,first_decode_token,0,0,,eager_staged
+58.104612433998916,70,copy_deferred,0,0,pcie_busy,eager_staged
+58.104612433998916,70,net_end,8096399360,0,,eager_staged
+58.121295876614155,75,pages_alloc,64225280,1,growth,eager_staged
+58.121295876614155,74,pages_alloc,64225280,1,growth,eager_staged
+58.130751497799665,70,pages_alloc,8156610560,127,staged,eager_staged
+58.130751497799665,72,pcie_end,3684925440,0,,eager_staged
+58.130751497799665,70,pcie_start,8096399360,0,,eager_staged
+58.16881855298996,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 8, ""capacity"": 64}",eager_staged
+58.16881855298996,72,decode_admit,0,0,,eager_staged
+58.21634196840802,69,pages_alloc,64225280,1,growth,eager_staged
+58.21634196840802,72,first_decode_token,0,0,,eager_staged
+58.34174917612869,71,net_rate,26843545600.0,0,,eager_staged
+58.34174917612869,71,copy_deferred,0,0,kv_not_ready,eager_staged
+58.34174917612869,73,prefill_start,0,0,,eager_staged
+58.34174917612869,71,prefill_end,0,0,,eager_staged
+58.34174917612869,71,net_start,26312294400,0,,eager_staged
+58.36638773208311,70,pcie_end,8096399360,0,,eager_staged
+58.40643563008024,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 9, ""capacity"": 64}",eager_staged
+58.40643563008024,70,decode_admit,0,0,,eager_staged
+58.45395978454054,70,first_decode_token,0,0,,eager_staged
+58.501483939000835,62,pages_alloc,64225280,1,growth,eager_staged
+58.64405640238173,65,pages_alloc,64225280,1,growth,eager_staged
+58.69158055684203,67,pages_alloc,64225280,1,growth,eager_staged
+58.69158055684203,72,pages_alloc,64225280,1,growth,eager_staged
+58.739104711302325,68,pages_alloc,64225280,1,growth,eager_staged
+58.88167717468322,75,pages_alloc,64225280,1,growth,eager_staged
+58.88167717468322,74,pages_alloc,64225280,1,growth,eager_staged
+58.976725483603815,69,pages_alloc,64225280,1,growth,eager_staged
+58.976725483603815,62,pages_free,4881121280,76,,eager_staged
+58.976725483603815,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 8, ""capacity"": 64}",eager_staged
+58.976725483603815,62,complete,0,0,,eager_staged
+59.11929572985798,72,pages_free,3789291520,59,,eager_staged
+59.11929572985798,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 7, ""capacity"": 64}",eager_staged
+59.11929572985798,72,complete,0,0,,eager_staged
+59.16681840623379,70,pages_alloc,64225280,1,growth,eager_staged
+59.286390035699895,71,net_rate,13421772800.0,0,,eager_staged
+59.286390035699895,73,net_rate,13421772800.0,0,,eager_staged
+59.286390035699895,73,prefill_end,0,0,,eager_staged
+59.286390035699895,73,net_start,22812016640,0,,eager_staged
+59.35752701772935,73,net_rate,26843545600.0,0,,eager_staged
+59.35752701772935,71,pages_alloc,26332364800,410,staged,eager_staged
+59.35752701772935,71,net_end,26312294400,0,,eager_staged
+59.35752701772935,71,pcie_start,26312294400,0,,eager_staged
+59.40443178811282,65,pages_alloc,64225280,1,growth,eager_staged
+59.40443178811282,73,copy_deferred,0,0,kv_not_ready,eager_staged
+59.45195446448862,67,pages_alloc,64225280,1,growth,eager_staged
+59.49947714086443,68,pages_alloc,64225280,1,growth,eager_staged
+59.642045169991846,75,pages_alloc,64225280,1,growth,eager_staged
+59.642045169991846,74,pages_alloc,64225280,1,growth,eager_staged
+59.73709052274346,69,pages_alloc,64225280,1,growth,eager_staged
+59.92718122824668,70,pages_alloc,64225280,1,growth,eager_staged
+60.0,76,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+60.0,76,prefill_start,0,0,,eager_staged
+60.0,77,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+60.0,77,prefill_start,0,0,,eager_staged
+60.11786963316973,73,net_rate,13421772800.0,0,,eager_staged
+60.11786963316973,76,net_rate,13421772800.0,0,,eager_staged
+60.11786963316973,76,prefill_end,0,0,,eager_staged
+60.11786963316973,76,net_start,3588587520,0,,eager_staged
+60.12331557287462,71,pcie_end,26312294400,0,,eager_staged
+60.16479461012571,65,pages_alloc,64225280,1,growth,eager_staged
+60.16479461012571,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 8, ""capacity"": 64}",eager_staged
+60.16479461012571,71,decode_admit,0,0,,eager_staged
+60.212318025543766,67,pages_alloc,64225280,1,growth,eager_staged
+60.212318025543766,71,first_decode_token,0,0,,eager_staged
+60.22567510580639,76,net_rate,26843545600.0,0,,eager_staged
+60.22567510580639,73,pages_alloc,22864199680,356,staged,eager_staged
+60.22567510580639,73,net_end,22812016640,0,,eager_staged
+60.22567510580639,73,pcie_start,22812016640,0,,eager_staged
+60.25984144096182,68,pages_alloc,64225280,1,growth,eager_staged
+60.25984144096182,76,copy_deferred,0,0,kv_not_ready,eager_staged
+60.30545767222244,76,copy_deferred,0,0,pcie_busy,eager_staged
+60.30545767222244,76,net_end,3588587520,0,,eager_staged
+60.38185528144997,77,net_rate,26843545600.0,0,,eager_staged
+60.38185528144997,77,prefill_end,0,0,,eager_staged
+60.38185528144997,77,net_start,10910269440,0,,eager_staged
+60.40241168721599,75,pages_alloc,64225280,1,growth,eager_staged
+60.40241168721599,74,pages_alloc,64225280,1,growth,eager_staged
+60.40241168721599,65,pages_free,23249551360,362,,eager_staged
+60.40241168721599,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 7, ""capacity"": 64}",eager_staged
+60.40241168721599,65,complete,0,0,,eager_staged
+60.449934363591794,71,pages_alloc,64225280,1,growth,eager_staged
+60.4974570399676,69,pages_alloc,64225280,1,growth,eager_staged
+60.68754774547082,70,pages_alloc,64225280,1,growth,eager_staged
+60.788294490434346,77,net_end,10910269440,0,,eager_staged
+60.889592170473136,76,pages_alloc,3596615680,56,staged,eager_staged
+60.889592170473136,73,pcie_end,22812016640,0,,eager_staged
+60.889592170473136,76,pcie_start,3588587520,0,,eager_staged
+60.92516112734985,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 8, ""capacity"": 64}",eager_staged
+60.92516112734985,77,copy_deferred,0,0,pcie_busy,eager_staged
+60.92516112734985,73,decode_admit,0,0,,eager_staged
+60.97268454276791,67,pages_alloc,64225280,1,growth,eager_staged
+60.97268454276791,73,first_decode_token,0,0,,eager_staged
+60.99403381323437,77,pages_alloc,10918297600,170,staged,eager_staged
+60.99403381323437,76,pcie_end,3588587520,0,,eager_staged
+60.99403381323437,77,pcie_start,10910269440,0,,eager_staged
+61.02020795818596,68,pages_alloc,64225280,1,growth,eager_staged
+61.02020795818596,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 9, ""capacity"": 64}",eager_staged
+61.02020795818596,76,decode_admit,0,0,,eager_staged
+61.06773211264626,76,first_decode_token,0,0,,eager_staged
+61.16278042156686,75,pages_alloc,64225280,1,growth,eager_staged
+61.16278042156686,74,pages_alloc,64225280,1,growth,eager_staged
+61.16278042156686,76,pages_alloc,64225280,1,growth,eager_staged
+61.210304576027156,71,pages_alloc,64225280,1,growth,eager_staged
+61.210304576027156,69,pages_free,4431544320,69,,eager_staged
+61.210304576027156,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 8, ""capacity"": 64}",eager_staged
+61.210304576027156,69,complete,0,0,,eager_staged
+61.31156444525341,77,pcie_end,10910269440,0,,eager_staged
+61.35287482228132,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 9, ""capacity"": 64}",eager_staged
+61.35287482228132,77,decode_admit,0,0,,eager_staged
+61.40039897674162,77,first_decode_token,0,0,,eager_staged
+61.44792313120192,70,pages_alloc,64225280,1,growth,eager_staged
+61.495447285662216,77,pages_alloc,64225280,1,growth,eager_staged
+61.495447285662216,68,pages_free,9312665600,145,,eager_staged
+61.495447285662216,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 8, ""capacity"": 64}",eager_staged
+61.495447285662216,68,complete,0,0,,eager_staged
+61.59049411649833,73,pages_alloc,64225280,1,growth,eager_staged
+61.73306436275249,67,pages_alloc,64225280,1,growth,eager_staged
+61.923158024424716,75,pages_alloc,64225280,1,growth,eager_staged
+61.923158024424716,74,pages_alloc,64225280,1,growth,eager_staged
+61.923158024424716,76,pages_alloc,64225280,1,growth,eager_staged
+61.97068143984277,71,pages_alloc,64225280,1,growth,eager_staged
+62.20829851693305,70,pages_alloc,64225280,1,growth,eager_staged
+62.255821932351104,77,pages_alloc,64225280,1,growth,eager_staged
+62.255821932351104,67,pages_free,21001666560,327,,eager_staged
+62.255821932351104,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 7, ""capacity"": 64}",eager_staged
+62.255821932351104,67,complete,0,0,,eager_staged
+62.350867285102716,73,pages_alloc,64225280,1,growth,eager_staged
+62.54095799060594,73,pages_free,22992650240,358,,eager_staged
+62.54095799060594,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 6, ""capacity"": 64}",eager_staged
+62.54095799060594,73,complete,0,0,,eager_staged
+62.68352380260663,75,pages_alloc,64225280,1,growth,eager_staged
+62.68352380260663,74,pages_alloc,64225280,1,growth,eager_staged
+62.68352380260663,76,pages_alloc,64225280,1,growth,eager_staged
+62.73104573994019,71,pages_alloc,64225280,1,growth,eager_staged
+62.96865542660801,70,pages_alloc,64225280,1,growth,eager_staged
+63.0,79,arrive,0,0,"{""output_tokens"": 48}",eager_staged
+63.0,79,prefill_start,0,0,,eager_staged
+63.0,78,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+63.0,78,prefill_start,0,0,,eager_staged
+63.01617736394157,77,pages_alloc,64225280,1,growth,eager_staged
+63.118088676892455,78,net_rate,26843545600.0,0,,eager_staged
+63.118088676892455,78,copy_deferred,0,0,kv_not_ready,eager_staged
+63.118088676892455,78,prefill_end,0,0,,eager_staged
+63.118088676892455,78,net_start,3596615680,0,,eager_staged
+63.25207305189245,78,pages_alloc,3596615680,56,staged,eager_staged
+63.25207305189245,78,net_end,3596615680,0,,eager_staged
+63.25207305189245,78,pcie_start,3596615680,0,,eager_staged
+63.3567483448612,78,pcie_end,3596615680,0,,eager_staged
+63.39635286261008,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 7, ""capacity"": 64}",eager_staged
+63.39635286261008,78,decode_admit,0,0,,eager_staged
+63.443875538985885,75,pages_alloc,64225280,1,growth,eager_staged
+63.443875538985885,74,pages_alloc,64225280,1,growth,eager_staged
+63.443875538985885,76,pages_alloc,64225280,1,growth,eager_staged
+63.443875538985885,78,pages_alloc,64225280,1,growth,eager_staged
+63.443875538985885,78,first_decode_token,0,0,,eager_staged
+63.49139821536169,71,pages_alloc,64225280,1,growth,eager_staged
+63.72901159724072,70,pages_alloc,64225280,1,growth,eager_staged
+63.72901159724072,75,pages_free,6101401600,95,,eager_staged
+63.72901159724072,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 6, ""capacity"": 64}",eager_staged
+63.72901159724072,75,complete,0,0,,eager_staged
+63.776533534574284,77,pages_alloc,64225280,1,growth,eager_staged
+64.06166515857565,74,pages_free,8156610560,127,,eager_staged
+64.06166515857565,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 5, ""capacity"": 64}",eager_staged
+64.06166515857565,74,complete,0,0,,eager_staged
+64.20422875344961,76,pages_alloc,64225280,1,growth,eager_staged
+64.20422875344961,78,pages_alloc,64225280,1,growth,eager_staged
+64.20898859588476,79,net_rate,26843545600.0,0,,eager_staged
+64.20898859588476,79,copy_deferred,0,0,kv_not_ready,eager_staged
+64.20898859588476,79,prefill_end,0,0,,eager_staged
+64.20898859588476,79,net_start,28516024320,0,,eager_staged
+64.25174995174093,71,pages_alloc,64225280,1,growth,eager_staged
+64.44183474490622,70,pages_free,8606187520,134,,eager_staged
+64.44183474490622,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 4, ""capacity"": 64}",eager_staged
+64.44183474490622,70,complete,0,0,,eager_staged
+64.53687566340436,77,pages_alloc,64225280,1,growth,eager_staged
+64.964559796646,76,pages_alloc,64225280,1,growth,eager_staged
+64.964559796646,78,pages_alloc,64225280,1,growth,eager_staged
+65.01208025589507,71,pages_alloc,64225280,1,growth,eager_staged
+65.27129328338476,79,pages_alloc,28516024320,444,staged,eager_staged
+65.27129328338476,79,net_end,28516024320,0,,eager_staged
+65.27129328338476,79,pcie_start,28516024320,0,,eager_staged
+65.2972030113895,77,pages_alloc,64225280,1,growth,eager_staged
+65.72488714463114,76,pages_alloc,64225280,1,growth,eager_staged
+65.72488714463114,78,pages_alloc,64225280,1,growth,eager_staged
+65.77240760388021,71,pages_alloc,64225280,1,growth,eager_staged
+65.999,83,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+65.999,83,prefill_start,0,0,,eager_staged
+65.999,81,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+65.999,80,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+65.999,80,prefill_start,0,0,,eager_staged
+65.999,82,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+66.05753035937464,77,pages_alloc,64225280,1,growth,eager_staged
+66.10121882049414,79,pcie_end,28516024320,0,,eager_staged
+66.10505081862371,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 5, ""capacity"": 64}",eager_staged
+66.10505081862371,79,decode_admit,0,0,,eager_staged
+66.13694707865972,83,net_rate,26843545600.0,0,,eager_staged
+66.13694707865972,83,copy_deferred,0,0,kv_not_ready,eager_staged
+66.13694707865972,83,prefill_end,0,0,,eager_staged
+66.13694707865972,83,net_start,4311121920,0,,eager_staged
+66.13694707865972,81,prefill_start,0,0,,eager_staged
+66.15257201691503,79,pages_alloc,64225280,1,growth,eager_staged
+66.15257201691503,79,first_decode_token,0,0,,eager_staged
+66.19027192015261,83,net_rate,13421772800.0,0,,eager_staged
+66.19027192015261,80,net_rate,13421772800.0,0,,eager_staged
+66.19027192015261,80,prefill_end,0,0,,eager_staged
+66.19027192015261,80,net_start,6141542400,0,,eager_staged
+66.19027192015261,82,prefill_start,0,0,,eager_staged
+66.20009321520635,71,pages_free,26846167040,418,,eager_staged
+66.20009321520635,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 4, ""capacity"": 64}",eager_staged
+66.20009321520635,71,complete,0,0,,eager_staged
+66.26423559190653,83,net_rate,8947848533.333334,0,,eager_staged
+66.26423559190653,80,net_rate,8947848533.333334,0,,eager_staged
+66.26423559190653,81,net_rate,8947848533.333334,0,,eager_staged
+66.26423559190653,81,prefill_end,0,0,,eager_staged
+66.26423559190653,81,net_start,3933798400,0,,eager_staged
+66.47512097971884,80,net_rate,13421772800.0,0,,eager_staged
+66.47512097971884,81,net_rate,13421772800.0,0,,eager_staged
+66.47512097971884,83,pages_alloc,4367319040,68,staged,eager_staged
+66.47512097971884,83,net_end,4311121920,0,,eager_staged
+66.47512097971884,83,pcie_start,4311121920,0,,eager_staged
+66.48521597070078,76,pages_alloc,64225280,1,growth,eager_staged
+66.48521597070078,78,pages_alloc,64225280,1,growth,eager_staged
+66.48521597070078,80,copy_deferred,0,0,kv_not_ready,eager_staged
+66.60059114115683,83,pcie_end,4311121920,0,,eager_staged
+66.6276215414898,80,net_rate,26843545600.0,0,,eager_staged
+66.6276215414898,81,pages_alloc,3981967360,62,staged,eager_staged
+66.6276215414898,81,net_end,3933798400,0,,eager_staged
+66.6276215414898,81,pcie_start,3933798400,0,,eager_staged
+66.62777734844799,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 5, ""capacity"": 64}",eager_staged
+66.62777734844799,83,decode_admit,0,0,,eager_staged
+66.67288457865972,80,copy_deferred,0,0,pcie_busy,eager_staged
+66.67288457865972,80,net_end,6141542400,0,,eager_staged
+66.67529854673931,83,first_decode_token,0,0,,eager_staged
+66.74211014317437,80,pages_alloc,6165626880,96,staged,eager_staged
+66.74211014317437,81,pcie_end,3933798400,0,,eager_staged
+66.74211014317437,80,pcie_start,6141542400,0,,eager_staged
+66.77034094332195,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 6, ""capacity"": 64}",eager_staged
+66.77034094332195,81,decode_admit,0,0,,eager_staged
+66.81786288065551,77,pages_alloc,64225280,1,growth,eager_staged
+66.81786288065551,81,first_decode_token,0,0,,eager_staged
+66.91290675532262,79,pages_alloc,64225280,1,growth,eager_staged
+66.92085255192681,80,pcie_end,6141542400,0,,eager_staged
+66.96042869265618,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 7, ""capacity"": 64}",eager_staged
+66.96042869265618,80,decode_admit,0,0,,eager_staged
+67.00795136903199,80,first_decode_token,0,0,,eager_staged
+67.05547404540779,76,pages_free,4110417920,64,,eager_staged
+67.05547404540779,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 6, ""capacity"": 64}",eager_staged
+67.05547404540779,76,complete,0,0,,eager_staged
+67.24556179474202,78,pages_alloc,64225280,1,growth,eager_staged
+67.29308373207557,80,pages_alloc,64225280,1,growth,eager_staged
+67.34060566940913,83,pages_alloc,64225280,1,growth,eager_staged
+67.38812760674269,81,pages_alloc,64225280,1,growth,eager_staged
+67.38812760674269,77,pages_free,11432099840,178,,eager_staged
+67.38812760674269,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 5, ""capacity"": 64}",eager_staged
+67.38812760674269,77,complete,0,0,,eager_staged
+67.46306859031996,82,net_rate,26843545600.0,0,,eager_staged
+67.46306859031996,82,copy_deferred,0,0,kv_not_ready,eager_staged
+67.46306859031996,82,prefill_end,0,0,,eager_staged
+67.46306859031996,82,net_start,29892853760,0,,eager_staged
+67.67325479649061,79,pages_alloc,64225280,1,growth,eager_staged
+68.00590318452986,78,pages_alloc,64225280,1,growth,eager_staged
+68.05342438282118,80,pages_alloc,64225280,1,growth,eager_staged
+68.1009455811125,83,pages_alloc,64225280,1,growth,eager_staged
+68.14846677940382,81,pages_alloc,64225280,1,growth,eager_staged
+68.3385515725691,79,pages_free,28708700160,447,,eager_staged
+68.3385515725691,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 4, ""capacity"": 64}",eager_staged
+68.3385515725691,79,complete,0,0,,eager_staged
+68.57666417137465,82,pages_alloc,29928980480,466,staged,eager_staged
+68.57666417137465,82,net_end,29892853760,0,,eager_staged
+68.57666417137465,82,pcie_start,29892853760,0,,eager_staged
+68.76623570581074,78,pages_alloc,64225280,1,growth,eager_staged
+68.81375616505981,80,pages_alloc,64225280,1,growth,eager_staged
+68.86127662430889,83,pages_alloc,64225280,1,growth,eager_staged
+68.90879708355796,81,pages_alloc,64225280,1,growth,eager_staged
+69.0,87,arrive,0,0,"{""output_tokens"": 120}",eager_staged
+69.0,87,prefill_start,0,0,,eager_staged
+69.0,86,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+69.0,86,prefill_start,0,0,,eager_staged
+69.0,88,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+69.0,89,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+69.0,84,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+69.0,85,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+69.11786963316973,86,net_rate,26843545600.0,0,,eager_staged
+69.11786963316973,86,copy_deferred,0,0,kv_not_ready,eager_staged
+69.11786963316973,86,prefill_end,0,0,,eager_staged
+69.11786963316973,86,net_start,3588587520,0,,eager_staged
+69.11786963316973,84,prefill_start,0,0,,eager_staged
+69.14999194417237,86,net_rate,13421772800.0,0,,eager_staged
+69.14999194417237,87,net_rate,13421772800.0,0,,eager_staged
+69.14999194417237,87,prefill_end,0,0,,eager_staged
+69.14999194417237,87,net_start,4724572160,0,,eager_staged
+69.14999194417237,88,prefill_start,0,0,,eager_staged
+69.14999194417237,89,prefill_start,0,0,,eager_staged
+69.35311792763585,87,net_rate,26843545600.0,0,,eager_staged
+69.35311792763585,86,copy_deferred,0,0,pcie_busy,eager_staged
+69.35311792763585,86,net_end,3588587520,0,,eager_staged
+69.42755896422442,87,net_end,4724572160,0,,eager_staged
+69.43152213529774,78,pages_free,4110417920,64,,eager_staged
+69.43152213529774,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 3, ""capacity"": 64}",eager_staged
+69.43152213529774,78,complete,0,0,,eager_staged
+69.44666071907362,86,pages_alloc,3596615680,56,staged,eager_staged
+69.44666071907362,82,pcie_end,29892853760,0,,eager_staged
+69.44666071907362,86,pcie_start,3588587520,0,,eager_staged
+69.47904185550456,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 4, ""capacity"": 64}",eager_staged
+69.47904185550456,87,copy_deferred,0,0,pcie_busy,eager_staged
+69.47904185550456,82,decode_admit,0,0,,eager_staged
+69.52656231475363,82,first_decode_token,0,0,,eager_staged
+69.55110236183485,87,pages_alloc,4752670720,74,staged,eager_staged
+69.55110236183485,87,pcie_start,4724572160,0,,eager_staged
+69.55110236183485,86,pcie_end,3588587520,0,,eager_staged
+69.5740827740027,80,pages_alloc,64225280,1,growth,eager_staged
+69.5740827740027,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 5, ""capacity"": 64}",eager_staged
+69.5740827740027,86,decode_admit,0,0,,eager_staged
+69.62160397229403,83,pages_alloc,64225280,1,growth,eager_staged
+69.62160397229403,86,first_decode_token,0,0,,eager_staged
+69.66912517058535,81,pages_alloc,64225280,1,growth,eager_staged
+69.67299962430656,89,net_rate,26843545600.0,0,,eager_staged
+69.67299962430656,89,copy_deferred,0,0,kv_not_ready,eager_staged
+69.67299962430656,89,net_rate,13421772800.0,0,,eager_staged
+69.67299962430656,88,net_rate,13421772800.0,0,,eager_staged
+69.67299962430656,88,prefill_end,0,0,,eager_staged
+69.67299962430656,88,net_start,5386895360,0,,eager_staged
+69.67299962430656,89,prefill_end,0,0,,eager_staged
+69.67299962430656,89,net_start,8445624320,0,,eager_staged
+69.6886055089601,87,pcie_end,4724572160,0,,eager_staged
+69.71664636887667,86,pages_alloc,64225280,1,growth,eager_staged
+69.71664636887667,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 6, ""capacity"": 64}",eager_staged
+69.71664636887667,87,decode_admit,0,0,,eager_staged
+69.76416830621022,87,first_decode_token,0,0,,eager_staged
+69.91424508398521,89,net_rate,8947848533.333334,0,,eager_staged
+69.91424508398521,88,net_rate,8947848533.333334,0,,eager_staged
+69.91424508398521,84,net_rate,8947848533.333334,0,,eager_staged
+69.91424508398521,84,prefill_end,0,0,,eager_staged
+69.91424508398521,84,net_start,19612794880,0,,eager_staged
+69.91424508398521,85,prefill_start,0,0,,eager_staged
+69.95425605554445,82,pages_alloc,64225280,1,growth,eager_staged
+70.09682186754512,87,pages_alloc,64225280,1,growth,eager_staged
+70.15440936517035,89,net_rate,13421772800.0,0,,eager_staged
+70.15440936517035,84,net_rate,13421772800.0,0,,eager_staged
+70.15440936517035,88,pages_alloc,5394923520,84,staged,eager_staged
+70.15440936517035,88,net_end,5386895360,0,,eager_staged
+70.15440936517035,88,pcie_start,5386895360,0,,eager_staged
+70.31118865441596,88,pcie_end,5386895360,0,,eager_staged
+70.3344315542129,80,pages_alloc,64225280,1,growth,eager_staged
+70.3344315542129,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 7, ""capacity"": 64}",eager_staged
+70.3344315542129,88,decode_admit,0,0,,eager_staged
+70.3819542305887,83,pages_alloc,64225280,1,growth,eager_staged
+70.3819542305887,88,first_decode_token,0,0,,eager_staged
+70.3823024315766,84,net_rate,26843545600.0,0,,eager_staged
+70.3823024315766,89,pages_alloc,8477736960,132,staged,eager_staged
+70.3823024315766,89,net_end,8445624320,0,,eager_staged
+70.3823024315766,89,pcie_start,8445624320,0,,eager_staged
+70.42947690696451,81,pages_alloc,64225280,1,growth,eager_staged
+70.42947690696451,84,copy_deferred,0,0,kv_not_ready,eager_staged
+70.47699958334032,86,pages_alloc,64225280,1,growth,eager_staged
+70.47699958334032,88,pages_alloc,64225280,1,growth,eager_staged
+70.62810244988715,89,pcie_end,8445624320,0,,eager_staged
+70.65332348850612,84,net_rate,13421772800.0,0,,eager_staged
+70.65332348850612,85,net_rate,13421772800.0,0,,eager_staged
+70.65332348850612,85,prefill_end,0,0,,eager_staged
+70.65332348850612,85,net_start,18376458240,0,,eager_staged
+70.66709028884354,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 8, ""capacity"": 64}",eager_staged
+70.66709028884354,89,decode_admit,0,0,,eager_staged
+70.7146137042616,82,pages_alloc,64225280,1,growth,eager_staged
+70.7146137042616,89,first_decode_token,0,0,,eager_staged
+70.85718395051576,87,pages_alloc,64225280,1,growth,eager_staged
+71.09480102760604,80,pages_alloc,64225280,1,growth,eager_staged
+71.09480102760604,89,pages_alloc,64225280,1,growth,eager_staged
+71.1423244430241,83,pages_alloc,64225280,1,growth,eager_staged
+71.1845458772945,85,net_rate,26843545600.0,0,,eager_staged
+71.1845458772945,84,pages_alloc,19652935680,306,staged,eager_staged
+71.1845458772945,84,net_end,19612794880,0,,eager_staged
+71.1845458772945,84,pcie_start,19612794880,0,,eager_staged
+71.18984785844215,81,pages_alloc,64225280,1,growth,eager_staged
+71.18984785844215,85,copy_deferred,0,0,kv_not_ready,eager_staged
+71.2373712738602,86,pages_alloc,64225280,1,growth,eager_staged
+71.2373712738602,88,pages_alloc,64225280,1,growth,eager_staged
+71.47498835095048,82,pages_alloc,64225280,1,growth,eager_staged
+71.60351109891593,85,copy_deferred,0,0,pcie_busy,eager_staged
+71.60351109891593,85,net_end,18376458240,0,,eager_staged
+71.61755859720465,87,pages_alloc,64225280,1,growth,eager_staged
+71.75535333426471,85,pages_alloc,18432655360,287,staged,eager_staged
+71.75535333426471,84,pcie_end,19612794880,0,,eager_staged
+71.75535333426471,85,pcie_start,18376458240,0,,eager_staged
+71.76012884345882,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 9, ""capacity"": 64}",eager_staged
+71.76012884345882,84,decode_admit,0,0,,eager_staged
+71.80765299791912,84,first_decode_token,0,0,,eager_staged
+71.85517715237943,80,pages_alloc,64225280,1,growth,eager_staged
+71.85517715237943,89,pages_alloc,64225280,1,growth,eager_staged
+71.90270130683973,83,pages_alloc,64225280,1,growth,eager_staged
+71.95022546130004,81,pages_alloc,64225280,1,growth,eager_staged
+71.99774961576034,86,pages_alloc,64225280,1,growth,eager_staged
+71.99774961576034,88,pages_alloc,64225280,1,growth,eager_staged
+72.0,91,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+72.0,91,prefill_start,0,0,,eager_staged
+72.0,90,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+72.0,90,prefill_start,0,0,,eager_staged
+72.0,92,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+72.0,93,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+72.19197356280384,91,net_rate,26843545600.0,0,,eager_staged
+72.19197356280384,91,copy_deferred,0,0,kv_not_ready,eager_staged
+72.19197356280384,91,prefill_end,0,0,,eager_staged
+72.19197356280384,91,net_start,6165626880,0,,eager_staged
+72.19197356280384,93,prefill_start,0,0,,eager_staged
+72.20249820257217,91,net_rate,13421772800.0,0,,eager_staged
+72.20249820257217,90,net_rate,13421772800.0,0,,eager_staged
+72.20249820257217,90,prefill_end,0,0,,eager_staged
+72.20249820257217,90,net_start,6526894080,0,,eager_staged
+72.20249820257217,92,prefill_start,0,0,,eager_staged
+72.23537038806187,82,pages_alloc,64225280,1,growth,eager_staged
+72.28289454252217,84,pages_alloc,64225280,1,growth,eager_staged
+72.29017865927692,85,pcie_end,18376458240,0,,eager_staged
+72.33041869698248,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 10, ""capacity"": 64}",eager_staged
+72.33041869698248,85,decode_admit,0,0,,eager_staged
+72.37794359048502,87,pages_alloc,64225280,1,growth,eager_staged
+72.37794359048502,85,first_decode_token,0,0,,eager_staged
+72.39938326393457,91,net_rate,8947848533.333334,0,,eager_staged
+72.39938326393457,90,net_rate,8947848533.333334,0,,eager_staged
+72.39938326393457,92,net_rate,8947848533.333334,0,,eager_staged
+72.39938326393457,92,prefill_end,0,0,,eager_staged
+72.39938326393457,92,net_start,6334218240,0,,eager_staged
+72.61556805799772,80,pages_alloc,64225280,1,growth,eager_staged
+72.61556805799772,89,pages_alloc,64225280,1,growth,eager_staged
+72.66309295150026,83,pages_alloc,64225280,1,growth,eager_staged
+72.66309295150026,83,pages_free,4881121280,76,,eager_staged
+72.66309295150026,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 9, ""capacity"": 64}",eager_staged
+72.66309295150026,83,complete,0,0,,eager_staged
+72.71061710596057,81,pages_alloc,64225280,1,growth,eager_staged
+72.75814126042087,86,pages_alloc,64225280,1,growth,eager_staged
+72.75814126042087,88,pages_alloc,64225280,1,growth,eager_staged
+72.76154425258598,90,net_rate,13421772800.0,0,,eager_staged
+72.76154425258598,92,net_rate,13421772800.0,0,,eager_staged
+72.76154425258598,91,pages_alloc,6165626880,96,staged,eager_staged
+72.76154425258598,91,net_end,6165626880,0,,eager_staged
+72.76154425258598,91,pcie_start,6165626880,0,,eager_staged
+72.80566541488118,81,pages_free,4495769600,70,,eager_staged
+72.80566541488118,90,copy_deferred,0,0,kv_not_ready,eager_staged
+72.80566541488118,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 8, ""capacity"": 64}",eager_staged
+72.80566541488118,81,complete,0,0,,eager_staged
+72.8095100360289,92,net_rate,26843545600.0,0,,eager_staged
+72.8095100360289,90,copy_deferred,0,0,pcie_busy,eager_staged
+72.8095100360289,90,net_end,6526894080,0,,eager_staged
+72.90077483233509,92,net_end,6334218240,0,,eager_staged
+72.94098761196098,90,pages_alloc,6550978560,102,staged,eager_staged
+72.94098761196098,91,pcie_end,6165626880,0,,eager_staged
+72.94098761196098,90,pcie_start,6526894080,0,,eager_staged
+72.94823566113534,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 9, ""capacity"": 64}",eager_staged
+72.94823566113534,92,copy_deferred,0,0,pcie_busy,eager_staged
+72.94823566113534,91,decode_admit,0,0,,eager_staged
+72.99575981559565,82,pages_alloc,64225280,1,growth,eager_staged
+72.99575981559565,91,pages_alloc,64225280,1,growth,eager_staged
+72.99575981559565,80,pages_free,6679429120,104,,eager_staged
+72.99575981559565,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 8, ""capacity"": 64}",eager_staged
+72.99575981559565,80,complete,0,0,,eager_staged
+72.99575981559565,91,first_decode_token,0,0,,eager_staged
+73.0432832310137,84,pages_alloc,64225280,1,growth,eager_staged
+73.0432832310137,85,pages_alloc,64225280,1,growth,eager_staged
+73.13094523067436,92,pages_alloc,6358302720,99,staged,eager_staged
+73.13094523067436,90,pcie_end,6526894080,0,,eager_staged
+73.13094523067436,92,pcie_start,6334218240,0,,eager_staged
+73.13833006184981,87,pages_alloc,64225280,1,growth,eager_staged
+73.13833006184981,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 9, ""capacity"": 64}",eager_staged
+73.13833006184981,90,decode_admit,0,0,,eager_staged
+73.18585421631012,90,first_decode_token,0,0,,eager_staged
+73.29194894723207,93,net_rate,26843545600.0,0,,eager_staged
+73.29194894723207,93,copy_deferred,0,0,kv_not_ready,eager_staged
+73.29194894723207,93,prefill_end,0,0,,eager_staged
+73.29194894723207,93,net_start,26163773440,0,,eager_staged
+73.31529524440727,92,pcie_end,6334218240,0,,eager_staged
+73.32842667969103,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 10, ""capacity"": 64}",eager_staged
+73.32842667969103,92,decode_admit,0,0,,eager_staged
+73.37595157319357,89,pages_alloc,64225280,1,growth,eager_staged
+73.37595157319357,92,first_decode_token,0,0,,eager_staged
+73.47100136019866,90,pages_alloc,64225280,1,growth,eager_staged
+73.5185262537012,86,pages_alloc,64225280,1,growth,eager_staged
+73.5185262537012,88,pages_alloc,64225280,1,growth,eager_staged
+73.66110093420882,92,pages_alloc,64225280,1,growth,eager_staged
+73.7561507212139,82,pages_alloc,64225280,1,growth,eager_staged
+73.7561507212139,91,pages_alloc,64225280,1,growth,eager_staged
+73.80367561471644,84,pages_alloc,64225280,1,growth,eager_staged
+73.80367561471644,85,pages_alloc,64225280,1,growth,eager_staged
+73.89872540172152,87,pages_alloc,64225280,1,growth,eager_staged
+74.13634986923422,89,pages_alloc,64225280,1,growth,eager_staged
+74.2313996562393,90,pages_alloc,64225280,1,growth,eager_staged
+74.26662546090395,93,pages_alloc,26203914240,408,staged,eager_staged
+74.26662546090395,93,net_end,26163773440,0,,eager_staged
+74.26662546090395,93,pcie_start,26163773440,0,,eager_staged
+74.27892454974184,86,pages_alloc,64225280,1,growth,eager_staged
+74.27892454974184,88,pages_alloc,64225280,1,growth,eager_staged
+74.42149923024947,92,pages_alloc,64225280,1,growth,eager_staged
+74.51654901725455,82,pages_alloc,64225280,1,growth,eager_staged
+74.51654901725455,91,pages_alloc,64225280,1,growth,eager_staged
+74.56407391075709,84,pages_alloc,64225280,1,growth,eager_staged
+74.56407391075709,85,pages_alloc,64225280,1,growth,eager_staged
+74.65912369776217,87,pages_alloc,64225280,1,growth,eager_staged
+74.89674816527487,89,pages_alloc,64225280,1,growth,eager_staged
+74.99179795227995,90,pages_alloc,64225280,1,growth,eager_staged
+74.999,98,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+74.999,98,prefill_start,0,0,,eager_staged
+74.999,99,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+74.999,96,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+74.999,96,prefill_start,0,0,,eager_staged
+74.999,94,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+74.999,95,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+74.999,97,arrive,0,0,"{""output_tokens"": 128}",eager_staged
+75.0280914872101,93,pcie_end,26163773440,0,,eager_staged
+75.0393228457825,86,pages_alloc,64225280,1,growth,eager_staged
+75.0393228457825,88,pages_alloc,64225280,1,growth,eager_staged
+75.0393228457825,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 11, ""capacity"": 64}",eager_staged
+75.0393228457825,93,decode_admit,0,0,,eager_staged
+75.08684847832728,93,first_decode_token,0,0,,eager_staged
+75.11993624528785,98,net_rate,26843545600.0,0,,eager_staged
+75.11993624528785,98,copy_deferred,0,0,kv_not_ready,eager_staged
+75.11993624528785,98,prefill_end,0,0,,eager_staged
+75.11993624528785,98,net_start,3700981760,0,,eager_staged
+75.11993624528785,99,prefill_start,0,0,,eager_staged
+75.11993624528785,95,prefill_start,0,0,,eager_staged
+75.18189974341686,92,pages_alloc,64225280,1,growth,eager_staged
+75.25780855974097,98,pages_alloc,3725066240,58,staged,eager_staged
+75.25780855974097,98,net_end,3700981760,0,,eager_staged
+75.25780855974097,98,pcie_start,3700981760,0,,eager_staged
+75.27695100850644,82,pages_alloc,64225280,1,growth,eager_staged
+75.27695100850644,91,pages_alloc,64225280,1,growth,eager_staged
+75.32447664105123,84,pages_alloc,64225280,1,growth,eager_staged
+75.32447664105123,85,pages_alloc,64225280,1,growth,eager_staged
+75.36552130540747,98,pcie_end,3700981760,0,,eager_staged
+75.37200227359602,87,pages_free,5202247680,81,,eager_staged
+75.37200227359602,87,complete,0,0,,eager_staged
+75.37200227359602,98,decode_admit,0,0,,eager_staged
+75.41952790614081,98,first_decode_token,0,0,,eager_staged
+75.5145791712304,82,pages_free,30442782720,474,,eager_staged
+75.5145791712304,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 10, ""capacity"": 64}",eager_staged
+75.5145791712304,82,complete,0,0,,eager_staged
+75.56210406473294,93,pages_alloc,64225280,1,growth,eager_staged
+75.60962895823548,86,pages_free,4110417920,64,,eager_staged
+75.60962895823548,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 9, ""capacity"": 64}",eager_staged
+75.60962895823548,86,complete,0,0,,eager_staged
+75.65715311269578,89,pages_alloc,64225280,1,growth,eager_staged
+75.70467726715609,98,pages_alloc,64225280,1,growth,eager_staged
+75.75220142161639,90,pages_alloc,64225280,1,growth,eager_staged
+75.7997255760767,88,pages_alloc,64225280,1,growth,eager_staged
+75.83444161874357,96,net_rate,26843545600.0,0,,eager_staged
+75.83444161874357,96,copy_deferred,0,0,kv_not_ready,eager_staged
+75.83444161874357,96,prefill_end,0,0,,eager_staged
+75.83444161874357,96,net_start,20455751680,0,,eager_staged
+75.83444161874357,94,prefill_start,0,0,,eager_staged
+75.83444161874357,97,prefill_start,0,0,,eager_staged
+75.94229803945761,92,pages_alloc,64225280,1,growth,eager_staged
+76.03734634837822,91,pages_alloc,64225280,1,growth,eager_staged
+76.08487050283853,84,pages_alloc,64225280,1,growth,eager_staged
+76.08487050283853,85,pages_alloc,64225280,1,growth,eager_staged
+76.32249127514005,93,pages_alloc,64225280,1,growth,eager_staged
+76.3588755699175,96,net_rate,13421772800.0,0,,eager_staged
+76.3588755699175,95,net_rate,13421772800.0,0,,eager_staged
+76.3588755699175,96,net_rate,8947848533.333334,0,,eager_staged
+76.3588755699175,95,net_rate,8947848533.333334,0,,eager_staged
+76.3588755699175,99,net_rate,8947848533.333334,0,,eager_staged
+76.3588755699175,99,prefill_end,0,0,,eager_staged
+76.3588755699175,99,net_start,3877601280,0,,eager_staged
+76.3588755699175,95,prefill_end,0,0,,eager_staged
+76.3588755699175,95,net_start,25288704000,0,,eager_staged
+76.37001542960036,88,pages_free,5908725760,92,,eager_staged
+76.37001542960036,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 8, ""capacity"": 64}",eager_staged
+76.37001542960036,88,complete,0,0,,eager_staged
+76.41753884501841,89,pages_alloc,64225280,1,growth,eager_staged
+76.46506226043647,98,pages_alloc,64225280,1,growth,eager_staged
+76.51258567585452,90,pages_alloc,64225280,1,growth,eager_staged
+76.70267933752675,92,pages_alloc,64225280,1,growth,eager_staged
+76.70267933752675,89,pages_free,8991539200,140,,eager_staged
+76.70267933752675,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 7, ""capacity"": 64}",eager_staged
+76.70267933752675,89,complete,0,0,,eager_staged
+76.79223128280813,96,net_rate,13421772800.0,0,,eager_staged
+76.79223128280813,95,net_rate,13421772800.0,0,,eager_staged
+76.79223128280813,99,pages_alloc,3917742080,61,staged,eager_staged
+76.79223128280813,99,net_end,3877601280,0,,eager_staged
+76.79223128280813,99,pcie_start,3877601280,0,,eager_staged
+76.79772469027836,91,pages_alloc,64225280,1,growth,eager_staged
+76.84524736665416,84,pages_alloc,64225280,1,growth,eager_staged
+76.84524736665416,85,pages_alloc,64225280,1,growth,eager_staged
+76.90508433304007,99,pcie_end,3877601280,0,,eager_staged
+76.94029271940578,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 8, ""capacity"": 64}",eager_staged
+76.94029271940578,99,decode_admit,0,0,,eager_staged
+76.97853183749152,95,net_rate,26843545600.0,0,,eager_staged
+76.97853183749152,96,pages_alloc,20487864320,319,staged,eager_staged
+76.97853183749152,96,net_end,20455751680,0,,eager_staged
+76.97853183749152,96,pcie_start,20455751680,0,,eager_staged
+76.98781613482383,95,copy_deferred,0,0,kv_not_ready,eager_staged
+76.98781613482383,99,first_decode_token,0,0,,eager_staged
+77.08286296565994,93,pages_alloc,64225280,1,growth,eager_staged
+77.19020738841539,95,net_rate,13421772800.0,0,,eager_staged
+77.19020738841539,94,net_rate,13421772800.0,0,,eager_staged
+77.19020738841539,94,prefill_end,0,0,,eager_staged
+77.19020738841539,94,net_start,3608657920,0,,eager_staged
+77.19020738841539,97,prefill_end,0,0,,eager_staged
+77.22543321191411,98,pages_alloc,64225280,1,growth,eager_staged
+77.27295662733216,90,pages_alloc,64225280,1,growth,eager_staged
+77.45907335521227,95,net_rate,26843545600.0,0,,eager_staged
+77.45907335521227,94,copy_deferred,0,0,pcie_busy,eager_staged
+77.45907335521227,94,net_end,3608657920,0,,eager_staged
+77.46305028900439,92,pages_alloc,64225280,1,growth,eager_staged
+77.46305028900439,99,pages_alloc,64225280,1,growth,eager_staged
+77.5580971198405,91,pages_alloc,64225280,1,growth,eager_staged
+77.57387256625128,95,net_rate,13421772800.0,0,,eager_staged
+77.57387256625128,97,net_rate,13421772800.0,0,,eager_staged
+77.57387256625128,94,pages_alloc,3660840960,57,staged,eager_staged
+77.57387256625128,96,pcie_end,20455751680,0,,eager_staged
+77.57387256625128,94,pcie_start,3608657920,0,,eager_staged
+77.57387256625128,97,net_start,28078489600,0,,eager_staged
+77.60562053525855,84,pages_alloc,64225280,1,growth,eager_staged
+77.60562053525855,85,pages_alloc,64225280,1,growth,eager_staged
+77.60562053525855,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 9, ""capacity"": 64}",eager_staged
+77.60562053525855,96,decode_admit,0,0,,eager_staged
+77.65314468971886,96,first_decode_token,0,0,,eager_staged
+77.67889833453131,94,pcie_end,3608657920,0,,eager_staged
+77.70066884417916,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 10, ""capacity"": 64}",eager_staged
+77.70066884417916,94,decode_admit,0,0,,eager_staged
+77.7481937376817,94,first_decode_token,0,0,,eager_staged
+77.79571863118424,84,pages_free,20166737920,314,,eager_staged
+77.79571863118424,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 9, ""capacity"": 64}",eager_staged
+77.79571863118424,84,complete,0,0,,eager_staged
+77.84324278564455,93,pages_alloc,64225280,1,growth,eager_staged
+77.98581524902546,98,pages_alloc,64225280,1,growth,eager_staged
+78.03333940348577,90,pages_alloc,64225280,1,growth,eager_staged
+78.03333940348577,96,pages_alloc,64225280,1,growth,eager_staged
+78.06100798568899,97,net_rate,26843545600.0,0,,eager_staged
+78.06100798568899,95,pages_alloc,25304760320,394,staged,eager_staged
+78.06100798568899,95,net_end,25288704000,0,,eager_staged
+78.06100798568899,95,pcie_start,25288704000,0,,eager_staged
+78.08086355794607,97,copy_deferred,0,0,kv_not_ready,eager_staged
+78.22343602132699,92,pages_alloc,64225280,1,growth,eager_staged
+78.22343602132699,99,pages_alloc,64225280,1,growth,eager_staged
+78.3184843302476,91,pages_alloc,64225280,1,growth,eager_staged
+78.3660084847079,85,pages_alloc,64225280,1,growth,eager_staged
+78.3660084847079,94,pages_alloc,64225280,1,growth,eager_staged
+78.3660084847079,85,pages_free,18946457600,295,,eager_staged
+78.3660084847079,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 8, ""capacity"": 64}",eager_staged
+78.3660084847079,85,complete,0,0,,eager_staged
+78.60362556179818,93,pages_alloc,64225280,1,growth,eager_staged
+78.74619580805235,98,pages_alloc,64225280,1,growth,eager_staged
+78.7937192234704,90,pages_alloc,64225280,1,growth,eager_staged
+78.7937192234704,96,pages_alloc,64225280,1,growth,eager_staged
+78.79700613937551,95,pcie_end,25288704000,0,,eager_staged
+78.84124263888846,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 9, ""capacity"": 64}",eager_staged
+78.84124263888846,95,decode_admit,0,0,,eager_staged
+78.86344552499358,97,pages_alloc,28130672640,438,staged,eager_staged
+78.86344552499358,97,net_end,28078489600,0,,eager_staged
+78.86344552499358,97,pcie_start,28078489600,0,,eager_staged
+78.88876679334876,95,first_decode_token,0,0,,eager_staged
+78.98381510226938,92,pages_alloc,64225280,1,growth,eager_staged
+78.98381510226938,99,pages_alloc,64225280,1,growth,eager_staged
+78.98381510226938,91,pages_free,6679429120,104,,eager_staged
+78.98381510226938,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 8, ""capacity"": 64}",eager_staged
+78.98381510226938,91,complete,0,0,,eager_staged
+79.07886193310549,95,pages_alloc,64225280,1,growth,eager_staged
+79.12638534852354,94,pages_alloc,64225280,1,growth,eager_staged
+79.1739087639416,90,pages_free,7064780800,110,,eager_staged
+79.1739087639416,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 7, ""capacity"": 64}",eager_staged
+79.1739087639416,90,complete,0,0,,eager_staged
+79.36399946944482,93,pages_alloc,64225280,1,growth,eager_staged
+79.36399946944482,92,pages_free,6872104960,107,,eager_staged
+79.36399946944482,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 6, ""capacity"": 64}",eager_staged
+79.36399946944482,92,complete,0,0,,eager_staged
+79.50656528144549,98,pages_alloc,64225280,1,growth,eager_staged
+79.55408721877905,96,pages_alloc,64225280,1,growth,eager_staged
+79.68063712579314,97,pcie_end,28078489600,0,,eager_staged
+79.69665303077971,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 7, ""capacity"": 64}",eager_staged
+79.69665303077971,97,decode_admit,0,0,,eager_staged
+79.74417570715552,99,pages_alloc,64225280,1,growth,eager_staged
+79.74417570715552,97,first_decode_token,0,0,,eager_staged
+79.83922105990713,95,pages_alloc,64225280,1,growth,eager_staged
+79.88674373628294,94,pages_alloc,64225280,1,growth,eager_staged
+80.12435711816197,93,pages_alloc,64225280,1,growth,eager_staged
+80.26692514728938,98,pages_alloc,64225280,1,growth,eager_staged
+80.31444782366519,96,pages_alloc,64225280,1,growth,eager_staged
+80.361970500041,97,pages_alloc,64225280,1,growth,eager_staged
+80.50453852916841,99,pages_alloc,64225280,1,growth,eager_staged
+80.59958388192003,95,pages_alloc,64225280,1,growth,eager_staged
+80.64710655829583,94,pages_alloc,64225280,1,growth,eager_staged
+80.88471994017486,93,pages_alloc,64225280,1,growth,eager_staged
+81.02728796930228,98,pages_alloc,64225280,1,growth,eager_staged
+81.07481064567808,96,pages_alloc,64225280,1,growth,eager_staged
+81.07481064567808,93,pages_free,26717716480,416,,eager_staged
+81.07481064567808,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 6, ""capacity"": 64}",eager_staged
+81.07481064567808,93,complete,0,0,,eager_staged
+81.12233258301164,97,pages_alloc,64225280,1,growth,eager_staged
+81.26489839501231,99,pages_alloc,64225280,1,growth,eager_staged
+81.35994226967942,95,pages_alloc,64225280,1,growth,eager_staged
+81.40746420701298,94,pages_alloc,64225280,1,growth,eager_staged
+81.40746420701298,98,pages_free,4238868480,66,,eager_staged
+81.40746420701298,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 5, ""capacity"": 64}",eager_staged
+81.40746420701298,98,complete,0,0,,eager_staged
+81.83515499163487,96,pages_alloc,64225280,1,growth,eager_staged
+81.88267618992619,97,pages_alloc,64225280,1,growth,eager_staged
+82.02523978480015,99,pages_alloc,64225280,1,growth,eager_staged
+82.12028218138279,95,pages_alloc,64225280,1,growth,eager_staged
+82.16780337967411,94,pages_alloc,64225280,1,growth,eager_staged
+82.595494164296,96,pages_alloc,64225280,1,growth,eager_staged
+82.64301536258732,97,pages_alloc,64225280,1,growth,eager_staged
+82.78557895746128,99,pages_alloc,64225280,1,growth,eager_staged
+82.88062135404392,95,pages_alloc,64225280,1,growth,eager_staged
+82.92814255233525,94,pages_alloc,64225280,1,growth,eager_staged
+82.97566375062657,99,pages_free,4431544320,69,,eager_staged
+82.97566375062657,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 4, ""capacity"": 64}",eager_staged
+82.97566375062657,99,complete,0,0,,eager_staged
+83.35582742461914,96,pages_alloc,64225280,1,growth,eager_staged
+83.40334788386821,97,pages_alloc,64225280,1,growth,eager_staged
+83.64095018011356,95,pages_alloc,64225280,1,growth,eager_staged
+83.64095018011356,96,pages_free,21001666560,327,,eager_staged
+83.64095018011356,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 3, ""capacity"": 64}",eager_staged
+83.64095018011356,96,complete,0,0,,eager_staged
+83.68846990032038,94,pages_alloc,64225280,1,growth,eager_staged
+83.7359896205272,94,pages_free,4174643200,65,,eager_staged
+83.7359896205272,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 2, ""capacity"": 64}",eager_staged
+83.7359896205272,94,complete,0,0,,eager_staged
+84.16366045100835,97,pages_alloc,64225280,1,growth,eager_staged
+84.40125535683121,95,pages_alloc,64225280,1,growth,eager_staged
+84.87644516847693,95,pages_free,25818562560,402,,eager_staged
+84.87644516847693,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 1, ""capacity"": 64}",eager_staged
+84.87644516847693,95,complete,0,0,,eager_staged
+84.92396341059926,97,pages_alloc,64225280,1,growth,eager_staged
+85.68425528455641,97,pages_alloc,64225280,1,growth,eager_staged
+85.73177352667874,97,pages_free,28644474880,446,,eager_staged
+85.73177352667874,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 0, ""capacity"": 64}",eager_staged
+85.73177352667874,97,complete,0,0,,eager_staged
+85.73177352667874,-1,run_end,0,0,,eager_staged

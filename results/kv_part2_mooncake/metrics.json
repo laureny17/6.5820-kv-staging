@@ -1,0 +1,21 @@
+{
+  "requests_arrived": 100,
+  "requests_completed": 100,
+  "requests_unfinished": 0,
+  "first_decode_tokens": 100,
+  "first_decode_token_p50_s": 2.701669213700285,
+  "first_decode_token_p99_s": 10.309440718711,
+  "slo_seconds": 5.0,
+  "slo_attainment": 0.75,
+  "staged_gpu_gb_seconds": 779.1894403092027,
+  "decode_idle_slot_seconds": 4960.992485746164,
+  "decode_idle_slot_fraction": 0.9041631171395501,
+  "copy_wait_request_seconds": {
+    "kv_not_ready": 191.9177579100095,
+    "no_pages": 0.0,
+    "no_slot": 0.0,
+    "pcie_busy": 10.321320514045729,
+    "policy_wait": 0.0,
+    "fifo_wait": 2.466410473414152
+  }
+}

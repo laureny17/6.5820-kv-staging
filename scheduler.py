@@ -14,6 +14,7 @@ from executor import Executor, ExecutorType
 from interconnect import DummyLink, SharedTransferLink
 from kv_memory import DecodePagePool
 from kvstage.controller import StagedCopyController
+from kvstage.event_log import StagingEventLog
 from kvstage.interface import WakeReason
 from performance_model import get_duration
 from simulator import clock, schedule_event, cancel_event, reschedule_event
@@ -489,8 +490,10 @@ class KVStagingScheduler(KVRoundRobinScheduler):
             int(cpu_buffer_gib * 1024**3), self.network.start_pending, self.debug,
         )
         self.pcie = SharedTransferLink("StagingPCIe", pcie_bandwidth * 1024**3, max_flows=1)
-        self.copy_controller = StagedCopyController(copy_policy, self.network, self.pcie)
-        self.network.on_arrival = self.copy_controller.on_prefill_done
+        self.events = StagingEventLog(copy_policy.name)
+        self.copy_controller = StagedCopyController(copy_policy, self.network, self.pcie, self.events)
+        self.network.on_rate_change = self.events.network_rate
+        self.network.on_arrival = partial(self.copy_controller.wake, WakeReason.PREFILL_DONE)
         self.pcie.on_arrival = partial(self.copy_controller.wake, WakeReason.KV_ARRIVED)
         self.pcie.on_completion = partial(self.copy_controller.wake, WakeReason.COPY_DONE)
 
@@ -498,10 +501,20 @@ class KVStagingScheduler(KVRoundRobinScheduler):
         super().add_instance(instance)
         if instance in self.token_instances:
             self.decode_page_pools[instance] = DecodePagePool(
-                instance, self.page_tokens, self.gpu_kv_budget, self.debug,
+                instance, self.page_tokens, self.gpu_kv_budget, self.debug, self.events,
             )
             instance.memory_release_callbacks.append(partial(self.copy_controller.wake, WakeReason.PAGES_FREED))
             instance.decode_step_callbacks.append(partial(self.copy_controller.wake, WakeReason.DECODE_STEP_END))
+            instance.batch_change_callbacks.append(self.events.decode_slots)
+            self.events.decode_slots(instance)
+
+    def save_all_request_metrics(self):
+        super().save_all_request_metrics()
+        for request in self.executing_queue:
+            self.events.record_request(request, completed=False)
+        for request in self.completed_queue:
+            self.events.record_request(request, completed=True)
+        self.events.save(f"staging_events_{self.application.application_id}.csv")
 
     def add_kv_cache_transfer(self, request, src_instance, dest_instance, bandwidth):
         prompt_task = request.root_node

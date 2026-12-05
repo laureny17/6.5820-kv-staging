@@ -151,6 +151,7 @@ class StartCopy:
 @dataclass(frozen=True)
 class RecheckAt:
     time: float                # absolute simulation time > now; inf waits for an event
+    reason: 'DeferReason | None' = None
 
 
 Decision = StartCopy | RecheckAt
@@ -203,6 +204,8 @@ class EventType(Enum):
     COPY_DEFERRED = "copy_deferred"      # decide() ran but no copy started
     PAGES_ALLOC = "pages_alloc"
     PAGES_FREE = "pages_free"
+    DECODE_SLOTS = "decode_slots"        # detail is a JSON snapshot of worker, used and capacity
+    RUN_END = "run_end"                  # run-wide event; request_id = -1
 
 
 class DeferReason(Enum):

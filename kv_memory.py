@@ -2,10 +2,11 @@
 
 from simulator import clock
 from utils import file_logger
+from kvstage.interface import EventType
 
 
 class DecodePagePool:
-    def __init__(self, instance, page_tokens, budget_bytes, debug):
+    def __init__(self, instance, page_tokens, budget_bytes, debug, events):
         self.instance = instance
         self.page_tokens = page_tokens
         model = instance.model
@@ -17,6 +18,7 @@ class DecodePagePool:
         self.staged = 0
         self.headroom = 0
         self.allocations = {}
+        self.events = events
         name = f"gpu_kv_pages_{instance.instance_id}"
         self.logger = file_logger(name) if debug else None
         if self.logger is not None:
@@ -42,6 +44,8 @@ class DecodePagePool:
         self.headroom += growth_pages
         self.instance.alloc_memory(request, prompt_pages * self.page_bytes)
         self.log(request, "reserve", prompt_pages)
+        self.events.record(EventType.PAGES_ALLOC, request.request_id, pages=prompt_pages,
+                           bytes=prompt_pages * self.page_bytes, detail="staged")
 
     def admit(self, request):
         pages, _ = self.allocations[request]
@@ -65,12 +69,15 @@ class DecodePagePool:
         self.headroom -= growth
         self.instance.alloc_memory(request, growth * self.page_bytes)
         self.log(request, "grow", updated_pages)
+        self.events.record(EventType.PAGES_ALLOC, request.request_id, pages=growth,
+                           bytes=growth * self.page_bytes, detail="growth")
 
     def release(self, request):
         pages, headroom = self.allocations.pop(request)
         self.occupied -= pages
         self.headroom -= headroom
         self.log(request, "release", 0)
+        self.events.record(EventType.PAGES_FREE, request.request_id, pages=pages, bytes=pages * self.page_bytes)
         self.instance.free_memory(request, pages * self.page_bytes)
 
     def log(self, request, event, pages):

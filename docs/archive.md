@@ -23,3 +23,7 @@
 ## Rebased trace arrives at time zero
 
 **2026-12-05 · Fixed.** The Mooncake converter rebases arrivals to time zero. The simulator executed those arrivals in its constructor before the configured workers existed, producing `No instances available`. Trace admission now runs after simulator startup. The eager path completed all 100 sample requests after the fix, and a regression test covers the startup ordering.
+
+## Experiment end time and unfinished requests
+
+**2026-12-05 · Fixed.** The event loop could run one event past the configured end time and omit other events tied at the boundary. It now processes events at the boundary and stops before later events. Empty completion summaries preserve unfinished-run reporting. A truncated Mooncake smoke run recorded six arrivals and zero completions at 0.1 seconds.

@@ -68,6 +68,8 @@ def get_statistics(values, statistics=None):
                       "p99",
                       "p999",
                       "geomean"]
+    if len(values) == 0:
+        return dict.fromkeys(statistics, float("nan"))
     results = {}
     if "mean" in statistics:
         results["mean"] = np.mean(values)

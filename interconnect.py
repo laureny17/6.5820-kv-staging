@@ -228,7 +228,7 @@ class DummyLink(Link):
 
 
 class SharedTransferLink:
-    """FIFO admission with equal bandwidth per active transfer.
+    """Share bandwidth by policy weight, defaulting to equal shares.
 
     With one active transfer allowed, this is a serial FIFO engine.
     """
@@ -242,6 +242,9 @@ class SharedTransferLink:
         self.pending = deque()
         # Node IDs are only unique within a request.
         self.active = {}
+        self.weights = None
+        self.rates = {}
+        self.on_rate_change = None
         self.updated_at = 0.
         self.completion_event = None
         self.on_arrival = self.start_pending
@@ -257,16 +260,26 @@ class SharedTransferLink:
         if transfer is None:
             return flow.size
         _, remaining = transfer
-        transferred = (clock() - self.updated_at) * self.bandwidth / len(self.active)
+        transferred = (clock() - self.updated_at) * self.rates[id(flow)]
         return max(0., remaining - transferred)
 
     def update_progress(self):
         now = clock()
-        if self.active:
-            transferred = (now - self.updated_at) * self.bandwidth / len(self.active)
-            for key, (flow, remaining) in self.active.items():
-                self.active[key] = (flow, max(0., remaining - transferred))
+        elapsed = now - self.updated_at
+        for key, (flow, remaining) in self.active.items():
+            self.active[key] = (flow, max(0., remaining - elapsed * self.rates[key]))
         self.updated_at = now
+
+    def weight(self, flow):
+        return 1. if self.weights is None else self.weights.get(int(flow.request.request_id), 0.)
+
+    def set_weights(self, weights):
+        if weights == self.weights:
+            return
+        self.update_progress()
+        self.weights = weights
+        self.admit_pending()
+        self.refresh_rates()
 
     def start_pending(self):
         if not self.pending or len(self.active) >= self.max_flows:
@@ -274,34 +287,66 @@ class SharedTransferLink:
 
         self.update_progress()
         active_before = len(self.active)
+        self.admit_pending()
+        if len(self.active) > active_before:
+            self.refresh_rates()
+
+    def admit_pending(self):
+        paused = deque()
         while self.pending and len(self.active) < self.max_flows:
             flow = self.pending[0]
+            if self.weight(flow) == 0:
+                paused.append(self.pending.popleft())
+                continue
             if not flow.can_start():
                 break
             self.pending.popleft()
             flow.run()
             self.active[id(flow)] = (flow, flow.size)
-        if len(self.active) > active_before:
+        paused.extend(self.pending)
+        self.pending = paused
+
+    def refresh_rates(self):
+        weights = {key: self.weight(flow) for key, (flow, _) in self.active.items()}
+        largest = max(weights.values(), default=0.)
+        scaled = {key: weight / largest for key, weight in weights.items()} if largest else weights
+        total = sum(scaled.values())
+        rates = {key: self.bandwidth * weight / total if total else 0. for key, weight in scaled.items()}
+        if self.on_rate_change is not None:
+            for key, rate in rates.items():
+                if self.rates.get(key) != rate:
+                    self.on_rate_change(self.active[key][0], rate)
+        changed = rates != self.rates
+        self.rates = rates
+        if changed or self.completion_event is None:
             self.schedule_completion()
 
     def schedule_completion(self):
         if self.completion_event is not None:
             cancel_event(self.completion_event)
             self.completion_event = None
-        if self.active:
-            flow, remaining = min(self.active.values(), key=lambda entry: entry[1])
-            delay = remaining * len(self.active) / self.bandwidth
-            self.completion_event = schedule_event(delay, lambda: self.complete(flow))
+        completions = (
+            (remaining / self.rates[key] if remaining else 0., flow)
+            for key, (flow, remaining) in self.active.items()
+            if self.rates[key] > 0 or not remaining
+        )
+        next_completion = min(completions, key=lambda entry: entry[0], default=None)
+        if next_completion is not None:
+            delay, flow = next_completion
+            if delay == 0:
+                self.complete(flow)
+            else:
+                self.completion_event = schedule_event(delay, lambda: self.complete(flow))
 
     def complete(self, flow):
         self.completion_event = None
         self.update_progress()
         del self.active[id(flow)]
+        del self.rates[id(flow)]
         flow.complete()
         flow.duration = flow.metrics.service_time
         flow.executor.finish_flow(flow, self)
         if flow.notify:
             flow.src.notify_flow_completion(flow)
         self.on_completion()
-        if self.completion_event is None:
-            self.schedule_completion()
+        self.refresh_rates()

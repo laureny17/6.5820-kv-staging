@@ -59,6 +59,7 @@ class Instance():
         self.max_memory = self.processors[0].memory_size * len(self.processors)
         self.memory_release_callbacks = []
         self.decode_step_callbacks = []
+        self.batch_change_callbacks = []
 
         ## task queues
         self.pending_queue = []
@@ -471,6 +472,9 @@ class ORCAInstance(Instance):
         for task in new_tasks:
             self.remove_pending_task(task)
             self.add_to_batch(task)
+
+        for callback in self.batch_change_callbacks:
+            callback(self)
 
         for request in self.pending_requests:
             task = self.request_tasks[request][0]

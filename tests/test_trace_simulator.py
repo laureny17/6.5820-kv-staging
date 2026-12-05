@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 
-from simulator import TraceSimulator
+from simulator import Simulator, TraceSimulator, clock
 
 
 def test_time_zero_arrives_after_startup(tmp_path, monkeypatch):
@@ -22,3 +22,17 @@ def test_time_zero_arrives_after_startup(tmp_path, monkeypatch):
     simulator.run()
 
     assert startup[-1] == "arrival"
+
+
+def test_end_time_keeps_boundary_events_and_censors_later_ones(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    simulator = Simulator(end_time=1)
+    events = []
+    simulator.schedule(1, lambda: events.append(clock()))
+    simulator.schedule(1, lambda: events.append(clock()))
+    simulator.schedule(2, lambda: events.append(clock()))
+
+    simulator.run()
+
+    assert events == [1, 1]
+    assert clock() == 1
