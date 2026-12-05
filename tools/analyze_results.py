@@ -78,3 +78,109 @@ def wait_breakdown(df) -> pd.DataFrame:
                    var_name="reason", value_name="request_seconds")
     long["reason"] = long["reason"].map(WAIT_REASONS)
     return long
+
+
+# --- figures ----------------------------------------------------------------
+
+# Fixed policy order and display names: baselines, decode-timed, network rules.
+POLICY_LABELS = {
+    "DirectPush": "Direct push",
+    "BufferedPull": "Buffered pull",
+    "EagerStaged": "Eager staged",
+    "DecodeTimedOracle": "Decode-timed (oracle)",
+    "DecodeTimedPredicted@0": "Decode-timed (predicted, margin 0)",
+    "DecodeTimedPredicted@0.5": "Decode-timed (predicted, margin 0.5)",
+    "DecodeTimedPredicted@1": "Decode-timed (predicted, margin 1)",
+    "BufferedPull+fifo": "Pull + FIFO network",
+    "BufferedPullSmallestFirst": "Pull + smallest-first network",
+    "AdmissionPullOracle": "Admission pull (oracle)",
+    "AdmissionPullPredicted": "Admission pull (predicted)",
+}
+
+# Reference palette, light mode (single series, so no categorical set needed).
+INK, INK_SECONDARY, GRID, SURFACE = "#191919", "#666666", "#e6e6e6", "#ffffff"
+BAR_COLOR = "#257de0"
+
+METRIC_TITLES = {
+    "first_decode_token_p50_s": "Median time to first decode token",
+    "first_decode_token_p99_s": "P99 time to first decode token",
+}
+
+
+def policy_order(policies):
+    """Known policies in POLICY_LABELS order, then any others alphabetically."""
+    known = [p for p in POLICY_LABELS if p in set(policies)]
+    return known + sorted(set(policies) - set(known))
+
+
+def plot_latency(df, out_path, metric="first_decode_token_p50_s", baseline="BufferedPull"):
+    """
+    Small multiples of one latency metric: rows are GPU KV budgets, columns are
+    load levels, one bar per policy, and a dashed line at the baseline's value.
+    Panels have independent x scales because latency spans orders of magnitude.
+    """
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    budgets = sorted(df["gpu_budget_gib"].unique(), reverse=True)
+    rates = sorted(df["arrival_multiplier"].unique())
+    policies = policy_order(df["policy"])
+    labels = [POLICY_LABELS.get(p, p) for p in policies]
+    y = list(range(len(policies)))
+
+    fig, axes = plt.subplots(len(budgets), len(rates), squeeze=False, sharey=True,
+                             figsize=(3.4 * len(rates) + 2.4,
+                                      0.28 * len(policies) * len(budgets) + 1.4))
+    fig.patch.set_facecolor(SURFACE)
+    for i, budget in enumerate(budgets):
+        for j, rate in enumerate(rates):
+            ax = axes[i][j]
+            cell = df[(df["gpu_budget_gib"] == budget) & (df["arrival_multiplier"] == rate)]
+            cell = cell.set_index("policy").reindex(policies)
+            ax.barh(y, cell[metric], height=0.55, color=BAR_COLOR, zorder=2)
+            if baseline in cell.index and pd.notna(cell.loc[baseline, metric]):
+                ax.axvline(cell.loc[baseline, metric], color=INK_SECONDARY,
+                           linestyle=(0, (3, 3)), linewidth=1, zorder=3)
+            load = LOAD_LEVELS.get(rate, f"{rate:g}x")
+            ax.set_title(f"{budget:g} GiB · {load} ({rate:g}×)", fontsize=9, color=INK, loc="left")
+            ax.grid(axis="x", color=GRID, linewidth=0.8, zorder=0)
+            ax.set_axisbelow(True)
+            for side in ("top", "right", "left"):
+                ax.spines[side].set_visible(False)
+            ax.spines["bottom"].set_color(GRID)
+            ax.tick_params(colors=INK_SECONDARY, labelsize=8, length=0)
+            ax.set_xlim(left=0)
+            if i == len(budgets) - 1:
+                ax.set_xlabel("seconds", fontsize=8, color=INK_SECONDARY)
+        axes[i][0].set_yticks(y, labels, fontsize=8, color=INK)
+    axes[0][0].invert_yaxis()  # shared y: flip once so the first policy is on top
+
+    title = METRIC_TITLES.get(metric, metric)
+    fig.suptitle(f"{title}\ndashed line: {POLICY_LABELS.get(baseline, baseline)} · "
+                 "x-axis scale differs per panel",
+                 x=0.01, ha="left", fontsize=10, color=INK)
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=200, bbox_inches="tight", facecolor=SURFACE)
+    plt.close(fig)
+    return out_path
+
+
+def main(argv=None):
+    import argparse
+    from pathlib import Path
+
+    p = argparse.ArgumentParser(description="Make report figures from a matrix runner summary.csv")
+    p.add_argument("summary")
+    p.add_argument("--out", default=None, help="figure folder (default: next to summary.csv)")
+    args = p.parse_args(argv)
+    out = Path(args.out) if args.out else Path(args.summary).parent / "figures"
+    out.mkdir(parents=True, exist_ok=True)
+    df = load_summary(args.summary)
+    for metric, name in (("first_decode_token_p50_s", "latency_p50.png"),
+                         ("first_decode_token_p99_s", "latency_p99.png")):
+        print(plot_latency(df, out / name, metric=metric))
+
+
+if __name__ == "__main__":
+    main()

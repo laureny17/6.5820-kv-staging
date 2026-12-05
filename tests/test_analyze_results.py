@@ -54,3 +54,15 @@ def test_wait_breakdown_is_long_with_readable_reasons():
     row = long[(long["policy"] == "DecodeTimedOracle") & (long["gpu_budget_gib"] == 160)
                & (long["reason"] == "no free GPU pages")]
     assert row["request_seconds"].item() == 2.0
+
+
+def test_policy_order_puts_known_policies_first():
+    from tools.analyze_results import policy_order
+    assert policy_order(["Zeta", "DecodeTimedOracle", "BufferedPull"]) == [
+        "BufferedPull", "DecodeTimedOracle", "Zeta"]
+
+
+def test_latency_figure_is_written(tmp_path):
+    from tools.analyze_results import plot_latency
+    out = plot_latency(summary(), tmp_path / "latency_p50.png")
+    assert out.exists() and out.stat().st_size > 10_000
