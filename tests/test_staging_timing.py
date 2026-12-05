@@ -6,15 +6,12 @@ from pathlib import Path
 
 import pytest
 
-from kvstage.interface import WAIT_FOR_EVENT, CopyPolicy, RecheckAt, StartCopy
 from splitwise_sim.performance_model import PerformanceModel
 from splitwise_sim.task import PromptTask
 
 
 PAGE_BYTES = 64_225_280
 PCIE_GIB_PER_SECOND = PAGE_BYTES / 0.04 / 1024**3
-FIRST_ADMISSION = 0.01 + PAGE_BYTES / (25 * 1024**3) + 0.04
-SLOT_RELEASE = FIRST_ADMISSION + 0.1
 
 
 class FixedTimingModel(PerformanceModel):
@@ -31,24 +28,9 @@ class FixedTimingModel(PerformanceModel):
         return 0.01 if batch_size else 0.
 
 
-class ScriptedTimingPolicy(CopyPolicy):
-    """Use the fixture's known slot boundary to exercise real controller timers."""
-
-    name = "timing_fixture"
-
-    def decide(self, state):
-        request = state.next_request
-        if not request.kv_ready or request.pages_needed > state.free_pages or state.pcie_busy:
-            return WAIT_FOR_EVENT
-        start = SLOT_RELEASE - request.est_copy_time
-        if state.free_slots or state.now >= start:
-            return StartCopy(request.request_id)
-        return RecheckAt(start)
-
-
 @pytest.mark.parametrize(("policy", "tight", "start", "end"), [
-    ("tests.test_staging_timing.ScriptedTimingPolicy", False, 0.06, 0.1),
-    ("tests.test_staging_timing.ScriptedTimingPolicy", True, 0.1, 0.14),
+    ("kvstage.policies.DecodeTimedOracle", False, 0.06, 0.1),
+    ("kvstage.policies.DecodeTimedOracle", True, 0.1, 0.14),
     ("kvstage.policies.BufferedPull", True, 0.1, 0.14),
 ])
 def test_copy_timing_in_simulator(tmp_path, policy, tight, start, end):

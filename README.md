@@ -4,6 +4,8 @@ SplitwiseSim is a discrete event simulator that helps evaluate model serving in 
 
 The [simulator core](splitwise_sim/) contains the event loop, request execution, hardware, and performance models inherited from SplitwiseSim. The [KV staging package](kvstage/) contains this project's policies, staging scheduler, transfer resources, page accounting, and event metrics. Trace conversion utilities are in [tools/](tools/).
 
+Run the staging smoke test from the repository root with `bash scripts/run_kv_staging_smoke.sh`. Set `KV_STAGING_COPY_POLICY` to a class in [`kvstage.policies`](kvstage/policies.py) to switch policies. For example, `KV_STAGING_COPY_POLICY=kvstage.policies.DecodeTimedOracle bash scripts/run_kv_staging_smoke.sh trace.filename=mooncake_conv_100` runs the oracle on the sample trace.
+
 ## Setup
 
 You can set up SplitwiseSim by installing its Python dependencies. We recommend starting with a fresh Python environment.

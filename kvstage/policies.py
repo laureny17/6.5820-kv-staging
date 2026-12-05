@@ -6,11 +6,22 @@ Baselines:
     DirectPush    reserve GPU pages at prefill start, skip the CPU buffer
     BufferedPull  stage in CPU, copy only once the request can start decoding
     EagerStaged   stage in CPU, copy as soon as GPU pages are free
+
+Decode-timed:
+    DecodeTimedOracle  time the copy to finish when the next decode slot opens,
+                       using each active request's true remaining length
 """
 
+from abc import abstractmethod
+
 from kvstage.interface import (
-    WAIT_FOR_EVENT, ControllerState, CopyPolicy, Decision, StartCopy,
+    WAIT_FOR_EVENT, ActiveRequest, ControllerState, CopyPolicy, Decision,
+    RecheckAt, StartCopy,
 )
+
+# Times within this many seconds count as equal, so float rounding in a
+# forecast can't cause an endless series of near-zero RecheckAt delays.
+TIME_EPS = 1e-9
 
 
 def _can_copy(state: ControllerState) -> bool:
@@ -60,3 +71,54 @@ class EagerStaged(CopyPolicy):
         if _can_copy(state):
             return StartCopy(state.next_request.request_id)
         return WAIT_FOR_EVENT
+
+
+class DecodeTimed(CopyPolicy):
+    """
+    If a decode slot is open, copy now (same as pull). If the batch is full,
+    forecast when the next active request finishes and start the copy so it
+    lands then:  start = t_slot - est_copy_time - margin.
+    Either way the copy needs ready KV, free pages, and idle PCIe; if pages
+    only free up when the slot opens, this behaves exactly like pull.
+
+    Subclasses supply estimate_remaining(); the oracle uses ground truth.
+    """
+
+    def __init__(self, margin: float = 0.0):
+        self.margin = margin
+
+    @abstractmethod
+    def estimate_remaining(self, active: ActiveRequest) -> float:
+        """Tokens left for this request, counting the in-progress iteration."""
+
+    def next_slot_time(self, state: ControllerState) -> float:
+        """Forecast when the earliest active request finishes."""
+        if not state.active:
+            return state.now
+        step = state.step_time(len(state.active))
+        fewest = min(self.estimate_remaining(a) for a in state.active)
+        if state.next_step_end is None:  # no iteration in progress
+            return state.now + fewest * step
+        return state.next_step_end + max(fewest - 1, 0) * step
+
+    def decide(self, state: ControllerState) -> Decision:
+        if not _can_copy(state):
+            return WAIT_FOR_EVENT
+        req = state.next_request
+        if state.free_slots > 0:
+            return StartCopy(req.request_id)
+        start = self.next_slot_time(state) - req.est_copy_time - self.margin
+        if start <= state.now + TIME_EPS:
+            return StartCopy(req.request_id)
+        return RecheckAt(start)
+
+
+class DecodeTimedOracle(DecodeTimed):
+    """Decode-timed with perfect knowledge of each request's remaining length."""
+    name = "decode_timed_oracle"
+    uses_true_remaining_tokens = True
+
+    def estimate_remaining(self, active: ActiveRequest) -> float:
+        if active.true_remaining_tokens is None:
+            raise ValueError("oracle needs true_remaining_tokens; enable it in the simulator")
+        return active.true_remaining_tokens
