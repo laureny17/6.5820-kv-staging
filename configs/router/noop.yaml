@@ -2,4 +2,4 @@ defaults:
   - overheads: zero
   - _self_
 
-_target_: router.NoOpRouter
+_target_: splitwise_sim.router.NoOpRouter

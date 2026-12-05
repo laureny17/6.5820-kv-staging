@@ -4,18 +4,16 @@ from functools import partial
 from math import ceil, inf, isfinite
 
 from kvstage.interface import (
-    ActiveRequest, ControllerState, DeferReason, NetworkState, PendingTransfer,
+    ActiveRequest, ControllerState, DeferReason, KVLocation, NetworkState, PendingTransfer,
     QueuedRequest, RecheckAt, StartCopy, WakeReason,
 )
-from node import NodeState
-from performance_model import get_decode_step_time
-from simulator import cancel_event, clock, schedule_event
+from splitwise_sim.node import NodeState
+from splitwise_sim.performance_model import get_decode_step_time
+from splitwise_sim.simulator import cancel_event, clock, schedule_event
 
 
 class StagedCopyController:
     def __init__(self, policy, network, pcie, events):
-        if policy.uses_direct_path:
-            raise ValueError("Direct push needs a direct prefill-to-GPU path; use a staged policy here")
         self.policy = policy
         self.network = network
         self.pcie = pcie
@@ -57,7 +55,7 @@ class StagedCopyController:
         if not flows:
             return
         copy = flows[0].request.flow_node
-        buffer = flows[0].dest
+        buffer = flows[0].dest if self.pcie is not None else None
         active, free_slots, next_step_end = self.decode_context(copy.dest, copy.page_pool)
         state = NetworkState(
             now=clock(), reason=reason, link_bandwidth=self.network.bandwidth,
@@ -65,7 +63,8 @@ class StagedCopyController:
                                             ceil(self.network.remaining_bytes(flow)),
                                             flow.request.metrics.prompt_end_timestamp)
                             for flow in flows),
-            active=active, free_slots=free_slots, cpu_buffer_free=int(buffer.max_memory - buffer.memory),
+            active=active, free_slots=free_slots,
+            cpu_buffer_free=int(buffer.max_memory - buffer.memory) if buffer is not None else 0,
             next_step_end=next_step_end, step_time=partial(get_decode_step_time, copy.dest),
         )
         weights = self.policy.network_weights(state)
@@ -79,7 +78,9 @@ class StagedCopyController:
         instance = copy.dest
         request = copy.request
         kv_bytes = int(copy.size)
-        if ingress is None:
+        if self.pcie is None:
+            bytes_in_cpu, ready_time = 0, None
+        elif ingress is None:
             bytes_in_cpu, ready_time = kv_bytes, now
         else:
             remaining = self.network.remaining_bytes(ingress)
@@ -93,14 +94,16 @@ class StagedCopyController:
             next_request=QueuedRequest(
                 request_id=int(request.request_id), prompt_tokens=int(request.prompt_size),
                 kv_bytes=kv_bytes, kv_bytes_in_cpu=max(0, bytes_in_cpu),
-                pages_needed=pool.pages_for(request, 1), est_copy_time=kv_bytes / self.pcie.bandwidth,
+                pages_needed=pool.pages_for(request, 1),
+                est_copy_time=kv_bytes / (self.pcie or self.network).bandwidth,
                 est_kv_ready_time=ready_time,
+                kv_location=KVLocation.CPU if self.pcie is not None else KVLocation.PREFILL_GPU,
             ),
             active=active,
             free_slots=free_slots,
             free_pages=pool.capacity - pool.occupied - pool.headroom,
             headroom_pages=pool.headroom,
-            pcie_busy=bool(self.pcie.active),
+            pcie_busy=bool(self.pcie and self.pcie.active),
             next_step_end=next_step_end,
             step_time=partial(get_decode_step_time, instance),
         )
@@ -145,3 +148,47 @@ class StagedCopyController:
     def on_timer(self):
         self.timer = None
         self.wake(WakeReason.TIMER)
+
+
+class DirectCopyController(StagedCopyController):
+    """Use the direct-push policy to reserve pages and admit network transfers."""
+
+    def __init__(self, policy, network, events):
+        super().__init__(policy, network, None, events)
+        self.reason = WakeReason.PREFILL_DONE
+
+    def reserve_at_prefill_start(self, flow):
+        pool = flow.page_pool
+        pages = pool.pages_for(flow.request, 1)
+        free = pool.capacity - pool.occupied - pool.headroom
+        if (self.policy.reserve_at_prefill_start(pages, free)
+                and pool.can_stage(flow.request, flow.generation_cap)):
+            flow.reserve_destination()
+
+    def wake(self, reason):
+        self.reason = reason
+        if self.timer is not None:
+            cancel_event(self.timer)
+            self.timer = None
+        self.update_network(reason)
+        self.network.start_pending()
+
+    def can_transfer(self, flow):
+        state = self.get_state(flow, None, self.reason)
+        enough_pages = flow.page_pool.can_stage(flow.request, flow.generation_cap)
+        decision = self.policy.decide(state)
+        if isinstance(decision, StartCopy):
+            if decision.request_id == state.next_request.request_id and enough_pages:
+                return True
+        elif isinstance(decision, RecheckAt):
+            if not decision.time > state.now:
+                raise ValueError("A copy policy must recheck at a time strictly after now")
+            if decision.time < inf and (self.timer is None or decision.time < self.timer.time):
+                if self.timer is not None:
+                    cancel_event(self.timer)
+                self.timer = schedule_event(decision.time - state.now, self.on_timer)
+        else:
+            raise TypeError(f"Unknown copy decision: {decision!r}")
+        reason = DeferReason.POLICY_WAIT if enough_pages else DeferReason.NO_PAGES
+        self.events.defer(state.next_request.request_id, reason)
+        return False

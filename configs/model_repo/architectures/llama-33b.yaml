@@ -1,4 +1,4 @@
-_target_: model.LLMArchitecture
+_target_: splitwise_sim.model.LLMArchitecture
 name: llama-33b
 num_layers: 60
 hidden_size: 6656

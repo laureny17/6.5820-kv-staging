@@ -6,12 +6,12 @@ from itertools import count
 
 import networkx as nx
 
-from executor import Executor
-from flow import Flow
-from metrics import RequestMetrics, GenerativeLLMRequestMetrics, RequestSLO
-from node import Node
-from simulator import clock, schedule_event, cancel_event, reschedule_event
-from task import Task, TaskType
+from .executor import Executor
+from .flow import Flow
+from .metrics import RequestMetrics, GenerativeLLMRequestMetrics, RequestSLO
+from .node import Node
+from .simulator import clock, schedule_event, cancel_event, reschedule_event
+from .task import Task, TaskType
 
 
 class RequestState(IntEnum):
@@ -195,14 +195,11 @@ class Request():
         self.nodes[task.node_id] = task
         return task
 
-    def create_flow(self, flow_type, **kwargs):
+    def create_flow(self, flow_type, *, factory=Flow.from_type, **kwargs):
         """
         Creates a Flow and adds it to the DAG.
         """
-        flow = Flow.from_type(flow_type=flow_type,
-                              node_id=next(self.node_id),
-                              request=self,
-                              **kwargs)
+        flow = factory(flow_type=flow_type, node_id=next(self.node_id), request=self, **kwargs)
         self.dag.add_node(flow)
         self.nodes[flow.node_id] = flow
         return flow

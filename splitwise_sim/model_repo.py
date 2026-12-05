@@ -1,13 +1,13 @@
 import logging
 
-import utils
+from . import utils
 
 from hydra.utils import instantiate
 
-from model import Model, GenerativeLLM
+from .model import Model, GenerativeLLM
 
 # needed by hydra instantiate
-import model
+from . import model
 
 model_repo = None
 

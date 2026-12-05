@@ -1,4 +1,4 @@
-_target_: scheduler.RoundRobinScheduler
+_target_: splitwise_sim.scheduler.RoundRobinScheduler
 overheads: {}
 executor_overheads:
   submit_task: 0

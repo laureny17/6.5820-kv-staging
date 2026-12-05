@@ -27,3 +27,7 @@
 ## Experiment end time and unfinished requests
 
 **2026-12-05 · Fixed.** The event loop could run one event past the configured end time and omit other events tied at the boundary. It now processes events at the boundary and stops before later events. Empty completion summaries preserve unfinished-run reporting. A truncated Mooncake smoke run recorded six arrivals and zero completions at 0.1 seconds.
+
+## Direct-push reservations and FIFO
+
+**2026-12-05 · Addressed.** A page-blocked request can sit ahead of a later request that already owns a reservation. Enforcing strict FIFO in this case could prevent the reserved request from ever transferring and releasing its pages. The direct path allows an already-reserved request to pass the blocked head. Unreserved requests retain FIFO order.

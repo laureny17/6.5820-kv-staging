@@ -9,4 +9,4 @@
   scheduler: round_robin
   overheads: {}
   debug: ${debug}
-  _target_: application.Application
+  _target_: splitwise_sim.application.Application

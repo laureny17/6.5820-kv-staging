@@ -1,4 +1,4 @@
-_target_: scheduler.RandomScheduler
+_target_: splitwise_sim.scheduler.RandomScheduler
 overheads: {}
 executor_overheads:
   submit_task: 0

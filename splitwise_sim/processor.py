@@ -4,8 +4,8 @@ import os
 from dataclasses import dataclass, field
 from enum import IntEnum
 
-from instance import Instance
-from simulator import clock, schedule_event, cancel_event, reschedule_event
+from .instance import Instance
+from .simulator import clock, schedule_event, cancel_event, reschedule_event
 
 
 class ProcessorType(IntEnum):

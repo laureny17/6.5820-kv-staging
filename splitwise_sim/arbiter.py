@@ -2,7 +2,7 @@ import logging
 
 from abc import ABC
 
-from simulator import clock, schedule_event, cancel_event, reschedule_event
+from .simulator import clock, schedule_event, cancel_event, reschedule_event
 
 
 class Arbiter(ABC):

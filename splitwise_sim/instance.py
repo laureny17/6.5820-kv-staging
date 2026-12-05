@@ -5,13 +5,13 @@ import sys
 
 from collections import defaultdict
 
-import utils
+from . import utils
 
-from metrics import InstanceMetrics
-from node import NodeState
-from performance_model import get_duration, get_iteration_duration
-from simulator import clock, schedule_event, cancel_event, reschedule_event
-from task import PromptTask, TokenTask
+from .metrics import InstanceMetrics
+from .node import NodeState
+from .performance_model import get_duration, get_iteration_duration
+from .simulator import clock, schedule_event, cancel_event, reschedule_event
+from .task import PromptTask, TokenTask
 
 
 class Instance():

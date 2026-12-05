@@ -4,8 +4,8 @@ import csv
 import json
 
 from kvstage.interface import EVENT_LOG_COLUMNS, EventType
-from node import NodeState
-from simulator import clock
+from splitwise_sim.node import NodeState
+from splitwise_sim.simulator import clock
 
 
 class StagingEventLog:
@@ -42,14 +42,18 @@ class StagingEventLog:
             self.record(end, node.request.request_id, timestamp=node.metrics.completion_timestamp, bytes=bytes)
 
     def record_request(self, request, completed):
-        self.record(EventType.ARRIVE, request.request_id, timestamp=request.metrics.router_arrival_timestamp,
-                    detail=json.dumps({"output_tokens": int(request.token_size)}))
         copy = request.flow_node
         ingress = next(request.predecessors(copy))
         decode = next(request.successors(copy))
+        direct = ingress is request.root_node
+        self.record(EventType.ARRIVE, request.request_id, timestamp=request.metrics.router_arrival_timestamp,
+                    detail=json.dumps({"output_tokens": int(request.token_size), "direct": direct}))
         self.record_node(request.root_node, EventType.PREFILL_START, EventType.PREFILL_END)
-        self.record_node(ingress, EventType.NET_START, EventType.NET_END, bytes=int(ingress.size))
-        self.record_node(copy, EventType.PCIE_START, EventType.PCIE_END, bytes=int(copy.size))
+        if direct:
+            self.record_node(copy, EventType.NET_START, EventType.NET_END, bytes=int(copy.size))
+        else:
+            self.record_node(ingress, EventType.NET_START, EventType.NET_END, bytes=int(ingress.size))
+            self.record_node(copy, EventType.PCIE_START, EventType.PCIE_END, bytes=int(copy.size))
         self.record_node(decode, EventType.DECODE_ADMIT, None)
         first = request.metrics.first_decode_token_timestamp
         if first is not None:

@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 
-from simulator import Simulator, TraceSimulator, clock
+from splitwise_sim.simulator import Simulator, TraceSimulator, clock
 
 
 def test_time_zero_arrives_after_startup(tmp_path, monkeypatch):

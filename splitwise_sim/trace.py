@@ -1,6 +1,6 @@
 import pandas as pd
 
-from request import Request
+from .request import Request
 
 
 class Trace():

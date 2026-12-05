@@ -36,7 +36,7 @@ def test_start_and_n_select_a_segment():
 
 
 def test_cli_output_loads_with_trace_reader(tmp_path):
-    trace = pytest.importorskip("trace", reason="needs simulator deps")
+    trace = pytest.importorskip("splitwise_sim.trace", reason="needs simulator deps")
     src = tmp_path / "in.jsonl"
     src.write_text("\n".join(json.dumps(rec(i * 100, 256, 8)) for i in range(5)))
     out = tmp_path / "out.csv"

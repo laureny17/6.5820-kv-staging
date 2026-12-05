@@ -8,7 +8,7 @@ import pandas as pd
 from hydra.utils import get_original_cwd
 from scipy.interpolate import interp1d
 
-from task import TaskType, PromptTask, TokenTask
+from .task import TaskType, PromptTask, TokenTask
 
 
 performance_model = None

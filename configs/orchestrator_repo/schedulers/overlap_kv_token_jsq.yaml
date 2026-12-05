@@ -1,4 +1,4 @@
-_target_: scheduler.OverlapKVTokenJSQScheduler
+_target_: splitwise_sim.scheduler.OverlapKVTokenJSQScheduler
 overheads: {}
 executor_overheads:
   submit_task: 0

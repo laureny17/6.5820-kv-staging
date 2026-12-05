@@ -3,11 +3,11 @@ import os
 
 from hydra.utils import instantiate
 
-import utils
+from . import utils
 
 # needed by hydra instantiate
-import processor
-import interconnect
+from . import processor
+from . import interconnect
 
 
 hardware_repo = None

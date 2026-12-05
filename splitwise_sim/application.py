@@ -2,11 +2,11 @@ import logging
 
 from abc import ABC, abstractmethod
 
-import model_repo
-import orchestrator_repo
+from . import model_repo
+from . import orchestrator_repo
 
-from metrics import ApplicationMetrics, ApplicationSLO
-from simulator import clock, schedule_event, cancel_event, reschedule_event
+from .metrics import ApplicationMetrics, ApplicationSLO
+from .simulator import clock, schedule_event, cancel_event, reschedule_event
 
 
 class Application():

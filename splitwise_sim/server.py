@@ -2,15 +2,15 @@ import logging
 
 from hydra.utils import instantiate
 
-import utils
-import hardware_repo
+from . import utils
+from . import hardware_repo
 
-from power_model import get_server_power
-from simulator import clock, schedule_event, cancel_event, reschedule_event
+from .power_model import get_server_power
+from .simulator import clock, schedule_event, cancel_event, reschedule_event
 
 # used by hydra instantiate
-import processor
-import interconnect
+from . import processor
+from . import interconnect
 
 
 class Server:

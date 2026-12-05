@@ -1,0 +1,53 @@
+t,request_id,event,bytes,pages,detail,policy
+0,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 0, ""capacity"": 64}",direct_push
+1.0,0,pages_alloc,8285061120,129,staged,direct_push
+1.0,0,arrive,0,0,"{""output_tokens"": 128, ""direct"": true}",direct_push
+1.0,0,prefill_start,0,0,,direct_push
+1.02,1,arrive,0,0,"{""output_tokens"": 64, ""direct"": true}",direct_push
+1.02,1,prefill_start,0,0,,direct_push
+1.2,2,arrive,0,0,"{""output_tokens"": 1, ""direct"": true}",direct_push
+1.2519640094833449,0,net_rate,26843545600.0,0,,direct_push
+1.2519640094833449,0,prefill_end,0,0,,direct_push
+1.2519640094833449,0,net_start,8224849920,0,,direct_push
+1.2519640094833449,2,prefill_start,0,0,,direct_push
+1.2719640094833449,1,copy_deferred,0,0,no_pages,direct_push
+1.2719640094833449,1,prefill_end,0,0,,direct_push
+1.5039280189666897,2,prefill_end,0,0,,direct_push
+1.5583635456161573,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 1, ""capacity"": 64}",direct_push
+1.5583635456161573,0,net_end,8224849920,0,,direct_push
+1.5583635456161573,0,decode_admit,0,0,,direct_push
+1.6058817877384866,0,first_decode_token,0,0,,direct_push
+2.318655419573427,0,pages_alloc,64225280,1,growth,direct_push
+3.0789472935306983,0,pages_alloc,64225280,1,growth,direct_push
+3.83923916748797,0,pages_alloc,64225280,1,growth,direct_push
+4.599531041445241,0,pages_alloc,64225280,1,growth,direct_push
+5.359822915402512,0,pages_alloc,64225280,1,growth,direct_push
+6.120114789359784,0,pages_alloc,64225280,1,growth,direct_push
+6.880406663317055,0,pages_alloc,64225280,1,growth,direct_push
+7.593180295151997,0,pages_free,8734638080,136,,direct_push
+7.593180295151997,1,pages_alloc,8285061120,129,staged,direct_push
+7.593180295151997,2,copy_deferred,0,0,no_pages,direct_push
+7.593180295151997,1,net_rate,26843545600.0,0,,direct_push
+7.593180295151997,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 0, ""capacity"": 64}",direct_push
+7.593180295151997,0,complete,0,0,,direct_push
+7.593180295151997,1,net_start,8224849920,0,,direct_push
+7.89957983128481,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 1, ""capacity"": 64}",direct_push
+7.89957983128481,1,net_end,8224849920,0,,direct_push
+7.89957983128481,1,decode_admit,0,0,,direct_push
+7.9470980734071395,1,first_decode_token,0,0,,direct_push
+8.65987170524208,1,pages_alloc,64225280,1,growth,direct_push
+9.420163579199352,1,pages_alloc,64225280,1,growth,direct_push
+10.180455453156624,1,pages_alloc,64225280,1,growth,direct_push
+10.893229084991566,1,pages_free,8477736960,132,,direct_push
+10.893229084991566,2,pages_alloc,8285061120,129,staged,direct_push
+10.893229084991566,2,net_rate,26843545600.0,0,,direct_push
+10.893229084991566,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 0, ""capacity"": 64}",direct_push
+10.893229084991566,1,complete,0,0,,direct_push
+10.893229084991566,2,net_start,8224849920,0,,direct_push
+11.199628621124377,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 1, ""capacity"": 64}",direct_push
+11.199628621124377,2,pages_free,8285061120,129,,direct_push
+11.199628621124377,-1,decode_slots,0,0,"{""worker"": 0, ""used"": 0, ""capacity"": 64}",direct_push
+11.199628621124377,2,net_end,8224849920,0,,direct_push
+11.199628621124377,2,decode_admit,0,0,,direct_push
+11.199628621124377,2,complete,0,0,,direct_push
+11.199628621124377,-1,run_end,0,0,,direct_push

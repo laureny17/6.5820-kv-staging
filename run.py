@@ -9,8 +9,8 @@ from hydra.utils import instantiate
 from hydra.utils import get_original_cwd, to_absolute_path
 from omegaconf import DictConfig, OmegaConf
 
-from simulator import TraceSimulator
-from initialize import *
+from splitwise_sim.simulator import TraceSimulator
+from splitwise_sim.initialize import *
 
 
 # register custom hydra resolver

@@ -1,11 +1,12 @@
 import logging
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import IntEnum
 
-from metrics import TaskMetrics, TaskSLO
-from node import Node
-from simulator import clock, schedule_event, cancel_event, reschedule_event
+from .metrics import TaskMetrics, TaskSLO
+from .node import Node
+from .simulator import clock, schedule_event, cancel_event, reschedule_event
 
 
 class TaskType(IntEnum):
@@ -93,6 +94,7 @@ class PromptTask(Task):
     generated_tokens: int = 0
     task_type: TaskType = TaskType.PROMPT
     cleanup_memory: bool = False
+    on_start: 'Callable[[], None] | None' = None
 
     def __post_init__(self):
         self.tokens_per_iteration = self.prompt_size
@@ -117,6 +119,8 @@ class PromptTask(Task):
         # manage memory
         self.instance.alloc_memory(self.request, self.memory)
         self.request.memory += self.memory
+        if self.on_start is not None:
+            self.on_start()
 
     def complete_iteration(self):
         # tokens processing

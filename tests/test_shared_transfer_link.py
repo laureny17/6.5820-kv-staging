@@ -1,8 +1,8 @@
 import math
 from types import SimpleNamespace
 
-from interconnect import SharedTransferLink
-from simulator import Simulator, clock
+from kvstage.transfer import SharedTransferLink
+from splitwise_sim.simulator import Simulator, clock
 
 
 def test_weight_changes_preserve_transferred_bytes(tmp_path, monkeypatch):
@@ -26,3 +26,23 @@ def test_weight_changes_preserve_transferred_bytes(tmp_path, monkeypatch):
 
     assert math.isclose(completed[0], 1 + 12.5 / 15)
     assert math.isclose(completed[1], 2)
+
+
+def test_only_reserved_transfer_can_pass_capacity_blocked_head(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    Simulator(end_time=10)
+    link = SharedTransferLink("network", bandwidth=20, max_flows=3,
+                              can_bypass=lambda flow: flow.reserved)
+    started = []
+
+    def transfer(request_id, ready, reserved=False):
+        return SimpleNamespace(request=SimpleNamespace(request_id=request_id), size=10,
+                               reserved=reserved, arrive=lambda: None, can_start=lambda: ready,
+                               run=lambda: started.append(request_id))
+
+    link.flow_arrival(transfer(0, False))
+    link.flow_arrival(transfer(1, True))
+    link.flow_arrival(transfer(2, True, reserved=True))
+
+    assert started == [2]
+    assert [flow.request.request_id for flow in link.pending] == [0, 1]

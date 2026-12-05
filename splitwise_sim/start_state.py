@@ -4,8 +4,8 @@ Utility functions to initialize the Cluster with a starting state.
 
 import logging
 
-from model import ModelParallelism
-from simulator import clock, schedule_event, cancel_event, reschedule_event
+from .model import ModelParallelism
+from .simulator import clock, schedule_event, cancel_event, reschedule_event
 
 
 def load_start_state(start_state_cfg, **kwargs):

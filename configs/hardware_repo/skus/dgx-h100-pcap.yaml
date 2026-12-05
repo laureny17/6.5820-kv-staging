@@ -1,4 +1,4 @@
-_target_: server.Server
+_target_: splitwise_sim.server.Server
 name: dgx-h100-pcap
 tdp: 7140
 processors:

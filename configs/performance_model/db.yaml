@@ -1,4 +1,4 @@
-_target_: performance_model.DatabasePerformanceModel
+_target_: splitwise_sim.performance_model.DatabasePerformanceModel
 
 db_path: data/perf_model.csv
 #db_path: data/vllm-bloom.csv

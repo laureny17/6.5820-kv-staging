@@ -2,6 +2,8 @@
 
 SplitwiseSim is a discrete event simulator that helps evaluate model serving in LLM inference clusters. It was built to evaluate [Splitwise](#reference), a generative LLM inference serving technique that splits LLM inference phases across different machines. SplitwiseSim can easily be extended to other applications and use cases.
 
+The [simulator core](splitwise_sim/) contains the event loop, request execution, hardware, and performance models inherited from SplitwiseSim. The [KV staging package](kvstage/) contains this project's policies, staging scheduler, transfer resources, page accounting, and event metrics. Trace conversion utilities are in [tools/](tools/).
+
 ## Setup
 
 You can set up SplitwiseSim by installing its Python dependencies. We recommend starting with a fresh Python environment.
@@ -124,20 +126,20 @@ Many of these fields have limited configurability at present. A typical new trac
 
 SplitwiseSim processes request traces as follows:
 
-- All requests first arrive at a [Cluster](cluster.py)-level [Router](router.py), which forwards them to their target [Application](application.py). The Cluster also has an [Arbiter](arbiter.py) which helps reallocate [Servers](server.py) or [Processors](processor.py) between Applications. Currently, the Router and Arbiter act as no-ops, but they could be modified in the future to include smarter routing and autoscaling strategies with overheads.
-- Each [Request](request.py) targets a specific [Application](application.py), which may have one or more [Instances](instance.py) that run [Models](model.py). [Applications](application.py) use [Allocators](allocator.py) to spin-up/spin-down Instances on [Processors](processor.py), and they use [Schedulers](scheduler.py) to load balance Requests across Instances. Currently, we do not support dynamic Instance spin-up/spin-down, but rather use [start states](start_state.py) for specifying the initial set of Cluster Instances.
-- [Requests](request.py) are specified as a Directed Acyclic Graph (DAG) of [Nodes](node.py) for flexibility. Request nodes may either be [Tasks](task.py) and [Flows](flow.py). Requests are processed on [Instances](instance.py), which run on [Servers](server.py); specifically, Tasks are run on [Processors](processor.py) and Flows are run on [Links](interconnect.py).
+- All requests first arrive at a [Cluster](splitwise_sim/cluster.py)-level [Router](splitwise_sim/router.py), which forwards them to their target [Application](splitwise_sim/application.py). The Cluster also has an [Arbiter](splitwise_sim/arbiter.py) which helps reallocate [Servers](splitwise_sim/server.py) or [Processors](splitwise_sim/processor.py) between Applications. Currently, the Router and Arbiter act as no-ops, but they could be modified in the future to include smarter routing and autoscaling strategies with overheads.
+- Each [Request](splitwise_sim/request.py) targets a specific [Application](splitwise_sim/application.py), which may have one or more [Instances](splitwise_sim/instance.py) that run [Models](splitwise_sim/model.py). [Applications](splitwise_sim/application.py) use [Allocators](splitwise_sim/allocator.py) to spin-up/spin-down Instances on [Processors](splitwise_sim/processor.py), and they use [Schedulers](splitwise_sim/scheduler.py) to load balance Requests across Instances. Currently, we do not support dynamic Instance spin-up/spin-down, but rather use [start states](splitwise_sim/start_state.py) for specifying the initial set of Cluster Instances.
+- [Requests](splitwise_sim/request.py) are specified as a Directed Acyclic Graph (DAG) of [Nodes](splitwise_sim/node.py) for flexibility. Request nodes may either be [Tasks](splitwise_sim/task.py) and [Flows](splitwise_sim/flow.py). Requests are processed on [Instances](splitwise_sim/instance.py), which run on [Servers](splitwise_sim/server.py); specifically, Tasks are run on [Processors](splitwise_sim/processor.py) and Flows are run on [Links](splitwise_sim/interconnect.py).
 
 Note that all simulation times are assumed to be specified in seconds.
 
 ## Performance Model
 
-The [performance_model](performance_model.py) helps SplitwiseSim estimate how long requests run on diverse input, output, hardware, batch, etc. configurations. `performance_model.PerformanceModel` is an interface class which exposes the following two estimation functions to the simulator:
+The [performance_model](splitwise_sim/performance_model.py) helps SplitwiseSim estimate how long requests run on diverse input, output, hardware, batch, etc. configurations. `performance_model.PerformanceModel` is an interface class which exposes the following two estimation functions to the simulator:
 
 1. `get_duration()`: used to estimate the runtime of prompt and token tasks.
 2. `get_iteration_duration()`: used to estimate the runtime of each batching iteration (e.g., from continuous batching).
 
-Since modern LLM serving typically uses [iteration-level scheduling](https://www.usenix.org/conference/osdi22/presentation/yu), we primarily rely on `get_iteration_duration` in the [Instance](instance.py) implementation (e.g., ORCAInstance and SplitwiseInstance).
+Since modern LLM serving typically uses [iteration-level scheduling](https://www.usenix.org/conference/osdi22/presentation/yu), we primarily rely on `get_iteration_duration` in the [Instance](splitwise_sim/instance.py) implementation (e.g., ORCAInstance and SplitwiseInstance).
 
 Currently, SplitwiseSim provides two concrete performance models:
 

@@ -3,10 +3,10 @@ import logging
 from abc import ABC
 from itertools import count
 
-import model_repo
+from . import model_repo
 
-from instance import Instance
-from simulator import clock, schedule_event, cancel_event, reschedule_event
+from .instance import Instance
+from .simulator import clock, schedule_event, cancel_event, reschedule_event
 
 
 class Allocator(ABC):

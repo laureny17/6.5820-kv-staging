@@ -3,18 +3,16 @@ import logging
 from dataclasses import dataclass, field
 from enum import IntEnum
 
-from instance import Instance
-from metrics import FlowMetrics, FlowSLO
-from model import Model, ModelArchitecture
-from node import Node
-from simulator import clock, schedule_event, cancel_event, reschedule_event
+from .instance import Instance
+from .metrics import FlowMetrics, FlowSLO
+from .model import Model, ModelArchitecture
+from .node import Node
+from .simulator import clock, schedule_event, cancel_event, reschedule_event
 
 
 class FlowType(IntEnum):
     DEFAULT = 0
     KVCacheTransfer = 1
-    KVCacheIngress = 2
-    KVCacheStagingCopy = 3
 
 
 @dataclass(kw_only=True)
@@ -85,10 +83,6 @@ class Flow(Node):
             return Flow(**kwargs)
         elif flow_type == FlowType.KVCacheTransfer:
             return KVCacheTransferFlow(**kwargs)
-        elif flow_type == FlowType.KVCacheIngress:
-            return Flow(flow_type=flow_type, **kwargs)
-        elif flow_type == FlowType.KVCacheStagingCopy:
-            return KVCacheStagingCopyFlow(**kwargs)
         else:
             raise ValueError(f"Invalid FlowType {flow_type}")
 
@@ -104,17 +98,3 @@ class KVCacheTransferFlow(Flow):
         return hash(self.node_id)
 
 
-@dataclass(kw_only=True)
-class KVCacheStagingCopyFlow(Flow):
-    page_pool: 'DecodePagePool'
-    generation_cap: int
-    flow_type: FlowType = FlowType.KVCacheStagingCopy
-
-    def __hash__(self):
-        return hash(self.node_id)
-
-    def can_start(self):
-        return self.page_pool.can_stage(self.request, self.generation_cap)
-
-    def reserve_destination(self):
-        self.page_pool.reserve(self.request, self.generation_cap)

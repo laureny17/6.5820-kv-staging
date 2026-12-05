@@ -1,4 +1,4 @@
-_target_: allocator.NoOpAllocator
+_target_: splitwise_sim.allocator.NoOpAllocator
 overheads:
   spin_up: 0
   spin_down: 0

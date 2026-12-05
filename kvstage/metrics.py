@@ -40,8 +40,9 @@ def summarize(events, slo_seconds=None):
     for rows in requests.values():
         times = {row["event"]: float(row["t"]) for row in rows if row["event"] != EventType.COPY_DEFERRED.value}
         arrival = times[EventType.ARRIVE.value]
-        output_tokens = next(row["detail"] for row in rows if row["event"] == EventType.ARRIVE.value)
-        eligible += json.loads(output_tokens or "{}").get("output_tokens", 2) > 1
+        detail = next(row["detail"] for row in rows if row["event"] == EventType.ARRIVE.value)
+        config = json.loads(detail or "{}")
+        eligible += config.get("output_tokens", 2) > 1
         completed += EventType.COMPLETE.value in times
         first = times.get(EventType.FIRST_DECODE_TOKEN.value)
         if first is not None:
@@ -49,14 +50,21 @@ def summarize(events, slo_seconds=None):
 
         prefill_end = times.get(EventType.PREFILL_END.value)
         net_end = times.get(EventType.NET_END.value)
-        if prefill_end is not None:
-            waits[DeferReason.KV_NOT_READY.value] += (horizon if net_end is None else net_end) - prefill_end
-        if net_end is not None:
+        if config.get("direct"):
+            wait_start = prefill_end
+            copy_start = times.get(EventType.NET_START.value, horizon)
+            if EventType.NET_START.value in times:
+                waits[DeferReason.KV_NOT_READY.value] += (horizon if net_end is None else net_end) - copy_start
+        else:
+            wait_start = net_end
             copy_start = times.get(EventType.PCIE_START.value, horizon)
-            last, reason = net_end, "fifo_wait"
+        if prefill_end is not None and not config.get("direct"):
+            waits[DeferReason.KV_NOT_READY.value] += (horizon if net_end is None else net_end) - prefill_end
+        if wait_start is not None:
+            last, reason = wait_start, "fifo_wait"
             for row in rows:
                 now = float(row["t"])
-                if (row["event"] == EventType.COPY_DEFERRED.value and net_end <= now <= copy_start
+                if (row["event"] == EventType.COPY_DEFERRED.value and wait_start <= now <= copy_start
                         and row["detail"] != DeferReason.KV_NOT_READY.value):
                     waits[reason] += now - last
                     last, reason = now, row["detail"]

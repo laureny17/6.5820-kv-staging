@@ -4,7 +4,7 @@ from abc import ABC, abstractmethod
 
 import pandas as pd
 
-from task import PromptTask, TokenTask
+from .task import PromptTask, TokenTask
 
 
 power_model = None

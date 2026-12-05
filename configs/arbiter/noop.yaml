@@ -1,2 +1,2 @@
-_target_: arbiter.NoOpArbiter
+_target_: splitwise_sim.arbiter.NoOpArbiter
 overheads: {}

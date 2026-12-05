@@ -1,4 +1,4 @@
-_target_: power_model.ConstantPowerModel
+_target_: splitwise_sim.power_model.ConstantPowerModel
 idle_power:
   a100-80gb: 63
   h100-80gb: 75

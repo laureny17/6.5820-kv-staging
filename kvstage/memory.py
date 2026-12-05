@@ -1,7 +1,7 @@
 """Paged decode GPU memory for the staging scheduler."""
 
-from simulator import clock
-from utils import file_logger
+from splitwise_sim.simulator import clock
+from splitwise_sim.utils import file_logger
 from kvstage.interface import EventType
 
 

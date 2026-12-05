@@ -5,10 +5,10 @@ from itertools import count
 
 from hydra.utils import instantiate
 
-import hardware_repo
+from . import hardware_repo
 
-from simulator import clock, schedule_event, cancel_event, reschedule_event
-from server import Server
+from .simulator import clock, schedule_event, cancel_event, reschedule_event
+from .server import Server
 
 
 class Cluster:

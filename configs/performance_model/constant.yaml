@@ -1,3 +1,3 @@
-_target_: performance_model.ConstantPerformanceModel
+_target_: splitwise_sim.performance_model.ConstantPerformanceModel
 prompt_time: 1
 token_time: 10

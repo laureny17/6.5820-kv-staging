@@ -3,8 +3,8 @@ import logging
 from dataclasses import dataclass, field
 from enum import IntEnum
 
-from metrics import NodeMetrics
-from simulator import clock, schedule_event, cancel_event, reschedule_event
+from .metrics import NodeMetrics
+from .simulator import clock, schedule_event, cancel_event, reschedule_event
 
 
 class NodeState(IntEnum):

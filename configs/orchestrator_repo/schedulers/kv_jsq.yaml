@@ -1,4 +1,4 @@
-_target_: scheduler.KVJSQScheduler
+_target_: splitwise_sim.scheduler.KVJSQScheduler
 overheads: {}
 executor_overheads:
   submit_task: 0

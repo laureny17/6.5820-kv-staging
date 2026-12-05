@@ -3,7 +3,7 @@ import logging
 
 from collections import defaultdict
 
-import utils
+from . import utils
 
 
 # global simulator that drives the simulation

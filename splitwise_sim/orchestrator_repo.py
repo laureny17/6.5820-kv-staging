@@ -3,11 +3,11 @@ import os
 
 from hydra.utils import instantiate
 
-import utils
+from . import utils
 
 # needed by hydra instantiate
-import allocator
-import scheduler
+from . import allocator
+from . import scheduler
 
 
 orchestrator_repo = None

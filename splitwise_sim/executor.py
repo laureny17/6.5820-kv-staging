@@ -2,10 +2,10 @@ import logging
 
 from enum import IntEnum
 
-from flow import Flow
-from node import NodeState
-from simulator import clock, schedule_event, cancel_event, reschedule_event
-from task import Task
+from .flow import Flow
+from .node import NodeState
+from .simulator import clock, schedule_event, cancel_event, reschedule_event
+from .task import Task
 
 
 class ExecutorType(IntEnum):
