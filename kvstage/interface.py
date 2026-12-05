@@ -73,6 +73,10 @@ class PendingTransfer:
     kv_bytes: int
     bytes_remaining: int
     ready_time: float          # when prefill finished and the KV became sendable
+    # True once the transfer is on the link and holds its CPU buffer space.
+    # A transfer that hasn't started can only start if its KV fits in
+    # NetworkState.cpu_buffer_free.
+    started: bool = False
 
     def __post_init__(self):
         if not 0 <= self.bytes_remaining <= self.kv_bytes:

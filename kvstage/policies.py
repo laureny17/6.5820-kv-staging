@@ -111,12 +111,22 @@ class SmallestFirstNetwork:
     link; the rest wait. Ties go to the transfer listed first (the oldest).
     Short prompts stop queueing behind huge ones, the same idea as
     shortest-remaining-first scheduling in pFabric. Mix into a copy policy.
+
+    Only transfers that can move are considered: ones already started, or ones
+    whose KV fits in the free CPU buffer. Otherwise a small transfer that can't
+    get buffer space would pause the started transfers holding that space,
+    and nothing would ever finish (a deadlock seen in the first matrix).
     """
 
     def network_weights(self, state: NetworkState) -> dict[int, float]:
         if not state.transfers:
             return {}
-        smallest = min(state.transfers, key=lambda t: t.bytes_remaining)
+        movable = [t for t in state.transfers
+                   if t.started or t.kv_bytes <= state.cpu_buffer_free]
+        if not movable:
+            # Nothing can start yet: leave the decision to the link (equal share).
+            return {t.request_id: 1.0 for t in state.transfers}
+        smallest = min(movable, key=lambda t: t.bytes_remaining)
         return {t.request_id: 1.0 if t is smallest else 0.0 for t in state.transfers}
 
 

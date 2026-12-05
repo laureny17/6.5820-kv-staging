@@ -92,3 +92,26 @@ def test_predicted_version_uses_table_not_ground_truth(tmp_path):
     assert policy.network_weights(state(15)) == {1: 0.0}
     # After 39 tokens it says 1 left: slot at 0.1 s, already late. Send.
     assert policy.network_weights(state(39)) == {1: 1.0}
+
+
+def test_smallest_first_skips_transfers_that_cannot_get_buffer_space():
+    # The deadlock from the first matrix: three started transfers hold almost
+    # all of the CPU buffer; a smaller new one can't fit. It must not win.
+    state = make_network_state(make_transfer(1, 8 * GB, kv_bytes=14 * GB, started=True),
+                               make_transfer(2, 6 * GB, kv_bytes=14 * GB, started=True),
+                               make_transfer(3, 3 * GB),             # not started, needs 3 GB
+                               cpu_buffer_free=2 * GB)
+    assert BufferedPullSmallestFirst().network_weights(state) == {1: 0.0, 2: 1.0, 3: 0.0}
+
+
+def test_smallest_first_new_transfer_wins_when_it_fits():
+    state = make_network_state(make_transfer(1, 8 * GB, kv_bytes=14 * GB, started=True),
+                               make_transfer(2, 3 * GB),
+                               cpu_buffer_free=4 * GB)
+    assert BufferedPullSmallestFirst().network_weights(state) == {1: 0.0, 2: 1.0}
+
+
+def test_smallest_first_falls_back_to_equal_share_when_nothing_can_move():
+    state = make_network_state(make_transfer(1, 5 * GB), make_transfer(2, 3 * GB),
+                               cpu_buffer_free=1 * GB)
+    assert BufferedPullSmallestFirst().network_weights(state) == {1: 1.0, 2: 1.0}
