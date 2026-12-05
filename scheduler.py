@@ -10,7 +10,8 @@ import pandas as pd
 import utils
 
 from executor import Executor, ExecutorType
-from interconnect import DummyLink
+from interconnect import DummyLink, SharedTransferLink
+from kv_memory import DecodePagePool
 from performance_model import get_duration
 from simulator import clock, schedule_event, cancel_event, reschedule_event
 from task import Task, TaskType
@@ -427,6 +428,114 @@ class KVRoundRobinScheduler(KVScheduler):
                                    prompt_instance,
                                    token_instance,
                                    self.transfer_bandwidth)
+
+
+class CPUStagingBuffer:
+    """Intermediate KV storage for the staging scheduler."""
+
+    def __init__(self, max_memory, on_release, debug):
+        if max_memory <= 0:
+            raise ValueError("CPU staging capacity must be positive")
+        self.memory = 0
+        self.max_memory = max_memory
+        self.on_release = on_release
+        self.logger = utils.file_logger("cpu_staging") if debug else None
+        if self.logger is not None:
+            self.logger.info("timestamp,request_id,event,kv_bytes,reserved_bytes,capacity_bytes")
+
+    def alloc_memory(self, request, memory):
+        if self.memory + memory > self.max_memory:
+            raise ValueError("CPU staging reservation exceeds capacity")
+        self.memory += memory
+        self.log_reservation(request, "reserve", memory)
+
+    def free_memory(self, request, memory):
+        if memory > self.memory:
+            raise ValueError("CPU staging release exceeds reserved bytes")
+        self.memory -= memory
+        self.log_reservation(request, "release", memory)
+        self.on_release()
+
+    def log_reservation(self, request, event, memory):
+        if self.logger is not None:
+            self.logger.info("%s,%s,%s,%s,%s,%s", clock(), request.request_id, event,
+                             memory, self.memory, self.max_memory)
+
+
+class KVStagingScheduler(KVRoundRobinScheduler):
+    """Route KV through a shared network and a serial CPU-to-GPU copy engine."""
+
+    def __init__(self, pcie_bandwidth, share_network_bandwidth, cpu_buffer_gib,
+                 page_tokens, generation_cap, gpu_kv_budget_gib, **kwargs):
+        super().__init__(**kwargs)
+        if not isinstance(page_tokens, int) or page_tokens < 1:
+            raise ValueError("GPU KV page size must be a positive integer")
+        if not isinstance(generation_cap, int) or generation_cap < 1:
+            raise ValueError("Generation cap must be a positive integer")
+        self.page_tokens = page_tokens
+        self.generation_cap = generation_cap
+        self.gpu_kv_budget = float("inf") if gpu_kv_budget_gib is None else gpu_kv_budget_gib * 1024**3
+        if self.gpu_kv_budget <= 0:
+            raise ValueError("GPU KV budget must be positive")
+        self.decode_page_pools = {}
+        self.network = SharedTransferLink(
+            "StagingNetwork", self.transfer_bandwidth,
+            max_flows=float("inf") if share_network_bandwidth else 1,
+        )
+        self.cpu_buffer = CPUStagingBuffer(
+            int(cpu_buffer_gib * 1024**3), self.network.start_pending, self.debug,
+        )
+        self.pcie = SharedTransferLink("StagingPCIe", pcie_bandwidth * 1024**3, max_flows=1)
+
+    def add_instance(self, instance):
+        super().add_instance(instance)
+        if instance in self.token_instances:
+            self.decode_page_pools[instance] = DecodePagePool(
+                instance, self.page_tokens, self.gpu_kv_budget, self.debug,
+            )
+            instance.memory_release_callbacks.append(self.pcie.start_pending)
+
+    def add_kv_cache_transfer(self, request, src_instance, dest_instance, bandwidth):
+        prompt_task = request.root_node
+        token_task = next(request.successors(prompt_task))
+        prompt_task.instance = src_instance
+        token_task.instance = dest_instance
+        if request.token_size < 1:
+            raise ValueError(f"Request {request.request_id} needs at least one output token")
+        request.token_size = min(request.token_size, self.generation_cap)
+        request.max_seq_len = request.prompt_size + request.token_size
+        token_task.token_size = request.token_size - 1  # Prefill generates the first output token.
+        page_pool = self.decode_page_pools[dest_instance]
+        token_task.page_pool = page_pool
+        needed_pages = page_pool.pages_for(request, self.generation_cap)
+        if needed_pages > page_pool.capacity:
+            raise ValueError(
+                f"Request {request.request_id} needs {needed_pages} decode KV pages at the generation cap, "
+                f"but the decode GPU budget has {page_pool.capacity} pages"
+            )
+        # Transfer the same KV bytes that the prompt allocated, including its first token.
+        size = prompt_task.memory
+        if size > self.cpu_buffer.max_memory:
+            raise ValueError(
+                f"Request {request.request_id} needs {size} CPU staging bytes, "
+                f"but capacity is {self.cpu_buffer.max_memory} bytes"
+            )
+        ingress = request.create_flow(
+            FlowType.KVCacheIngress, size=size, src=src_instance, dest=self.cpu_buffer,
+        )
+        ingress.link = self.network
+        ingress.notify = True
+        copy = request.create_flow(
+            FlowType.KVCacheStagingCopy, size=size, src=self.cpu_buffer, dest=dest_instance,
+            page_pool=page_pool, generation_cap=self.generation_cap,
+        )
+        copy.link = self.pcie
+        request.flow_node = copy
+
+        request.dag.remove_edge(prompt_task, token_task)
+        request.dag.add_edge(prompt_task, ingress)
+        request.dag.add_edge(ingress, copy)
+        request.dag.add_edge(copy, token_task)
 
 
 class KVJSQScheduler(KVScheduler):

@@ -1,0 +1,4 @@
+request_id,request_type,application_id,arrival_timestamp,batch_size,prompt_size,token_size
+0,2,0,1.00,1,2048,160
+1,2,0,1.02,1,2048,64
+2,2,0,1.20,1,2048,1

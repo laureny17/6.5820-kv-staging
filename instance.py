@@ -57,6 +57,7 @@ class Instance():
         self.memory_allocs = defaultdict(int)
         self.memory_allocs["model"] = self.model.size.total_size
         self.max_memory = self.processors[0].memory_size * len(self.processors)
+        self.memory_release_callbacks = []
 
         ## task queues
         self.pending_queue = []
@@ -110,6 +111,8 @@ class Instance():
         self.sched_memory -= memory
         if self.memory_allocs[tag] == 0:
             del self.memory_allocs[tag]
+        for callback in self.memory_release_callbacks:
+            callback()
 
     def task_arrival(self, task):
         """
@@ -271,9 +274,8 @@ class ORCAInstance(Instance):
         if not self.debug:
             return
 
-        iteration_start = self.completion_events["iteration"].time - \
-                            (self.iteration_duration * self.num_contiguous_iterations)
         iteration_end = clock()
+        iteration_start = iteration_end - self.iteration_duration * self.num_contiguous_iterations
         try:
             self.scheduler_logger.debug("%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s",
                                         f"{self.name}_{self.instance_id}",
@@ -418,7 +420,7 @@ class ORCAInstance(Instance):
         if len(self.prompt_tasks_in_batch) > 0:
             return 1
         # assumes all tasks are token tasks
-        return min(task.token_size - task.generated_tokens for task in self.batch)
+        return min(task.contiguous_iterations() for task in self.batch)
 
     def select_batch(self):
         """
@@ -514,6 +516,10 @@ class ORCAInstance(Instance):
             else:
                 raise ValueError(f"Unexpected task state {task.state} in start_iteration")
 
+        if self.num_contiguous_iterations == 0:
+            self.complete_iteration()
+            return
+
         self.completion_events["iteration"] = schedule_event(
                         self.iteration_duration * self.num_contiguous_iterations,
                         lambda instance=self: instance.complete_iteration())
@@ -532,7 +538,9 @@ class ORCAInstance(Instance):
         iteration_start = self.completion_events["iteration"].time - \
                             contiguous_iteration_duration_old
         elapsed_time = clock() - iteration_start
-        num_completed_iterations = (clock() - iteration_start) // self.iteration_duration
+        num_completed_iterations = int(elapsed_time // self.iteration_duration)
+        if num_completed_iterations + 1 >= self.num_contiguous_iterations:
+            return
         self.num_contiguous_iterations = num_completed_iterations + 1
 
         for task in self.batch:
@@ -546,8 +554,12 @@ class ORCAInstance(Instance):
         contiguous_iteration_duration_new = self.iteration_duration * self.num_contiguous_iterations
         remaining_time = contiguous_iteration_duration_new - elapsed_time
 
-        self.completion_events["iteration"] = reschedule_event(
-                            self.completion_events["iteration"], remaining_time)
+        event = self.completion_events["iteration"]
+        if remaining_time <= 0:
+            cancel_event(event)
+            self.complete_iteration()
+            return
+        self.completion_events["iteration"] = reschedule_event(event, remaining_time)
 
     def complete_iteration(self):
         """

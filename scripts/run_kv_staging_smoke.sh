@@ -2,7 +2,7 @@
 
 # Run from the repository root. Extra Hydra overrides are optional.
 python run.py \
-    applications.0.scheduler=kv_round_robin \
+    applications.0.scheduler=kv_staging \
     cluster=half_half \
     cluster.servers.0.count=1 \
     cluster.servers.1.count=2 \

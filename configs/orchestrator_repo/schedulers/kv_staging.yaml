@@ -1,0 +1,15 @@
+_target_: scheduler.KVStagingScheduler
+overheads: {}
+executor_overheads:
+  submit_task: 0
+  submit_flow: 0
+  finish_request: 0
+prompt_processors: ["h100-80gb"]
+token_processors: ["a100-80gb"]
+transfer_bandwidth: 25
+pcie_bandwidth: 32
+share_network_bandwidth: true
+cpu_buffer_gib: ${oc.decode:${oc.env:KV_STAGING_CPU_BUFFER_GIB,64}}
+page_tokens: ${oc.decode:${oc.env:KV_STAGING_PAGE_TOKENS,16}}
+generation_cap: ${oc.decode:${oc.env:KV_STAGING_GENERATION_CAP,128}}
+gpu_kv_budget_gib: ${oc.decode:${oc.env:KV_STAGING_GPU_KV_BUDGET_GIB,null}}

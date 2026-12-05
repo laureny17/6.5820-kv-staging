@@ -165,12 +165,15 @@ class TokenTask(Task):
     generating_tokens: int = 0
     generated_tokens: int = 0
     task_type: TaskType = TaskType.TOKEN
+    page_pool: 'DecodePagePool | None' = None
 
     def __hash__(self):
         return hash(self.node_id)
 
     @property
     def memory(self):
+        if self.page_pool is not None:
+            return 0
         num_tokens = self.token_size
         return self.request.estimate_kv_cache_size(num_tokens=num_tokens,
                                                    model=self.instance.model)
@@ -184,8 +187,17 @@ class TokenTask(Task):
         super().run()
 
         # manage memory
-        self.instance.alloc_memory(self.request, self.memory)
-        self.request.memory += self.memory
+        if self.page_pool is None:
+            self.instance.alloc_memory(self.request, self.memory)
+            self.request.memory += self.memory
+        else:
+            self.page_pool.admit(self.request)
+
+    def contiguous_iterations(self):
+        remaining = self.token_size - self.generated_tokens
+        if self.page_pool is None:
+            return remaining
+        return min(remaining, self.page_pool.iterations_until_growth(self.request))
 
     def complete_iteration(self):
         # tokens processing
@@ -193,6 +205,8 @@ class TokenTask(Task):
         self.request.processed_tokens += self.processing_tokens
         self.generated_tokens += self.generating_tokens
         self.request.generated_tokens += self.generating_tokens
+        if self.page_pool is not None:
+            self.page_pool.grow(self.request)
         self.processing_tokens = 0
         self.generating_tokens = 0
 
@@ -214,7 +228,10 @@ class TokenTask(Task):
 
         # manage memory
         if self.cleanup_memory:
-            self.instance.free_memory(self.request, self.request.memory)
+            if self.page_pool is None:
+                self.instance.free_memory(self.request, self.request.memory)
+            else:
+                self.page_pool.release(self.request)
             self.request.memory = 0
 
 

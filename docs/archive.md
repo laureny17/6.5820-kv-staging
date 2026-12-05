@@ -11,3 +11,11 @@
 ## Decode profile extrapolation
 
 **2026-12-05 · Open for experiment validation.** The BLOOM-176B A100 TP8 database interpolates token time on `prompt_size × batch_size`, with a minimum profiled value of 128. For a decode-only iteration, SplitwiseSim passes the number of active requests as `batch_tokens`. Decode batches in the staging setup are capped at 64, so these lookups extrapolate, including the smoke test's batch size of 1. The smoke test verifies topology and request completion. Decode timing needs validation before using this setup to draw quantitative conclusions.
+
+## Staging capacity wake-ups
+
+**2026-12-05 · Addressed for the staging scheduler.** Removed the 1 ms capacity retry. The 8 GiB CPU run and [16 GiB GPU run](../results/kv_gpu_pages/tight_budget_pages.csv) verified that blocked transfers start at the exact release timestamp. A request that cannot fit in either budget fails with a capacity error.
+
+## Decode growth commitments
+
+**2026-12-05 · Modeling choice.** The staging controller commits enough GPU pages for every copied request to reach the common generation cap, including requests waiting for a decode slot. This leaves growth capacity for active requests and can block a copy whose prompt pages alone would fit. The debug ledger reports headroom separately from occupied and staged pages. Use the same commitment rule across policies and account for it when interpreting early-copy opportunities.

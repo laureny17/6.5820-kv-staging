@@ -1,5 +1,6 @@
 import logging
 
+from collections import deque
 from dataclasses import dataclass, field
 from enum import IntEnum
 
@@ -224,3 +225,73 @@ class DummyLink(Link):
     @bandwidth_used.setter
     def bandwidth_used(self, bandwidth_used):
         return
+
+
+class SharedTransferLink:
+    """FIFO admission with equal bandwidth per active transfer.
+
+    With one active transfer allowed, this is a serial FIFO engine.
+    """
+
+    def __init__(self, name, bandwidth, max_flows):
+        if bandwidth <= 0 or max_flows < 1:
+            raise ValueError("A transfer link needs positive bandwidth and capacity")
+        self.name = name
+        self.bandwidth = bandwidth
+        self.max_flows = max_flows
+        self.pending = deque()
+        # Node IDs are only unique within a request.
+        self.active = {}
+        self.updated_at = 0.
+        self.completion_event = None
+
+    def flow_arrival(self, flow):
+        flow.arrive()
+        self.pending.append(flow)
+        self.start_pending()
+
+    def update_progress(self):
+        now = clock()
+        if self.active:
+            transferred = (now - self.updated_at) * self.bandwidth / len(self.active)
+            for key, (flow, remaining) in self.active.items():
+                self.active[key] = (flow, max(0., remaining - transferred))
+        self.updated_at = now
+
+    def start_pending(self):
+        if not self.pending or len(self.active) >= self.max_flows:
+            return
+
+        self.update_progress()
+        active_before = len(self.active)
+        while self.pending and len(self.active) < self.max_flows:
+            flow = self.pending[0]
+            if not flow.can_start():
+                break
+            self.pending.popleft()
+            flow.run()
+            self.active[id(flow)] = (flow, flow.size)
+        if len(self.active) > active_before:
+            self.schedule_completion()
+
+    def schedule_completion(self):
+        if self.completion_event is not None:
+            cancel_event(self.completion_event)
+            self.completion_event = None
+        if self.active:
+            flow, remaining = min(self.active.values(), key=lambda entry: entry[1])
+            delay = remaining * len(self.active) / self.bandwidth
+            self.completion_event = schedule_event(delay, lambda: self.complete(flow))
+
+    def complete(self, flow):
+        self.completion_event = None
+        self.update_progress()
+        del self.active[id(flow)]
+        flow.complete()
+        flow.duration = flow.metrics.service_time
+        flow.executor.finish_flow(flow, self)
+        if flow.notify:
+            flow.src.notify_flow_completion(flow)
+        self.start_pending()
+        if self.completion_event is None:
+            self.schedule_completion()
