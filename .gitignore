@@ -3,7 +3,9 @@ __pycache__
 results/
 .hydra
 *.pdf
-traces/
+traces/*
+!traces/test_trace.csv
+!traces/mooncake_conv_100.csv
 code_distributions.csv
 conv_distributions.csv
 
