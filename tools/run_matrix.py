@@ -63,9 +63,19 @@ def parse_policy(spec: str):
     """
     "BufferedPull" -> ("BufferedPull", {}).
     "DecodeTimedPredicted@0.5" -> the predicted policy with a 0.5-copy-time margin.
+    "BufferedPull+fifo" -> buffered pull with the network serving one transfer
+        at a time, oldest first, instead of sharing bandwidth.
+    Both can be combined: "DecodeTimedPredicted@0.5+fifo".
     """
-    name, _, margin = spec.partition("@")
-    env = {"KV_STAGING_PREDICTOR_MARGIN": margin} if margin else {}
+    base, _, flag = spec.partition("+")
+    if flag not in ("", "fifo"):
+        raise ValueError(f"unknown policy option +{flag} in {spec!r}; only +fifo is supported")
+    name, _, margin = base.partition("@")
+    env = {}
+    if margin:
+        env["KV_STAGING_PREDICTOR_MARGIN"] = margin
+    if flag == "fifo":
+        env["KV_STAGING_SHARE_NETWORK_BANDWIDTH"] = "false"
     return name, env
 
 
@@ -104,7 +114,8 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--trace", default=str(REPO_ROOT / "traces" / "mooncake_conv_replay.csv"))
     p.add_argument("--policies", nargs="+", required=True,
-                   help="policy class names in kvstage.policies; NAME@M sets a predictor margin")
+                   help="policy class names in kvstage.policies; NAME@M sets a predictor "
+                        "margin, NAME+fifo serves the network one transfer at a time")
     p.add_argument("--rates", nargs="+", type=float, required=True, help="arrival multipliers")
     p.add_argument("--budgets", nargs="+", type=float, required=True, help="GPU KV budgets in GiB")
     p.add_argument("--slots", type=int, default=4, help="decode batch slots")
