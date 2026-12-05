@@ -93,3 +93,11 @@ def test_predictor_figure_is_written(tmp_path):
     from tools.analyze_results import plot_predictor
     out = plot_predictor(summary().assign(first_decode_token_p99_s=1.0), tmp_path / "predictor.png")
     assert out.exists() and out.stat().st_size > 10_000
+
+
+def test_network_figure_is_written(tmp_path):
+    from tools.analyze_results import plot_network
+    df = summary().assign(first_decode_token_p99_s=1.0)
+    df.loc[2, "policy"] = "BufferedPullSmallestFirst"
+    out = plot_network(df, tmp_path / "network.png")
+    assert out.exists() and out.stat().st_size > 10_000

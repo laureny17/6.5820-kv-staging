@@ -333,6 +333,78 @@ def plot_predictor(df, out_path, prefix="DecodeTimedPredicted@", min_rel_gap=0.0
     return out_path
 
 
+NETWORK_RULES = ["BufferedPull+fifo", "BufferedPullSmallestFirst",
+                 "AdmissionPullOracle", "AdmissionPullPredicted"]
+
+
+def plot_network(df, out_path, baseline="BufferedPull", rules=NETWORK_RULES, clip=50):
+    """
+    Network rules compared with buffered pull under equal bandwidth sharing
+    (same copy rule, so only the network differs), as two labeled tables:
+    median and P99. Rows are rules; columns are budget x load. Each cell prints
+    the percent change in latency vs the baseline. Cell color is a diverging
+    scale (blue = faster, plum = slower, light gray = about the same),
+    saturating at +/-clip percent.
+    """
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
+
+    metrics = [m for m in METRIC_TITLES if m in df]
+    budgets = sorted(df["gpu_budget_gib"].unique(), reverse=True)
+    rates = sorted(df["arrival_multiplier"].unique())
+    rules = [r for r in rules if r in set(df["policy"])]
+    columns = [(b, r) for b in budgets for r in rates]
+    cmap = LinearSegmentedColormap.from_list("faster_slower", [PALETTE[0], "#f0f0f0", PALETTE[2]])
+    norm = TwoSlopeNorm(vmin=-clip, vcenter=0, vmax=clip)
+
+    fig, axes = plt.subplots(len(metrics), 1, squeeze=False,
+                             figsize=(1.05 * len(columns) + 2.6, (0.5 * len(rules) + 1.1) * len(metrics)))
+    fig.patch.set_facecolor(SURFACE)
+    for i, metric in enumerate(metrics):
+        ax = axes[i][0]
+        change = change_vs_baseline(df, metric, baseline).set_index(
+            ["policy", "gpu_budget_gib", "arrival_multiplier"])["pct_change"]
+        grid = [[change.get((rule, b, r), float("nan")) for b, r in columns] for rule in rules]
+        ax.imshow(grid, cmap=cmap, norm=norm, aspect="auto")
+        for y, row in enumerate(grid):
+            for x, value in enumerate(row):
+                if pd.isna(value):
+                    text, ink = "–", INK_SECONDARY
+                else:
+                    text = "0%" if round(value) == 0 else f"{value:+.0f}%"
+                    ink = SURFACE if abs(value) > 0.6 * clip else INK
+                ax.text(x, y, text, ha="center", va="center", fontsize=8, color=ink)
+        # Thin white lines between cells; a wider gap between the two budgets.
+        ax.set_xticks([x - 0.5 for x in range(1, len(columns))], minor=True)
+        ax.set_yticks([y - 0.5 for y in range(1, len(rules))], minor=True)
+        ax.grid(which="minor", color=SURFACE, linewidth=2)
+        for k in range(1, len(budgets)):
+            ax.axvline(k * len(rates) - 0.5, color=SURFACE, linewidth=6)
+        ax.tick_params(which="both", length=0)
+        ax.set_xticks(range(len(columns)),
+                      [LOAD_LEVELS.get(r, f"{r:g}x").replace(" ", "\n") for _, r in columns],
+                      fontsize=8, color=INK_SECONDARY)
+        ax.xaxis.tick_top()
+        ax.set_yticks(range(len(rules)), [POLICY_LABELS.get(r, r) for r in rules],
+                      fontsize=8, color=INK)
+        for side in ax.spines.values():
+            side.set_visible(False)
+        for k, budget in enumerate(budgets):
+            ax.text((k + 0.5) * len(rates) - 0.5, -1.25, f"{budget:g} GiB GPU KV budget",
+                    ha="center", va="bottom", fontsize=8.5, color=INK)
+        ax.set_title(METRIC_TITLES[metric], fontsize=9.5, color=INK, loc="left", pad=46)
+
+    fig.suptitle("Network rules: change in latency vs equal bandwidth sharing\n"
+                 "all rules use buffered pull's copy rule · blue = faster, plum = slower",
+                 x=0.01, ha="left", fontsize=10, color=INK)
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=200, bbox_inches="tight", facecolor=SURFACE)
+    plt.close(fig)
+    return out_path
+
+
 def main(argv=None):
     import argparse
     from pathlib import Path
@@ -350,6 +422,8 @@ def main(argv=None):
     print(plot_waits(df, out / "waits.png"))
     if df["policy"].str.startswith("DecodeTimedPredicted@").any():
         print(plot_predictor(df, out / "predictor.png"))
+    if df["policy"].isin(NETWORK_RULES).any():
+        print(plot_network(df, out / "network.png"))
 
 
 if __name__ == "__main__":
