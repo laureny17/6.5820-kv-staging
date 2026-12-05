@@ -24,8 +24,8 @@ def test_filters_and_counts():
     records = [rec(0, 100, 1), rec(10, 9000, 5), rec(20, 100, 5), rec(30, 200, 6)]
     df, stats = convert(records, max_prompt=8192)
     assert df["prompt_size"].tolist() == [100, 200]
-    assert stats == {"skipped_start": 0, "dropped_short_output": 1,
-                     "dropped_long_prompt": 1, "kept": 2, "next_start": 4}
+    assert stats == {"skipped_start": 0, "excluded_short_output": 1,
+                     "excluded_long_prompt": 1, "kept": 2, "next_start": 4}
 
 
 def test_start_and_n_select_a_segment():

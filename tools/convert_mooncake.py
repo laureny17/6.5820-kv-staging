@@ -47,7 +47,7 @@ def convert(records, n=None, start=0, min_output=2, max_prompt=None):
     at, so a following segment can start there with no overlap.
     """
     stats = {"skipped_start": min(start, len(records)),
-             "dropped_short_output": 0, "dropped_long_prompt": 0}
+             "excluded_short_output": 0, "excluded_long_prompt": 0}
     kept = []
     next_start = len(records)
     for i in range(start, len(records)):
@@ -56,10 +56,10 @@ def convert(records, n=None, start=0, min_output=2, max_prompt=None):
             break
         r = records[i]
         if r["output_length"] < min_output:
-            stats["dropped_short_output"] += 1
+            stats["excluded_short_output"] += 1
             continue
         if max_prompt is not None and r["input_length"] > max_prompt:
-            stats["dropped_long_prompt"] += 1
+            stats["excluded_long_prompt"] += 1
             continue
         kept.append(r)
     stats["kept"] = len(kept)
