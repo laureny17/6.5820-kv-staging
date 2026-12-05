@@ -92,6 +92,10 @@ class NetworkState:
                                # cannot reserve its full KV in the CPU buffer
     next_step_end: float | None
     step_time: Callable[[int], float]
+    # Requests already past the network (queued for or in a PCIe copy) that will
+    # take decode slots before any transfer listed here. Lets a network rule
+    # skip the slots those requests will use when forecasting deadlines.
+    queued_ahead: int = 0
 
 
 # ---------------------------------------------------------------------------

@@ -66,6 +66,7 @@ class StagedCopyController:
             active=active, free_slots=free_slots,
             cpu_buffer_free=int(buffer.max_memory - buffer.memory) if buffer is not None else 0,
             next_step_end=next_step_end, step_time=partial(get_decode_step_time, copy.dest),
+            queued_ahead=len(self.pcie.pending) + len(self.pcie.active) if self.pcie is not None else 0,
         )
         weights = self.policy.network_weights(state)
         if any(not isfinite(weight) or weight < 0 for weight in weights.values()):
