@@ -6,7 +6,8 @@ free pages, an open decode slot, idle PCIe. Override only what a test cares abou
 """
 
 from kvstage.interface import (
-    ActiveRequest, ControllerState, KVLocation, QueuedRequest, WakeReason,
+    ActiveRequest, ControllerState, KVLocation, NetworkState, PendingTransfer,
+    QueuedRequest, WakeReason,
 )
 
 GB = 10**9
@@ -32,3 +33,17 @@ def make_state(**overrides) -> ControllerState:
                   pcie_busy=False, next_step_end=None, step_time=lambda batch: 0.02)
     fields.update(overrides)
     return ControllerState(**fields)
+
+
+def make_transfer(request_id, bytes_remaining, kv_bytes=None, ready_time=0.0) -> PendingTransfer:
+    return PendingTransfer(request_id, kv_bytes or bytes_remaining, bytes_remaining, ready_time)
+
+
+def make_network_state(*transfers, **overrides) -> NetworkState:
+    """Shared link snapshot; pass PendingTransfers in queue order (oldest first)."""
+    fields = dict(now=0.0, reason=WakeReason.PREFILL_DONE, link_bandwidth=25 * GB,
+                  transfers=tuple(transfers), active=(), free_slots=1,
+                  cpu_buffer_free=64 * GB, next_step_end=None,
+                  step_time=lambda batch: 0.02)
+    fields.update(overrides)
+    return NetworkState(**fields)

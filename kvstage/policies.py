@@ -7,6 +7,11 @@ Baselines:
     BufferedPull  stage in CPU, copy only once the request can start decoding
     EagerStaged   stage in CPU, copy as soon as GPU pages are free
 
+Network rules (paired with buffered pull's copy rule, so only the network
+behavior differs from BufferedPull):
+    BufferedPullSmallestFirst  give all link bandwidth to the pending transfer
+                               with the fewest bytes left (pFabric-style)
+
 Decode-timed:
     DecodeTimedOracle     time the copy to finish when the next decode slot
                           opens, using each active request's true remaining length
@@ -20,7 +25,7 @@ from pathlib import Path
 
 from kvstage.interface import (
     WAIT_FOR_EVENT, ActiveRequest, ControllerState, CopyPolicy, Decision,
-    RecheckAt, StartCopy,
+    NetworkState, RecheckAt, StartCopy,
 )
 from kvstage.predictor import RemainingLengthTable
 
@@ -76,6 +81,26 @@ class EagerStaged(CopyPolicy):
         if _can_copy(state):
             return StartCopy(state.next_request.request_id)
         return WAIT_FOR_EVENT
+
+
+class SmallestFirstNetwork:
+    """
+    Network rule: the pending transfer with the fewest bytes left gets the whole
+    link; the rest wait. Ties go to the transfer listed first (the oldest).
+    Short prompts stop queueing behind huge ones, the same idea as
+    shortest-remaining-first scheduling in pFabric. Mix into a copy policy.
+    """
+
+    def network_weights(self, state: NetworkState) -> dict[int, float]:
+        if not state.transfers:
+            return {}
+        smallest = min(state.transfers, key=lambda t: t.bytes_remaining)
+        return {t.request_id: 1.0 if t is smallest else 0.0 for t in state.transfers}
+
+
+class BufferedPullSmallestFirst(SmallestFirstNetwork, BufferedPull):
+    """Buffered pull's copy rule with smallest-transfer-first on the network."""
+    name = "buffered_pull_smallest_first"
 
 
 class DecodeTimed(CopyPolicy):
