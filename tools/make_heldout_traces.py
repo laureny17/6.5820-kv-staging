@@ -26,8 +26,9 @@ The raw trace is downloaded once to traces/raw/ (git-ignored).
 import argparse
 import json
 import sys
-import urllib.request
 from pathlib import Path
+
+import requests
 
 from tools.convert_mooncake import convert, read_jsonl
 
@@ -48,7 +49,11 @@ def main(argv=None):
     if not args.raw.exists():
         args.raw.parent.mkdir(parents=True, exist_ok=True)
         print(f"downloading {URL}", file=sys.stderr)
-        urllib.request.urlretrieve(URL, args.raw)
+        # Use requests rather than Python's built-in urllib: urllib can fail
+        # with an SSL error on some Mac Python installs, requests doesn't.
+        response = requests.get(URL, timeout=60)
+        response.raise_for_status()
+        args.raw.write_bytes(response.content)
     records = read_jsonl(args.raw)
 
     filters = dict(min_output=args.min_output, max_prompt=args.max_prompt)
