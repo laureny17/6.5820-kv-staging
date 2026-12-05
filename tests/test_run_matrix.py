@@ -2,7 +2,8 @@ import pandas as pd
 import pytest
 
 from tools.run_matrix import (
-    build_run, main, parse_policy, scale_arrivals, summary_row, write_scaled_trace,
+    build_run, main, parse_policy, scale_arrivals, simulator_end_time, summary_row,
+    write_scaled_trace,
 )
 
 
@@ -60,9 +61,9 @@ def test_build_run_sets_budget_policy_and_paths(tmp_path):
 
 def test_summary_row_flattens_wait_breakdown():
     metrics = {"requests_completed": 10, "copy_wait_request_seconds": {"no_pages": 2.5}}
-    assert summary_row(160, 1.0, "BufferedPull", metrics) == {
+    assert summary_row(160, 1.0, "BufferedPull", metrics, requests_in_trace=12) == {
         "gpu_budget_gib": 160, "arrival_multiplier": 1.0, "policy": "BufferedPull",
-        "requests_completed": 10, "no_pages_request_seconds": 2.5}
+        "requests_in_trace": 12, "requests_completed": 10, "no_pages_request_seconds": 2.5}
 
 
 def test_dry_run_prints_one_command_per_combination(tmp_path, capsys):
@@ -73,3 +74,19 @@ def test_dry_run_prints_one_command_per_combination(tmp_path, capsys):
     lines = capsys.readouterr().out.strip().splitlines()
     assert len(lines) == 4                      # 2 policies x 2 rates x 1 budget
     assert not (tmp_path / "summary.csv").exists()
+
+
+def test_end_time_from_config_or_override():
+    assert simulator_end_time() == 86400
+    assert simulator_end_time(["seed=1", "end_time=200000"]) == 200000
+
+
+def test_skips_rates_that_would_run_past_end_time(tmp_path, capsys):
+    src = tmp_path / "trace.csv"
+    trace().to_csv(src, index=False)               # last arrival at 6 s
+    # 1x ends at 6 s (fine); 0.00001x stretches it to 600,000 s, past 86,400 s.
+    main(["--trace", str(src), "--policies", "BufferedPull", "--rates", "1", "0.00001",
+          "--budgets", "40", "--out", str(tmp_path), "--dry-run"])
+    out = capsys.readouterr()
+    assert len(out.out.strip().splitlines()) == 1  # only the 1x run
+    assert "SKIPPING  40 GiB, 1e-05x" in out.err
