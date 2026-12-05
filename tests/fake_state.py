@@ -35,8 +35,10 @@ def make_state(**overrides) -> ControllerState:
     return ControllerState(**fields)
 
 
-def make_transfer(request_id, bytes_remaining, kv_bytes=None, ready_time=0.0) -> PendingTransfer:
-    return PendingTransfer(request_id, kv_bytes or bytes_remaining, bytes_remaining, ready_time)
+def make_transfer(request_id, bytes_remaining, kv_bytes=None, ready_time=0.0,
+                  started=False) -> PendingTransfer:
+    return PendingTransfer(request_id, kv_bytes or bytes_remaining, bytes_remaining, ready_time,
+                           started=started)
 
 
 def make_network_state(*transfers, **overrides) -> NetworkState:

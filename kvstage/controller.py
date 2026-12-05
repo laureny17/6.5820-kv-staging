@@ -51,6 +51,7 @@ class StagedCopyController:
             self.network.start_pending()
             return
         flows = [flow for flow, _ in self.network.active.values()]
+        started = len(flows)  # active flows come first and already hold buffer space
         flows.extend(self.network.pending)
         if not flows:
             return
@@ -61,8 +62,9 @@ class StagedCopyController:
             now=clock(), reason=reason, link_bandwidth=self.network.bandwidth,
             transfers=tuple(PendingTransfer(int(flow.request.request_id), int(flow.size),
                                             ceil(self.network.remaining_bytes(flow)),
-                                            flow.metrics.arrival_timestamp)
-                            for flow in flows),
+                                            flow.metrics.arrival_timestamp,
+                                            started=k < started)
+                            for k, flow in enumerate(flows)),
             active=active, free_slots=free_slots,
             cpu_buffer_free=int(buffer.max_memory - buffer.memory) if buffer is not None else 0,
             next_step_end=next_step_end, step_time=partial(get_decode_step_time, copy.dest),
