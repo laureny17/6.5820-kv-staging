@@ -1,0 +1,33 @@
+Answers to your questions:
+1. Yes, a simulator-only project is okay.
+2. Yes, and I also feel that decode-only will not have much savings (details later in comments), and characterization is indeed an interesting element. It may also happen that you come up with better policies as you experiment and learn :)
+
+
+Comments :
+Although this is a good systems project, it has a bit less of a networking element. That is fine as long as the interesting effects happen in the network and the CPU–GPU interconnect (PCIe).
+
+
+What I like most in this work is the comparison of the various staging and copying policies, and understanding exactly in which regime each of them is beneficial. Please think about workloads as well, like request sizes, arrival rates etc, you can refer to published data for the same, or use a Poisson model 
+
+
+I am not fully convinced by your decode-timed policy. How are you supposed to copy data before a GPU memory slot is available? Compared with simply copying when the GPU signals that a slot is free, the best you can save is the copy time itself (roughly 60–120 ms for a few GB over PCIe), and layer-wise copying can already hide part of that. Even this saving needs a CPU buffer which has its own cost. So the benefit of predicting the slot-free time when the GPU itself can signal that a slot is free, is not clear. This is my worry about decode-timing not giving good savings.
+
+
+It might be good to understand how KV memory is managed and transferred. Use paged KV allocation, KV growth during decode, and a decode step time that grows with batch size.
+
+
+I would also suggest extending an existing simulator rather than writing your own from scratch. Then you only need to add the CPU buffer and the copy-timing policies. Some already model prefill/decode disaggregation:
+
+
+
+Splitwise’s open-source simulator
+
+DistServe’s simulator, which it uses for placement search
+
+Vidur, a calibrated simulator of LLM serving
+
+newer ones such as TokenSim and LLMServingSim 2.0
+
+
+
+

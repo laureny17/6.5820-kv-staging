@@ -1,0 +1,142 @@
+Prefill-Timed or Decode-Timed? Staging KV-Cache Transfers in Disaggregated LLM Serving
+
+Abrianna Zhang abrianna@mit.edu
+
+Lauren Yoo laureny@mit.edu
+
+IDEA AND JUSTIFICATIONS
+
+Summary
+
+We compare five KV-cache transfer policies for disaggregated LLM serving, focusing on when KV data should move from CPU memory into decode GPU memory. Our proposed decode-timed policy predicts when the decode GPU will free a slot and schedules the copy to finish at that time. We evaluate its benefits and trade-offs across workloads and system configurations.
+
+Explanation
+
+In disaggregated LLM serving, prefill and decode run on separate GPUs. The prefill GPU first computes the key-value (KV) cache for a prompt, which must cross the network to a decode GPU, where token generation begins. For long prompts, this may be several gigabytes per request.
+
+Existing transfer strategies face trade-offs between GPU memory utilization and latency, i.e., time-to-first-token (TTFT).
+
+Eager, direct transfer ("push-based" strategy) [3]: Decode GPU memory is reserved in advance, while prefill still runs, allowing KV data to be written in immediately after processing is complete. However, this may leave valuable GPU memory occupied when the decode GPU cannot yet begin the request (e.g., due to its batch being full).
+Admission-triggered transfer ("pull-based" strategy) [1]: The transfer only begins once the decode GPU has available capacity to fetch the KV cache. This avoids early memory reservation but introduces transfer latency before decoding can begin.
+
+An alternative class of strategies is to first transfer the KV cache into a CPU buffer on the decode machine [2]. This separates the network transfer from the subsequent copy into GPU memory, allowing the cache to wait in less expensive CPU memory instead of occupying GPU memory.
+
+Prefill-timed copying [4]: Predicts prefill completion and transfer time to schedule KV data to arrive in GPU memory just as prefill finishes.
+Decode-timed copying (proposed): Predicts when the decode GPU will be ready to admit a request and schedules the CPU-to-GPU copy to finish near that time.
+
+We will compare these strategies across varying system conditions, measuring their effects on different metrics, including TTFT, unused GPU memory, and decode GPU idle time. Using an oracle with perfect knowledge of decode readiness as a reference, we aim to identify the conditions and metrics under which each strategy performs best and determine whether predicting decode readiness provides meaningful benefits over existing approaches.
+
+SYSTEM
+
+Purposes and Goals
+
+Reduce TTFT (including transfer, copy, and waiting for a slot) and GPU memory that is reserved but unused, and identify any conditions under which timing the transfer copy to decode readiness may pay off.
+
+We currently hypothesize it may help when:
+
+Decode GPU memory is scarce relative to prefill.
+KV often arrives well before a slot frees.
+Admission times for the decode GPU are reasonably predictable.
+CPU memory is plentiful and inexpensive.
+
+Components (Figure 1)
+
+Simulator
+
+A model of prefill and decode GPUs sharing network links. It models decode batches, GPU and CPU buffer memory, network bandwidth sharing, and PCIe copies. We will use public Mooncake traces [2], which include each request's actual output length.
+
+Token-Based Predictor
+
+For each running decode request, we estimate its remaining output length from the trace's length distribution, conditioned on tokens generated so far [5].
+
+We then convert predicted remaining tokens into completion times and select the earliest.
+
+Copy-Timing Controller
+
+We schedule the CPU-to-GPU transfer to start at:
+
+t_start = t̂_slot − t_transfer − Δ
+
+Where:
+
+t̂_slot: Predicted time when a decode slot becomes available. t_transfer: Estimated transfer duration. Δ: Safety margin.
+
+We reserve GPU memory when the transfer begins, and if a slot is already available, we transfer immediately.
+
+Prediction errors may cause early reservation or a late transfer.
+
+Figure 1. System Overview
+
+The system consists of the following components and data flow:
+
+Prefill GPUs (GPU 1 and GPU 2): Compute KV caches for incoming requests.
+
+Shared Network Links: Transfer KV caches from the prefill machines to the decode machine.
+
+CPU Buffer (Decode Machine): Stores incoming KV caches in relatively inexpensive, high-capacity CPU memory.
+
+Decode GPU: Runs active requests and has a limited number of available slots.
+
+Controller: Uses information about tokens generated so far and GPU memory usage to predict when a decode slot will become available. The copy-timing controller then schedules the CPU-to-GPU copy to finish near the predicted time.
+
+Data Flow:
+
+Prefill GPUs → Shared Network → CPU Buffer → Decode GPU
+
+Control Flow:
+
+Decode GPU progress and memory usage → Slot-Free Predictor → Copy-Timing Controller → Scheduled CPU-to-GPU Copy
+
+Figure 1 Caption:
+
+KV caches cross the shared network into a CPU buffer on the decode machine. The controller predicts when the decode GPU will free a slot from its running requests' progress and starts the fast CPU-to-GPU copy so it finishes just then.
+
+Evaluation
+
+We test:
+
+Request load
+Prompt length
+GPU and CPU memory capacity
+Network and PCIe bandwidth
+Output-length variance
+Background traffic
+
+We benchmark through:
+
+P50/P99 TTFT
+SLO attainment
+Unused GPU memory (GB·s)
+Decode-slot idle time
+
+A prediction-error sweep quantifies how accurate the slot-free predictor must be for decode-timed copying to outperform the baselines.
+
+IMPLEMENTATION PLAN AND SCHEDULE
+
+Oct 17–26: Build the simulator using Mooncake traces.
+
+Oct 27–Nov 5: Implement three baseline policies (push, CPU-buffered pull, and prefill-timed), along with an oracle that knows exactly when decode slots will become available. Then add metrics to compare their performance.
+
+Nov 6 — Checkpoint: Have comparisons of the oracle against the baseline policies to see how much improvement might be theoretically possible. If the difference is small, we can focus on understanding which policies perform best under different conditions.
+
+Nov 7–20: Implement our decode-timed policy, including a predictor for when decode slots will become available, and then test how prediction errors may affect its performance.
+
+Nov 21–Dec 3: Compare all policies across memory constraints, network conditions, etc.
+
+Dec 4–9: Prepare final presentation and report.
+
+QUESTIONS
+Is a simulation-only project acceptable?
+If decode-timing shows little benefit, is a characterization of when each policy wins an acceptable contribution?
+
+REFERENCES
+
+[1] Y. Zhong et al. DistServe: Disaggregating prefill and decoding for goodput-optimized LLM serving. OSDI 2024.
+
+[2] R. Qin et al. Mooncake: A KVCache-centric architecture for serving LLM chatbot. FAST 2025.
+
+[3] vLLM. NIXL push-mode KV transfer (design doc). 2026.
+
+[4] NVIDIA Dynamo. Layer-wise CPU buffer vLLM disaggregated P→D KV transfer. GitHub issue #948, 2025.
+
+[5] Z. Wang et al. Adaptive rescheduling in prefill-decode disaggregated LLM inference. arXiv:2510.13668, 2025.

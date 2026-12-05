@@ -1,0 +1,192 @@
+I’d fork SplitwiseSim and build one CPU-only experiment around two prefill workers and one decode worker.
+
+Use Python 3.11, the repo’s Hydra YAML configs, pytest for small deterministic tests, and pandas/Matplotlib for results.
+
+SplitwiseSim already has a disaggregated example, an event loop, continuous batching, and a profiling-based timing model. The two pieces you’ll actually have to build are transfer contention and KV memory accounting.
+
+I checked the upstream code and documented entry point. I haven’t run the simulator locally.
+
+START TWO TASKS IN PARALLEL
+
+Owner: Abrianna
+
+First task: Run bash scripts/run_splitwise_ha_example.sh from a clean Python 3.11 environment.
+
+Trace one request through scheduler.py into its KV transfer and through instance.py/task.py into decode.
+
+Keep the upstream event loop and use performance_model=db for experiments.
+
+Deliverable: A stock run, followed by a tiny run that logs prefill completion, transfer completion, decode admission, and the first token produced by the decode worker.
+
+Owner: Lauren
+
+First task: Write convert_mooncake.py, policies.py, and a tiny fake simulator state for testing policies.
+
+Convert Mooncake milliseconds to SplitwiseSim seconds, and map input_length and output_length to prompt_size and token_size.
+
+Start with 100 conversation requests.
+
+Deliverable: A test CSV, policy unit tests, and a metrics script that can run against a hand-written event log while Abrianna works on the simulator.
+
+Agree up front on one interface.
+
+The controller receives:
+
+The next queued request.
+Its KV bytes currently in CPU memory.
+Free GPU pages.
+Whether PCIe is busy.
+Each active request’s generated-token count.
+
+It returns:
+
+“Start copy”, or
+“Check again at time t.”
+
+The simulator enforces capacity and wakes the controller when a transfer finishes, pages free up, a decode step ends, or its timer fires.
+
+This lets Lauren test policy logic without touching the scheduler.
+
+BUILD THE SMALLEST SIMULATOR THAT ANSWERS THE QUESTION
+
+Replace the stock KV transfer delay.
+
+The disaggregated scheduler inserts a DummyLink, so the stock example alone can’t measure shared-link contention.
+
+First get requests working through:
+
+One shared FIFO network link.
+One independent FIFO PCIe copy engine.
+
+Then upgrade just the network link to equal bandwidth sharing.
+
+When a flow starts or finishes, update the remaining bytes and reschedule completions at B/n per flow.
+
+Reserve CPU buffer space before starting network ingress and release it after the PCIe copy.
+
+This gives you backpressure and lets the network and PCIe overlap without building a packet simulator.
+
+Count KV pages and batch slots separately.
+
+Start with 16-token pages as a configurable modeling choice.
+
+Reserve prompt pages when the GPU transfer starts, allocate more at page boundaries as tokens are generated, and free pages at completion.
+
+Set a common generation cap and leave enough GPU pages for active requests to grow to that cap, so early copies can’t stall every active request.
+
+Track that growth headroom separately from pages actually occupied by staged KV.
+
+Check this explicitly because the upstream TokenTask memory calculation uses the request’s output length.
+
+Keep one model and hardware configuration.
+
+Pick a model/GPU pair covered by the bundled profiles.
+
+Check that your prompt lengths and batch sizes fit the profile range before running the full trace, and report any filtering.
+
+For latency, log arrival to first token produced by the decode worker explicitly.
+
+If your modeled server emits a token on the prefill worker, report this transfer-sensitive metric as time to first decode token.
+
+IMPLEMENT THE POLICIES IN THIS ORDER
+
+Policy: Direct push
+
+Exact rule: Try to reserve destination GPU pages when prefill starts.
+
+If that fails, let prefill run and wait for pages before starting the direct transfer.
+
+Policy: Buffered pull
+
+Exact rule: Send KV to CPU as soon as it’s available.
+
+Start the PCIe copy when the request is next in line and both a decode slot and enough GPU pages are available.
+
+Policy: Eager staged
+
+Exact rule: Use the same CPU path, then copy as soon as PCIe and GPU pages are available.
+
+This is the runnable baseline for the first pass.
+
+With whole-request KV produced at prefill completion, a copy can’t finish at prefill completion.
+
+To test a distinct prefill-timed policy, add a separate four-layer-group approximation that releases KV progressively during prefill and gates decode on all groups arriving.
+
+Policy: Decode-timed oracle
+
+Exact rule: Use the active batch’s true remaining lengths and the simulator’s step-time model to forecast its next completion.
+
+When the batch is full, aim to finish copying at that completion.
+
+When a slot is open, try immediately.
+
+In either case, require ready KV, free pages, and an available copy engine.
+
+Treat it as a perfect-information version of this controller.
+
+Policy: Predicted decode timing
+
+Exact rule: Use the same controller, but replace each true remaining length with the median of L-g among training requests with L>g, where g is the number of tokens already generated.
+
+Recheck at decode-step boundaries.
+
+Sweep the safety margin at:
+
+Zero.
+Half a copy time.
+One copy time.
+DECIDE WHETHER THE SIMULATOR IS READY FOR EXPERIMENTS
+
+Make two hand-calculated cases pass first.
+
+Case 1:
+
+Suppose:
+
+The next slot opens in 100 ms.
+The staged KV is already in CPU memory.
+Copying takes 40 ms.
+
+With spare GPU pages and idle PCIe, the oracle should start at 60 ms and have the KV ready at 100 ms.
+
+Case 2:
+
+If the pages only free when the slot opens, the oracle and buffered pull should both start at 100 ms and finish at 140 ms.
+
+Also check that:
+
+GPU pages never exceed capacity.
+CPU bytes never exceed capacity.
+Every request completes.
+
+Then split again.
+
+Abrianna: Runs pull versus oracle and diagnoses where time goes.
+
+Lauren: Fits the predictor on an earlier trace segment and prepares the held-out replay.
+
+For the first full matrix, use:
+
+Three arrival rates.
+Two GPU KV budgets.
+Five policies.
+
+Scale the original interarrival gaps, and pick the rates from a pilot so they actually produce light, near-saturation, and overloaded conditions.
+
+Use the same requests across policies, retain several thousand measured requests for P99, and log the following alongside latency and reserved GPU GB·s:
+
+KV-not-ready time.
+GPU-page wait time.
+PCIe-busy time.
+
+Then vary network and PCIe bandwidth separately in the cases where the policies diverge.
+
+THE PRACTICAL CHECKPOINT
+
+The practical checkpoint is pull versus oracle under both KV budgets.
+
+If the gap is small, you already have the core result.
+
+Use the event log to show whether pages, late network arrivals, or PCIe contention prevented early copies.
+
+If the gap is sizable, the predictor experiment tells you how much of it a controller can recover.
