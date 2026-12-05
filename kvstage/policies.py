@@ -8,16 +8,21 @@ Baselines:
     EagerStaged   stage in CPU, copy as soon as GPU pages are free
 
 Decode-timed:
-    DecodeTimedOracle  time the copy to finish when the next decode slot opens,
-                       using each active request's true remaining length
+    DecodeTimedOracle     time the copy to finish when the next decode slot
+                          opens, using each active request's true remaining length
+    DecodeTimedPredicted  same timing, using estimated remaining lengths from
+                          a table built on the history trace
 """
 
+import os
 from abc import abstractmethod
+from pathlib import Path
 
 from kvstage.interface import (
     WAIT_FOR_EVENT, ActiveRequest, ControllerState, CopyPolicy, Decision,
     RecheckAt, StartCopy,
 )
+from kvstage.predictor import RemainingLengthTable
 
 # Times within this many seconds count as equal, so float rounding in a
 # forecast can't cause an endless series of near-zero RecheckAt delays.
@@ -77,15 +82,17 @@ class DecodeTimed(CopyPolicy):
     """
     If a decode slot is open, copy now (same as pull). If the batch is full,
     forecast when the next active request finishes and start the copy so it
-    lands then:  start = t_slot - est_copy_time - margin.
+    lands then:  start = t_slot - est_copy_time - margin,
+    where margin = margin_seconds + margin_copies * est_copy_time.
     Either way the copy needs ready KV, free pages, and idle PCIe; if pages
     only free up when the slot opens, this behaves exactly like pull.
 
     Subclasses supply estimate_remaining(); the oracle uses ground truth.
     """
 
-    def __init__(self, margin: float = 0.0):
-        self.margin = margin
+    def __init__(self, margin: float = 0.0, margin_copies: float = 0.0):
+        self.margin = margin                # seconds
+        self.margin_copies = margin_copies  # multiples of the copy time
 
     @abstractmethod
     def estimate_remaining(self, active: ActiveRequest) -> float:
@@ -107,7 +114,9 @@ class DecodeTimed(CopyPolicy):
         req = state.next_request
         if state.free_slots > 0:
             return StartCopy(req.request_id)
-        start = self.next_slot_time(state) - req.est_copy_time - self.margin
+        copy_time = req.est_copy_time
+        start = (self.next_slot_time(state) - copy_time
+                 - self.margin - self.margin_copies * copy_time)
         if start <= state.now + TIME_EPS:
             return StartCopy(req.request_id)
         return RecheckAt(start)
@@ -122,3 +131,34 @@ class DecodeTimedOracle(DecodeTimed):
         if active.true_remaining_tokens is None:
             raise ValueError("oracle needs true_remaining_tokens; enable it in the simulator")
         return active.true_remaining_tokens
+
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_HISTORY = REPO_ROOT / "traces" / "mooncake_conv_history.csv"
+
+
+class DecodeTimedPredicted(DecodeTimed):
+    """
+    Decode-timed with estimated remaining lengths: a median lookup table built
+    from the history trace (see kvstage/predictor.py). Never sees true lengths.
+
+    The simulator creates policies without arguments, so unset arguments come
+    from environment variables:
+        KV_STAGING_PREDICTOR_HISTORY  history trace CSV (default: traces/mooncake_conv_history.csv)
+        KV_STAGING_GENERATION_CAP     output cap; same variable the simulator reads (default 512)
+        KV_STAGING_PREDICTOR_MARGIN   safety margin in copy times, e.g. 0, 0.5, 1 (default 0)
+    """
+
+    def __init__(self, history_path=None, generation_cap=None, margin_copies=None):
+        env = os.environ
+        history_path = history_path or env.get("KV_STAGING_PREDICTOR_HISTORY", DEFAULT_HISTORY)
+        generation_cap = generation_cap or int(env.get("KV_STAGING_GENERATION_CAP", 512))
+        if margin_copies is None:
+            margin_copies = float(env.get("KV_STAGING_PREDICTOR_MARGIN", 0))
+        super().__init__(margin_copies=margin_copies)
+        self.table = RemainingLengthTable.from_trace(history_path, generation_cap)
+        # Distinct name per margin so event logs from a margin sweep stay apart.
+        self.name = f"decode_timed_predicted_m{margin_copies:g}"
+
+    def estimate_remaining(self, active: ActiveRequest) -> float:
+        return self.table.estimate(active.generated_tokens)
