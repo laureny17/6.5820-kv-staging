@@ -45,7 +45,8 @@ def change_vs_baseline(df, metric, baseline="BufferedPull") -> pd.DataFrame:
 
 
 def share_of_oracle_gain(df, metric="first_decode_token_p50_s", baseline="BufferedPull",
-                          oracle="DecodeTimedOracle", min_gap=1e-9) -> pd.DataFrame:
+                          oracle="DecodeTimedOracle", min_gap=1e-9,
+                          min_rel_gap=0.0) -> pd.DataFrame:
     """
     For each policy and condition: what share of the oracle's improvement over
     the baseline it achieves.
@@ -57,14 +58,16 @@ def share_of_oracle_gain(df, metric="first_decode_token_p50_s", baseline="Buffer
 
     1 means as good as the oracle, 0 means no better than the baseline,
     negative means worse than the baseline. NaN where the oracle did not beat
-    the baseline (by more than min_gap), since there is no gain to share.
+    the baseline by more than min_gap seconds, or by more than min_rel_gap as a
+    fraction of the baseline: with a tiny gain the share is a ratio of noise.
     """
     ref = df[df["policy"].isin([baseline, oracle])].pivot_table(
         index=CONDITION, columns="policy", values=metric)
     gap = (ref[baseline] - ref[oracle]).rename("gap")
     out = df.join(ref[baseline].rename("baseline"), on=CONDITION).join(gap, on=CONDITION)
     out["share_of_oracle_gain"] = (out["baseline"] - out[metric]) / out["gap"]
-    out.loc[out["gap"] <= min_gap, "share_of_oracle_gain"] = float("nan")
+    threshold = (min_rel_gap * out["baseline"]).clip(lower=min_gap)
+    out.loc[out["gap"] <= threshold, "share_of_oracle_gain"] = float("nan")
     return out.drop(columns=["baseline", "gap"])
 
 
@@ -238,6 +241,98 @@ def plot_waits(df, out_path):
     return out_path
 
 
+def place_end_labels(ax, ends, min_gap=0.07):
+    """
+    Label line ends without overlap: ends are (y, x, text). Labels keep their
+    order and are pushed apart vertically to at least min_gap of the y range.
+    """
+    if not ends:
+        return
+    low, high = ax.get_ylim()
+    gap = min_gap * (high - low)
+    ends = sorted(ends)
+    ys = [y for y, _, _ in ends]
+    for k in range(1, len(ys)):
+        ys[k] = max(ys[k], ys[k - 1] + gap)
+    for (y, x, text), label_y in zip(ends, ys):
+        ax.annotate(text, (x, y), xytext=(x + 0.04, label_y), textcoords="data",
+                    va="center", fontsize=8, color=INK)
+
+
+def plot_predictor(df, out_path, prefix="DecodeTimedPredicted@", min_rel_gap=0.01):
+    """
+    Share of the oracle's gain over buffered pull that the predicted policy gets,
+    against its safety margin. Rows: median and P99. Columns: GPU KV budgets.
+    One line per load level. Conditions where the oracle beat pull by less than
+    min_rel_gap of pull's value are left out (no meaningful gain to share).
+    """
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.lines import Line2D
+
+    metrics = [m for m in METRIC_TITLES if m in df]
+    budgets = sorted(df["gpu_budget_gib"].unique(), reverse=True)
+    rates = sorted(df["arrival_multiplier"].unique())
+    colors = dict(zip(rates, PALETTE))
+
+    fig, axes = plt.subplots(len(metrics), len(budgets), squeeze=False, sharex=True,
+                             figsize=(4.2 * len(budgets) + 1.4, 3.0 * len(metrics) + 1.0))
+    fig.patch.set_facecolor(SURFACE)
+    for i, metric in enumerate(metrics):
+        share = share_of_oracle_gain(df, metric=metric, min_rel_gap=min_rel_gap)
+        share = share[share["policy"].str.startswith(prefix)].copy()
+        share["margin"] = share["policy"].str[len(prefix):].str.split("+").str[0].astype(float)
+        for j, budget in enumerate(budgets):
+            ax = axes[i][j]
+            ax.axhline(0, color=INK_SECONDARY, linewidth=1, zorder=1)
+            ax.axhline(1, color=INK_SECONDARY, linewidth=1, linestyle=(0, (3, 3)), zorder=1)
+            skipped, ends = [], []
+            for rate in rates:
+                line = share[(share["gpu_budget_gib"] == budget)
+                             & (share["arrival_multiplier"] == rate)].sort_values("margin")
+                line = line.dropna(subset=["share_of_oracle_gain"])
+                load = LOAD_LEVELS.get(rate, f"{rate:g}x")
+                if line.empty:
+                    skipped.append(load)
+                    continue
+                ax.plot(line["margin"], line["share_of_oracle_gain"], color=colors[rate],
+                        linewidth=2, solid_capstyle="round", zorder=2)
+                ax.scatter(line["margin"], line["share_of_oracle_gain"], s=40, color=colors[rate],
+                           edgecolor=SURFACE, linewidth=1.5, zorder=3)
+                ends.append((line["share_of_oracle_gain"].iloc[-1], line["margin"].iloc[-1], load))
+            place_end_labels(ax, ends)
+            title = f"{METRIC_TITLES[metric].split(' time')[0]} · {budget:g} GiB"
+            if skipped:
+                title += f"\n(no oracle gain at {', '.join(skipped)})"
+            ax.set_title(title, fontsize=9, color=INK, loc="left")
+            ax.grid(axis="y", color=GRID, linewidth=0.8, zorder=0)
+            for side in ("top", "right", "left"):
+                ax.spines[side].set_visible(False)
+            ax.spines["bottom"].set_color(GRID)
+            ax.tick_params(colors=INK_SECONDARY, labelsize=8, length=0)
+            ax.set_xticks([0, 0.5, 1])
+            ax.set_xlim(-0.1, 1.35)
+            if i == len(metrics) - 1:
+                ax.set_xlabel("safety margin (copy times)", fontsize=8, color=INK_SECONDARY)
+            if j == 0:
+                ax.set_ylabel("share of oracle gain", fontsize=8, color=INK_SECONDARY)
+
+    handles = [Line2D([], [], color=colors[r], linewidth=2, marker="o", markersize=6,
+                      markeredgecolor=SURFACE, label=LOAD_LEVELS.get(r, f"{r:g}x")) for r in rates]
+    handles += [Line2D([], [], color=INK_SECONDARY, linewidth=1, label="0 = buffered pull"),
+                Line2D([], [], color=INK_SECONDARY, linewidth=1, linestyle=(0, (3, 3)),
+                       label="1 = oracle")]
+    fig.legend(handles=handles, loc="upper left", ncol=len(handles), frameon=False, fontsize=8,
+               bbox_to_anchor=(0.01, 0.995), labelcolor=INK)
+    fig.suptitle("How much of the oracle's improvement the predicted policy captures",
+                 x=0.01, y=1.04, ha="left", fontsize=10, color=INK)
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=200, bbox_inches="tight", facecolor=SURFACE)
+    plt.close(fig)
+    return out_path
+
+
 def main(argv=None):
     import argparse
     from pathlib import Path
@@ -253,6 +348,8 @@ def main(argv=None):
                          ("first_decode_token_p99_s", "latency_p99.png")):
         print(plot_latency(df, out / name, metric=metric))
     print(plot_waits(df, out / "waits.png"))
+    if df["policy"].str.startswith("DecodeTimedPredicted@").any():
+        print(plot_predictor(df, out / "predictor.png"))
 
 
 if __name__ == "__main__":

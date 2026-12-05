@@ -80,3 +80,16 @@ def test_waits_figure_is_written(tmp_path):
     from tools.analyze_results import plot_waits
     out = plot_waits(summary().assign(requests_arrived=10), tmp_path / "waits.png")
     assert out.exists() and out.stat().st_size > 10_000
+
+
+def test_tiny_oracle_gain_is_treated_as_no_gain():
+    df = summary()
+    df.loc[1, "first_decode_token_p50_s"] = 99.5        # oracle only 0.5% better than pull
+    out = share_of_oracle_gain(df, min_rel_gap=0.01)
+    assert out[out["gpu_budget_gib"] == 160]["share_of_oracle_gain"].isna().all()
+
+
+def test_predictor_figure_is_written(tmp_path):
+    from tools.analyze_results import plot_predictor
+    out = plot_predictor(summary().assign(first_decode_token_p99_s=1.0), tmp_path / "predictor.png")
+    assert out.exists() and out.stat().st_size > 10_000
