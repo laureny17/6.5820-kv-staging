@@ -80,6 +80,16 @@ def test_forecasts_earliest_finisher_with_batch_size_step_time():
     assert DecodeTimedOracle().next_slot_time(state) == pytest.approx(0.28)
 
 
+def test_targets_the_slot_after_those_claimed_by_staged_requests():
+    active = (make_active(100, true_remaining_tokens=5), make_active(101, true_remaining_tokens=10))
+    fields = dict(now=0.0, next_step_end=0.02, free_slots=0, active=active,
+                  step_time=lambda batch: STEP)
+    oracle = DecodeTimedOracle()
+    # Finishes at 100 and 200 ms; a staged request takes the first, so aim for the second.
+    assert recheck_time(oracle.decide(make_state(claimed_finishes=1, **fields))) == pytest.approx(0.16)
+    assert oracle.decide(make_state(claimed_finishes=2, **fields)) == WAIT_FOR_EVENT
+
+
 def test_idle_gpu_forecast_starts_from_now():
     state = full_batch(1.0, None, 5)
     assert DecodeTimedOracle().next_slot_time(state) == pytest.approx(1.0 + 5 * STEP)

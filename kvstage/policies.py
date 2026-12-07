@@ -24,6 +24,7 @@ Decode-timed:
 
 import os
 from abc import abstractmethod
+from math import inf
 from pathlib import Path
 
 from kvstage.interface import (
@@ -145,8 +146,8 @@ class ProgressivePrefill(EagerStaged):
 class DecodeTimed(CopyPolicy):
     """
     If a decode slot is open, copy now (same as pull). If the batch is full,
-    forecast when the next active request finishes and start the copy so it
-    lands then:  start = t_slot - est_copy_time - margin,
+    forecast when the next slot not already claimed by a staged request opens
+    and start the copy so it lands then:  start = t_slot - est_copy_time - margin,
     where margin = margin_seconds + margin_copies * est_copy_time.
     Either way the copy needs ready KV, free pages, and idle PCIe; if pages
     only free up when the slot opens, this behaves exactly like pull.
@@ -163,10 +164,15 @@ class DecodeTimed(CopyPolicy):
         """Tokens left for this request, counting the in-progress iteration."""
 
     def next_slot_time(self, state: ControllerState) -> float:
-        """Forecast when the earliest active request finishes."""
+        """
+        Forecast when the next unclaimed slot opens: the earliest finish, after
+        skipping those that already-staged requests will take (inf if none left).
+        """
         times = forecast_finish_times(state.active, self.estimate_remaining, state.now,
                                       state.next_step_end, state.step_time)
-        return times[0] if times else state.now
+        if not times:
+            return state.now
+        return times[state.claimed_finishes] if state.claimed_finishes < len(times) else inf
 
     def decide(self, state: ControllerState) -> Decision:
         if not _can_copy(state):

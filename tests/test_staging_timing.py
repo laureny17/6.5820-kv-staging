@@ -85,3 +85,57 @@ def test_copy_timing_in_simulator(tmp_path, policy, tight, start, end):
     cpu = read_csv("cpu_staging.csv")
     assert all(0 <= float(row["reserved_bytes"]) <= int(row["capacity_bytes"]) for row in cpu)
     assert float(cpu[-1]["reserved_bytes"]) == 0
+
+
+def run_trace(tmp_path, policy, trace_rows, slots):
+    """Run the trace with the given decode slots, spare GPU pages, and 40 ms copies; return event times."""
+    trace = tmp_path / "input.csv"
+    trace.write_text(
+        "request_id,request_type,application_id,arrival_timestamp,batch_size,prompt_size,token_size\n"
+        + trace_rows
+    )
+    output = tmp_path / "output"
+    env = {
+        **os.environ,
+        "PATH": os.pathsep.join((str(Path(sys.executable).parent), os.environ["PATH"])),
+        "KV_STAGING_COPY_POLICY": policy,
+        "KV_STAGING_GENERATION_CAP": "17",
+        "KV_STAGING_PAGE_TOKENS": "16",
+        "KV_STAGING_GPU_KV_BUDGET_GIB": str(20 * PAGE_BYTES / 1024**3),
+        "KV_STAGING_PCIE_BANDWIDTH_GIBPS": str(PCIE_GIB_PER_SECOND),
+        "KV_STAGING_CPU_BUFFER_GIB": str(10 * PAGE_BYTES / 1024**3),
+    }
+    command = [
+        "bash", "scripts/run_kv_staging_smoke.sh", f"start_state.token.max_batch_size={slots}",
+        "performance_model._target_=tests.test_staging_timing.FixedTimingModel",
+        f"trace.path={trace}", f"output_dir={output}",
+    ]
+    result = subprocess.run(command, cwd=Path(__file__).resolve().parents[1], env=env,
+                            capture_output=True, text=True, timeout=30)
+    assert result.returncode == 0, result.stdout + result.stderr
+    times = {}
+    with (output / "staging_events_0.csv").open() as file:
+        for row in csv.DictReader(file):
+            times.setdefault((row["request_id"], row["event"]), float(row["t"]))
+    return times
+
+
+def test_pull_copies_one_request_per_free_slot(tmp_path):
+    """
+    Request 0 keeps one of two slots busy. Request 1's copy claims the other, so
+    request 2 must not copy until a slot really frees, even though request 1
+    only joins the batch at the next step boundary after its copy lands.
+    """
+    rows = "0,2,0,0.000,1,15,17\n1,2,0,0.033,1,15,17\n2,2,0,0.034,1,15,17\n"
+    t = run_trace(tmp_path, "kvstage.policies.BufferedPull", rows, slots=2)
+    assert t["1", "pcie_end"] < t["0", "complete"]
+    assert t["2", "pcie_start"] >= t["0", "complete"] - 1e-9
+
+
+def test_running_request_is_never_bumped(tmp_path):
+    """With every request staged early, each still decodes start to finish (15 steps of 10 ms)."""
+    rows = "0,2,0,0.000,1,15,16\n1,2,0,0.001,1,15,16\n2,2,0,0.002,1,15,16\n"
+    t = run_trace(tmp_path, "kvstage.policies.EagerStaged", rows, slots=1)
+    assert t["1", "pcie_end"] < t["0", "complete"]
+    for request in "012":
+        assert t[request, "complete"] - t[request, "decode_admit"] == pytest.approx(0.15)

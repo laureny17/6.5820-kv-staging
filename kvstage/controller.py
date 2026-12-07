@@ -44,7 +44,11 @@ class StagedCopyController:
         )
         event = instance.completion_events.get("iteration")
         next_step_end = event.time if active and event is not None and event.time > clock() else None
-        return active, instance.max_batch_size - len(active), next_step_end
+        # Requests holding GPU pages but not decoding yet (copying, or copied and
+        # waiting to join the batch). Each one will take a decode slot.
+        active_ids = {a.request_id for a in active}
+        staged = sum(int(request.request_id) not in active_ids for request in pool.allocations)
+        return active, instance.max_batch_size - len(active), staged, next_step_end
 
     def update_network(self, reason):
         if self.network.max_flows == 1:
@@ -57,7 +61,7 @@ class StagedCopyController:
             return
         copy = flows[0].request.flow_node
         buffer = flows[0].dest if self.pcie is not None else None
-        active, free_slots, next_step_end = self.decode_context(copy.dest, copy.page_pool)
+        active, empty_slots, staged, next_step_end = self.decode_context(copy.dest, copy.page_pool)
         state = NetworkState(
             now=clock(), reason=reason, link_bandwidth=self.network.bandwidth,
             transfers=tuple(PendingTransfer(int(flow.request.request_id), int(flow.size),
@@ -65,10 +69,10 @@ class StagedCopyController:
                                             flow.metrics.arrival_timestamp,
                                             started=k < started)
                             for k, flow in enumerate(flows)),
-            active=active, free_slots=free_slots,
+            active=active, free_slots=empty_slots,
             cpu_buffer_free=int(buffer.max_memory - buffer.memory) if buffer is not None else 0,
             next_step_end=next_step_end, step_time=partial(get_decode_step_time, copy.dest),
-            queued_ahead=len(self.pcie.pending) + len(self.pcie.active) if self.pcie is not None else 0,
+            queued_ahead=staged + (len(self.pcie.pending) if self.pcie is not None else 0),
         )
         weights = self.policy.network_weights(state)
         if any(not isfinite(weight) or weight < 0 for weight in weights.values()):
@@ -90,7 +94,7 @@ class StagedCopyController:
             rate = self.network.rates.get(id(ingress), 0.)
             bytes_in_cpu = kv_bytes - max(1, ceil(remaining))
             ready_time = now + remaining / rate if rate else None
-        active, free_slots, next_step_end = self.decode_context(instance, pool)
+        active, empty_slots, staged, next_step_end = self.decode_context(instance, pool)
         return ControllerState(
             now=now,
             reason=reason,
@@ -103,7 +107,8 @@ class StagedCopyController:
                 kv_location=KVLocation.CPU if self.pcie is not None else KVLocation.PREFILL_GPU,
             ),
             active=active,
-            free_slots=free_slots,
+            free_slots=max(0, empty_slots - staged),
+            claimed_finishes=max(0, staged - empty_slots),
             free_pages=pool.capacity - pool.occupied - pool.headroom,
             headroom_pages=pool.headroom,
             pcie_busy=bool(self.pcie and self.pcie.active),

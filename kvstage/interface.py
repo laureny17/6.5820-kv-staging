@@ -96,9 +96,9 @@ class NetworkState:
                                # cannot reserve its full KV in the CPU buffer
     next_step_end: float | None
     step_time: Callable[[int], float]
-    # Requests already past the network (queued for or in a PCIe copy) that will
-    # take decode slots before any transfer listed here. Lets a network rule
-    # skip the slots those requests will use when forecasting deadlines.
+    # Requests already past the network (queued for a PCIe copy, copying, or copied
+    # but not decoding yet) that will take decode slots before any transfer listed
+    # here. Lets a network rule skip those slots when forecasting deadlines.
     queued_ahead: int = 0
 
 
@@ -137,7 +137,7 @@ class ControllerState:
     reason: WakeReason
     next_request: QueuedRequest | None
     active: tuple[ActiveRequest, ...]
-    free_slots: int            # open decode batch slots
+    free_slots: int            # open decode batch slots not claimed by a staged request
     free_pages: int            # GPU pages not occupied and not held as headroom
     headroom_pages: int        # pages reserved so active requests can grow
     pcie_busy: bool
@@ -146,6 +146,9 @@ class ControllerState:
     next_step_end: float | None
     # Simulator's decode step-time model: batch size -> seconds per iteration.
     step_time: Callable[[int], float]
+    # Upcoming slot openings that already-staged requests will take (when more
+    # requests are staged than there are open slots).
+    claimed_finishes: int = 0
 
 
 @dataclass(frozen=True)
