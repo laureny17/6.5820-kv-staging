@@ -38,12 +38,16 @@
 
 ## Prefill memory pressure at the fastest pilot rate
 
-**2026-12-05 · Observed in the pilot.** The 2× arrival-rate run encountered prefill memory warnings even at the 160 GiB decode KV budget, with 77 of 100 requests unfinished at the last arrival. All 100 completed after draining. The provisional overloaded candidate is 1×.
+**2026-12-05 · Observed in the pilot.** The 2× arrival-rate run encountered prefill memory warnings even at the 160 GiB decode KV budget, with 78 of 100 requests unfinished at the last arrival. All 100 completed after draining. The provisional overloaded candidate is 1×.
 
 ## Prefill memory pressure at 8,192-token prompts
 
-**2026-12-05 · Observed in the pilot.** Both policies logged prefill memory warnings with every prompt set to 8,192 tokens. No such warnings appeared at 2,048 or 4,096 tokens. All runs drained. The long-prompt results include both prefill and transfer effects.
+**2026-12-05 · Observed in the pilot.** Both policies logged prefill memory warnings with every prompt set to 8,192 tokens. No such warnings appeared at 2,048 tokens, and buffered pull logged one at 4,096. All runs drained. The long-prompt results include both prefill and transfer effects.
 
 ## Progressive prefill reservation model
 
 The four-group approximation commits the full destination allocation before the first group's network ingress. This prevents a circular wait between reserved CPU space and unavailable GPU pages. The early reservation increases staged GPU memory-time and should be explicit when comparing with whole-request eager staging. Group-level events retain timing detail, and the whole-request wait breakdown is omitted for this path.
+
+## Decode slot accounting and preemption
+
+**2026-12-07 · Fixed.** Three problems affected runs with few decode slots. SplitwiseSim's starvation rule (`max_preemptions`) let a waiting request bump a running one. The controller's free-slot count ignored requests already copying or staged, so buffered pull could copy several requests for one slot. Decode-timed copying could target a slot that a staged request was going to take. The staging script now turns preemption off, and the controller counts staged requests against free slots and upcoming finishes. The main matrix, the arrival-rate check, and the four-slot pilots in `results/` were rerun after the fix.

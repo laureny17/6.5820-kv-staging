@@ -6,10 +6,10 @@ This approximation reserves the request's full destination pages and growth head
 
 | GPU KV | Eager P50 (s) | Progressive P50 (s) | Eager P99 (s) | Progressive P99 (s) | Progressive copies starting during prefill |
 |---:|---:|---:|---:|---:|---:|
-| 40 GiB | 348.98 | 380.99 | 676.45 | 732.68 | 1 / 100 |
-| 160 GiB | 146.83 | 148.61 | 287.91 | 322.10 | 3 / 100 |
+| 40 GiB | 348.03 | 380.99 | 676.07 | 730.44 | 1 / 100 |
+| 160 GiB | 154.22 | 153.14 | 310.11 | 300.19 | 3 / 100 |
 
-Each run completed the same 100 Mooncake requests at the current 512-token generation cap and four decode slots. Progressive prefill used more reserved GPU memory-time at both budgets under this full-reservation rule. These results characterize this specific four-group approximation on the sample. They are separate from the 128-token pilot and the planned five-policy held-out matrix. [Full metrics](summary.csv) · [Three-request tight-buffer event log](tight_buffer_events.csv)
+Each run completed the same 100 Mooncake requests at the current 512-token generation cap and four decode slots. Progressive prefill used more reserved GPU memory-time at both budgets under this full-reservation rule, though the difference at 160 GiB was under 1%. It was slower than eager staging at 40 GiB and slightly faster at 160 GiB. These results characterize this specific four-group approximation on the sample. They are separate from the 128-token pilot and the planned five-policy held-out matrix. [Full metrics](summary.csv) · [Three-request tight-buffer event log](tight_buffer_events.csv)
 
 Run from the repository root in Python 3.11. Change `budget` or set `policy=EagerStaged` for the paired control.
 

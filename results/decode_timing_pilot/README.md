@@ -11,14 +11,14 @@ The stock timing model fits step time on profiled prompt size multiplied by batc
 
 The 512-token profile measures batch sizes 1, 2, and 4 directly. The value at 3 is interpolated. The model does not represent how decode time changes with the actual context lengths in each Mooncake batch.
 
-| GPU KV budget | Timing model | Pull P50 (s) | Oracle P50 (s) | Oracle P99 reduction (s) | Extra staged GPU GB·s |
+| GPU KV budget | Timing model | Pull P50 (s) | Oracle P50 (s) | Oracle P99 reduction (s) | Oracle change in staged GPU GB·s |
 |---:|---|---:|---:|---:|---:|
-| 40 GiB | Stock | 87.65 | 87.65 | 0.34 | 1.25 |
-| 40 GiB | Batch profile | 88.66 | 88.66 | 0.00 | 0.00 |
-| 160 GiB | Stock | 26.45 | 20.60 | 3.24 | 104.68 |
-| 160 GiB | Batch profile | 30.04 | 24.93 | 4.25 | 87.28 |
+| 40 GiB | Stock | 87.89 | 86.57 | 2.08 | +1.20 |
+| 40 GiB | Batch profile | 88.80 | 87.17 | 1.34 | +0.32 |
+| 160 GiB | Stock | 32.14 | 28.04 | 7.11 | −2.46 |
+| 160 GiB | Batch profile | 36.50 | 32.72 | 9.82 | −17.73 |
 
-All runs completed the same 100 requests. The larger-budget median gain persisted under the alternative timing model, at 5.11 s versus 5.86 s with stock timing. At 40 GiB, the small stock P99 gain disappeared. These results test sensitivity to the profile choice. Hardware validation across context lengths remains open. [CSV results](summary.csv)
+All runs completed the same 100 requests. The larger-budget median gain persisted under the alternative timing model, at 3.77 s versus 4.10 s with stock timing. At 40 GiB, the oracle's gains were about 1–2 s on both P50 and P99 under either model. These results test sensitivity to the profile choice. Hardware validation across context lengths remains open. [CSV results](summary.csv)
 
 Run from the repository root in Python 3.11. Select either budget, either policy, and `db` or `batch_profile`.
 
@@ -27,7 +27,7 @@ budget=160
 policy=DecodeTimedOracle
 timing=batch_profile
 output=".results/timing_pilot/${budget}_${timing}_${policy}"
-KV_STAGING_GPU_KV_BUDGET_GIB="$budget" KV_STAGING_COPY_POLICY="kvstage.policies.$policy" \
+KV_STAGING_GENERATION_CAP=128 KV_STAGING_GPU_KV_BUDGET_GIB="$budget" KV_STAGING_COPY_POLICY="kvstage.policies.$policy" \
   bash scripts/run_kv_staging_smoke.sh "performance_model=$timing" \
   trace.filename=mooncake_conv_100 start_state.token.max_batch_size=4 "output_dir=$output"
 python -m kvstage.metrics "$output/staging_events_0.csv"

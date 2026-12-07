@@ -8,25 +8,26 @@ Every policy on the held-out replay trace (`traces/mooncake_conv_replay.csv`, 4,
 
 | Policy | 160 GiB light | 160 GiB near sat. | 160 GiB overloaded | 40 GiB light | 40 GiB near sat. | 40 GiB overloaded |
 |---|---:|---:|---:|---:|---:|---:|
-| Direct push | 2.6 | 4.3 | 244.3 | 17.3 | 5,081 | 5,952 |
-| Buffered pull | 3.1 | 19.2 | 246.6 | 21.2 | 5,112 | 6,185 |
-| Eager staged | 3.0 | 6.1 | 241.2 | 21.1 | 5,158 | 6,166 |
-| Progressive prefill | 2.4 | 5.6 | 215.0 | 27.3 | 3,243 | 5,147 |
-| Decode-timed (oracle) | 3.1 | 11.1 | 243.8 | 19.9 | 5,138 | 6,106 |
-| Decode-timed (predicted, margin 0) | 3.1 | 15.8 | 243.9 | 21.3 | 5,210 | 6,157 |
-| Decode-timed (predicted, margin 0.5) | 3.1 | 14.9 | 241.6 | 20.3 | 5,366 | 6,303 |
-| Decode-timed (predicted, margin 1) | 3.1 | 14.4 | 245.4 | 20.9 | 5,069 | 6,036 |
-| Pull + FIFO network | 3.1 | 19.7 | 253.2 | 23.9 | 5,334 | 6,542 |
-| Pull + smallest-first network | 2.6 | 15.8 | 209.2 | 19.2 | 5,050 | 5,935 |
-| Admission pull (oracle) | 3.3 | 31.2 | 274.3 | 24.3 | 5,071 | 6,294 |
-| Admission pull (predicted) | 3.3 | 48.2 | 360.8 | 24.0 | 5,102 | 6,138 |
+| Direct push | 2.7 | 21.8 | 268.9 | 18.4 | 4,819 | 6,059 |
+| Buffered pull | 3.2 | 28.9 | 290.0 | 20.7 | 5,275 | 6,014 |
+| Eager staged | 3.2 | 22.1 | 302.1 | 21.1 | 5,168 | 6,147 |
+| Progressive prefill | 2.5 | 21.5 | 254.9 | 27.6 | 4,003 | 5,272 |
+| Decode-timed (oracle) | 3.1 | 21.9 | 252.1 | 21.2 | 5,205 | 6,105 |
+| Decode-timed (predicted, margin 0) | 3.1 | 27.0 | 285.3 | 21.5 | 5,095 | 6,154 |
+| Decode-timed (predicted, margin 0.5) | 3.2 | 27.1 | 288.3 | 21.3 | 5,150 | 6,294 |
+| Decode-timed (predicted, margin 1) | 3.2 | 26.4 | 283.8 | 20.9 | 5,114 | 6,096 |
+| Pull + FIFO network | 3.1 | 28.7 | 297.9 | 24.7 | 5,421 | 6,145 |
+| Pull + smallest-first network | 2.6 | 21.0 | 343.2 | 19.3 | 4,967 | 6,030 |
+| Admission pull (oracle) | 3.3 | 32.5 | 300.2 | 23.9 | 5,245 | 6,286 |
+| Admission pull (predicted) | 3.3 | 51.0 | 354.1 | 23.9 | 5,159 | 6,246 |
 
 ## Observations
 
-- **With ample GPU memory near saturation (160 GiB, 0.125×), copying early wins.** Direct push (4.3 s), progressive prefill (5.6 s), and eager staged (6.1 s) are 3–4× faster than buffered pull (19.2 s) and beat the decode-timed oracle (11.1 s). The oracle bounds decode-timed copying only, not policies that copy before a slot is free.
-- **Prediction recovers a meaningful part of the oracle's gain where there is one.** At 160 GiB near saturation the predicted policy gets 40–60% of the oracle's median improvement over pull, rising with the safety margin ([predictor.png](figures/predictor.png)).
-- **At 40 GiB the system is memory-bound**, and most policies sit within a few percent of each other in the thousands of seconds. Progressive prefill is the exception near saturation (3,243 s vs 5,112 s for pull), but its P99 is the worst of all policies (27,549 s vs 23,629 s).
-- **Holding transfers back on the network does not pay off here.** Admission pull is slower than buffered pull near saturation and when overloaded at 160 GiB (median 31.2 / 48.2 s vs 19.2 s). Smallest-first lowers medians modestly (209 s vs 247 s at 160 GiB overloaded) but roughly doubles P99 near saturation (198 s vs 98 s). FIFO is close to equal sharing.
+- **With ample GPU memory near saturation (160 GiB, 0.125×), having the KV on the GPU before a slot opens helps.** Direct push (21.8 s), progressive prefill (21.5 s), eager staged (22.1 s), and the decode-timed oracle (21.9 s) all have medians about 24–26% below buffered pull (28.9 s), which leaves the slot empty during the copy.
+- **The oracle gets that gain with far less GPU memory.** It matches eager staging's median near saturation with about 4% of the staged memory-time (35,410 vs 919,797 GB·s).
+- **Prediction recovers a smaller part of the oracle's gain.** At 160 GiB near saturation the predicted policy gets 25–36% of the oracle's median improvement over pull, with no consistent trend across safety margins ([predictor.png](figures/predictor.png)).
+- **At 40 GiB the system is memory-bound**, and the copy-timing policies sit within a few percent of buffered pull. The oracle has essentially no gain there, so the 40 GiB panels of predictor.png are empty. Progressive prefill has a lower median near saturation (4,003 s vs 5,275 s for pull), but the worst P99 of all policies (27,275 s vs 23,300 s).
+- **Holding transfers back on the network does not pay off here.** Admission pull is slower than buffered pull near saturation and when overloaded at 160 GiB (near-saturation median 32.5 / 51.0 s vs 28.9 s). Smallest-first lowers the near-saturation median (21.0 s) but roughly doubles P99 (236 s vs 112 s), and its median is worse than pull's when overloaded (343 s vs 290 s). FIFO is close to equal sharing.
 - **Small differences are not meaningful.** Each condition is one deterministic run; in overloaded runs, a slightly different decision reorders thousands of queued requests and moves results by a few percent in either direction. The predictor figure omits conditions where the oracle beats pull by less than 5%.
 - The wait-time breakdown is not defined for progressive prefill, whose four KV groups wait on different resources at once, so it has no bar in [waits.png](figures/waits.png).
 

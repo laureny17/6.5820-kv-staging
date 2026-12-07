@@ -4,11 +4,11 @@ Each run replayed the same 100 Mooncake arrival times and output lengths. All pr
 
 | Prompt tokens | Pull P50 (s) | Oracle P50 (s) | Oracle P99 reduction (s) | Oracle change in staged GPU GB·s |
 |---:|---:|---:|---:|---:|
-| 2,048 | 21.23 | 17.29 | 6.66 | +22.28 |
-| 4,096 | 23.96 | 21.40 | 3.96 | +71.45 |
-| 8,192 | 38.15 | 32.20 | 11.13 | −65.19 |
+| 2,048 | 25.09 | 21.71 | 5.52 | −26.89 |
+| 4,096 | 30.37 | 24.24 | 10.93 | −41.40 |
+| 8,192 | 41.00 | 33.27 | 21.10 | −47.72 |
 
-The 8,192-token case had the largest observed P50 and P99 reductions and was the only case where the oracle used less staged GPU memory-time. Both policies logged prefill memory pressure at 8,192 tokens. Prompt length changes computation and KV size together in this setup. These fixed-length sample runs leave held-out validation and decode timing calibration open. [Full metrics](summary.csv)
+The 8,192-token case had the largest observed P50 and P99 reductions. The oracle used slightly less staged GPU memory-time at all three lengths. Both policies logged prefill memory pressure at 8,192 tokens, and buffered pull logged one warning at 4,096. Prompt length changes computation and KV size together in this setup. These fixed-length sample runs leave held-out validation and decode timing calibration open. [Full metrics](summary.csv)
 
 Run from the repository root in Python 3.11.
 
@@ -29,7 +29,7 @@ with open("traces/mooncake_conv_100.csv", newline="") as source, \
     writer.writerows({**row, "prompt_size": prompt} for row in rows)
 PY
 output=".results/prompt_pilot/${prompt}_${policy}"
-KV_STAGING_GPU_KV_BUDGET_GIB=160 KV_STAGING_COPY_POLICY="kvstage.policies.$policy" \
+KV_STAGING_GENERATION_CAP=128 KV_STAGING_GPU_KV_BUDGET_GIB=160 KV_STAGING_COPY_POLICY="kvstage.policies.$policy" \
   bash scripts/run_kv_staging_smoke.sh trace.path=".results/prompt_pilot/trace_$prompt.csv" \
   start_state.token.max_batch_size=4 "output_dir=$output"
 python -m kvstage.metrics "$output/staging_events_0.csv"
