@@ -9,6 +9,7 @@ traces/*
 !traces/mooncake_conv_history.csv
 !traces/mooncake_conv_replay.csv
 !traces/mooncake_conv_split.json
+!traces/synthetic/
 code_distributions.csv
 conv_distributions.csv
 

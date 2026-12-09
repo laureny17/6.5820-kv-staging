@@ -1,0 +1,12 @@
+{
+  "source": "traces/mooncake_conv_replay.csv",
+  "requests_per_trace": 4590,
+  "arrival_rate_per_s": 2.034131205673759,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ]
+}
