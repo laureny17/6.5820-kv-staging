@@ -31,6 +31,13 @@ from scipy import stats
 METRICS = {"first_decode_token_p50_s": "p50", "first_decode_token_p99_s": "p99",
            "staged_gpu_gb_seconds": "staged"}
 CONDITION = ["gpu_budget_gib", "arrival_multiplier"]
+# Grid dimensions that only some summaries have (e.g. run_matrix --cpu-buffers).
+OPTIONAL_CONDITION = ["cpu_buffer_gib"]
+
+
+def condition_columns(df) -> list[str]:
+    """The columns that identify a condition in this summary."""
+    return CONDITION + [c for c in OPTIONAL_CONDITION if c in df.columns]
 
 
 def ci95(values) -> tuple[float, float, int]:
@@ -49,8 +56,9 @@ def ci95(values) -> tuple[float, float, int]:
 def condition_stats(df, metrics=METRICS) -> pd.DataFrame:
     """One row per condition and policy: <short>_mean, <short>_ci, and n for each metric."""
     rows = []
-    for key, group in df.groupby([*CONDITION, "policy"], sort=True):
-        row = dict(zip([*CONDITION, "policy"], key))
+    cond = condition_columns(df)
+    for key, group in df.groupby([*cond, "policy"], sort=True):
+        row = dict(zip([*cond, "policy"], key))
         for column, short in metrics.items():
             mean, half, n = ci95(group[column])
             row.update({f"{short}_mean": mean, f"{short}_ci": half})
@@ -67,13 +75,14 @@ def paired_change(df, policy, reference, metrics=METRICS) -> pd.DataFrame:
     or less memory). Workloads missing either policy are left out.
     """
     rows = []
-    for key, group in df.groupby(CONDITION, sort=True):
+    cond = condition_columns(df)
+    for key, group in df.groupby(cond, sort=True):
         a = group[group.policy == policy].set_index("workload")
         b = group[group.policy == reference].set_index("workload")
         shared = a.index.intersection(b.index)
         if shared.empty:
             continue
-        row = dict(zip(CONDITION, key)) | {"policy": policy, "reference": reference}
+        row = dict(zip(cond, key)) | {"policy": policy, "reference": reference}
         for column, short in metrics.items():
             change = 100 * (a.loc[shared, column] - b.loc[shared, column]) / b.loc[shared, column]
             mean, half, n = ci95(change)
@@ -113,11 +122,12 @@ def main(argv=None):
     paired.to_csv(out / "paired.csv", index=False)
     print(f"wrote {out / 'stats.csv'} and {out / 'paired.csv'} "
           f"({df.workload.nunique()} workloads)", file=sys.stderr)
+    cond = condition_columns(df)
     with pd.option_context("display.width", 200, "display.max_columns", 20):
         # Round only the measurements; the condition columns (e.g. 0.125) stay exact.
-        print(table.round({c: 2 for c in table.columns if c not in CONDITION}).to_string(index=False))
+        print(table.round({c: 2 for c in table.columns if c not in cond}).to_string(index=False))
         print()
-        print(paired.round({c: 1 for c in paired.columns if c not in CONDITION}).to_string(index=False))
+        print(paired.round({c: 1 for c in paired.columns if c not in cond}).to_string(index=False))
 
 
 if __name__ == "__main__":
