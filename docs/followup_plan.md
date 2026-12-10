@@ -34,13 +34,13 @@ Done when: every headline number in the paper (24%, 26×, 25–36%) has a confid
 
 Hypothesis: admission-timed sending lost because an early arrival only uses CPU buffer space, which was cheap at 64 GiB. If buffer space is scarce, an early arrival blocks the next cache from entering, so holding sends back should start to help. Either outcome is useful. A crossover supports the rule "only delay work when being early is expensive." No crossover means the loss comes from late arrivals, not buffer cost.
 
-- [ ] Constraint: a transfer reserves its whole cache in the buffer before it starts, and the largest replay cache is about 30.6 GiB. A buffer smaller than that would leave some requests unable to start. Sweep 32, 40, 48, 64, and 96 GiB. At 32 GiB the buffer holds about two typical caches. Set it with `KV_STAGING_CPU_BUFFER_GIB`, which the CPU buffer pilot already uses.
-- [ ] Add a `--cpu-buffers` option to the matrix runner, or an env-var passthrough, so the buffer size is a grid dimension and shows up as a column in the summary.
-- [ ] Policies: buffered pull (equal sharing), admission-timed oracle, admission-timed predicted, and smallest-first. Also run eager staging and the decode-timed oracle. Buffer size affects copy policies too, because eager staging empties the buffer immediately.
-- [ ] Conditions: 160 GiB at near saturation and overloaded. Use PR 1's seeds if available.
-- [ ] Report median and P99 TTFDT vs. buffer size, one line per policy, relative to buffered pull at the same buffer size. Include the time caches wait on the prefill GPU for buffer space, already measured as KV-not-ready time.
-- [ ] Separate the two possible causes of admission-timed sending's loss. Compare the oracle and predicted versions at each buffer size. The oracle has no prediction error, so its remaining gap comes from caches released together sharing the link.
-- [ ] Write `results/cpu_buffer_sweep/README.md` with the figure and a two-sentence conclusion: where the crossover is, or why there isn't one.
+- [x] Constraint: a transfer reserves its whole cache in the buffer before it starts, and the largest replay cache is about 30.6 GiB. A buffer smaller than that would leave some requests unable to start. Sweep 32, 40, 48, 64, and 96 GiB. At 32 GiB the buffer holds about two typical caches. Set it with `KV_STAGING_CPU_BUFFER_GIB`, which the CPU buffer pilot already uses.
+- [x] Add a `--cpu-buffers` option to the matrix runner, so the buffer size is a grid dimension and shows up as a column in the summary.
+- [x] Policies: buffered pull (equal sharing), admission-timed oracle, admission-timed predicted, and smallest-first. Also run eager staging and the decode-timed oracle. Buffer size affects copy policies too, because eager staging empties the buffer immediately.
+- [x] Conditions: 160 GiB at near saturation and overloaded. Use PR 1's seeds if available.
+- [x] Report median and P99 TTFDT vs. buffer size, one line per policy, relative to buffered pull at the same buffer size. Include the time caches wait on the prefill GPU for buffer space, already measured as KV-not-ready time.
+- [x] Separate the two possible causes of admission-timed sending's loss. Compare the oracle and predicted versions at each buffer size. The oracle has no prediction error, so its remaining gap comes from caches released together sharing the link.
+- [x] Write `results/cpu_buffer_sweep/README.md` with the figure and a two-sentence conclusion: where the crossover is, or why there isn't one. (No crossover; smallest-first's median gain grows as the buffer shrinks instead.)
 
 Done when: the network section can state, with data, the condition under which delaying sends helps or why it never does in this setup.
 
