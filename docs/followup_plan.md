@@ -60,5 +60,5 @@ Done when: we can say whether network scheduling matters once the link is conges
 
 ## After the three PRs
 
-- [ ] Update the paper. Add confidence intervals to Table 1 and the figures (PR 1), add the buffer sweep to Section 4.4 (PR 2), and add congestion results and the aged rule (PR 3). Update the abstract and conclusion if a network result is now positive.
-- [ ] Note in the limitations that the synthetic traces keep Mooncake's request sizes but not its burstiness.
+- [x] Update the paper. Add confidence intervals to Table 1 and the figures (PR 1), add the buffer sweep to Section 4.4 (PR 2), and add congestion results and the aged rule (PR 3). Update the abstract and conclusion if a network result is now positive.
+- [x] Note in the limitations that the synthetic traces keep Mooncake's request sizes but not its burstiness.
