@@ -114,9 +114,10 @@ def main(argv=None):
     print(f"wrote {out / 'stats.csv'} and {out / 'paired.csv'} "
           f"({df.workload.nunique()} workloads)", file=sys.stderr)
     with pd.option_context("display.width", 200, "display.max_columns", 20):
-        print(table.round(2).to_string(index=False))
+        # Round only the measurements; the condition columns (e.g. 0.125) stay exact.
+        print(table.round({c: 2 for c in table.columns if c not in CONDITION}).to_string(index=False))
         print()
-        print(paired.round(1).to_string(index=False))
+        print(paired.round({c: 1 for c in paired.columns if c not in CONDITION}).to_string(index=False))
 
 
 if __name__ == "__main__":
