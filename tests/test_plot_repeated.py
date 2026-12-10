@@ -31,3 +31,12 @@ def test_plot_sweep_writes_png(tmp_path):
             for r in (0.125, 0.15) for b in (32.0, 64.0) for p in ("EagerStaged", "AdmissionPullOracle")]
     out = plot_sweep(pd.DataFrame(rows), tmp_path / "sweep.png", "cpu_buffer_gib", "CPU buffer (GiB)")
     assert out.exists() and out.stat().st_size > 0
+
+
+def test_plot_sweep_log_x(tmp_path):
+    from tools.plot_repeated import plot_sweep
+    rows = [dict(gpu_budget_gib=160.0, arrival_multiplier=0.125, network_gibps=b, policy="BufferedPull+fifo",
+                 reference="BufferedPull", p50_change_pct=-10.0, p50_change_ci=2.0,
+                 p99_change_pct=1.0, p99_change_ci=1.0) for b in (4.0, 6.25, 12.5, 25.0)]
+    out = plot_sweep(pd.DataFrame(rows), tmp_path / "s.png", "network_gibps", "GiB/s", log_x=True)
+    assert out.exists()

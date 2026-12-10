@@ -79,7 +79,7 @@ def plot(paired, out_path, reference="BufferedPull"):
     return save(fig, out_path)
 
 
-def plot_sweep(paired, out_path, dimension, xlabel, reference="BufferedPull"):
+def plot_sweep(paired, out_path, dimension, xlabel, reference="BufferedPull", log_x=False):
     """
     Lines of each policy's change vs. `reference` across one swept setting
     (e.g. cpu_buffer_gib), with a shaded 95% interval. Rows: median, P99.
@@ -109,7 +109,11 @@ def plot_sweep(paired, out_path, dimension, xlabel, reference="BufferedPull"):
             ax.spines["left"].set_visible(True)
             ax.spines["left"].set_color(GRID)
             ax.set_title(f"{title}, {budget:g} GiB {LOAD_LEVELS.get(rate, f'{rate:g}x')}")
-            ax.set_xticks(sorted(cell[dimension].unique()))
+            if log_x:
+                ax.set_xscale("log")
+                ax.minorticks_off()
+            ticks = sorted(cell[dimension].unique())
+            ax.set_xticks(ticks, [f"{t:g}" for t in ticks])
             if i == len(PANELS) - 1:
                 ax.set_xlabel(xlabel)
             if j == 0:
@@ -127,6 +131,7 @@ def main(argv=None):
     p.add_argument("--sweep", default=None, metavar="COLUMN",
                    help="draw lines across this swept column (e.g. cpu_buffer_gib) instead of a heatmap")
     p.add_argument("--xlabel", default=None, help="x-axis label for --sweep")
+    p.add_argument("--log-x", action="store_true", help="log-scale x axis for --sweep")
     p.add_argument("--leave-out", nargs="*", default=[], metavar="POLICY",
                    help="policies to leave off the figure (e.g. one whose interval swamps the rest)")
     p.add_argument("--out", type=Path, default=None,
@@ -136,7 +141,8 @@ def main(argv=None):
     paired = paired[~paired.policy.isin(args.leave_out)]
     if args.sweep:
         out = args.out or args.paired.parent / f"{args.sweep}_sweep.png"
-        print(plot_sweep(paired, out, args.sweep, args.xlabel or args.sweep, reference=args.reference))
+        print(plot_sweep(paired, out, args.sweep, args.xlabel or args.sweep,
+                         reference=args.reference, log_x=args.log_x))
     else:
         out = args.out or args.paired.parent / "copy_policies_ci.png"
         print(plot(paired, out, reference=args.reference))
