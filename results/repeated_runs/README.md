@@ -4,9 +4,9 @@ Every result in the first matrix came from one run of one stretch of traffic (th
 
 **Workloads.** Five synthetic traces (`traces/synthetic/seed_0..4.csv`, made by [`tools/make_synthetic_traces.py`](../../tools/make_synthetic_traces.py)). Each has 4,590 requests. A request's (prompt length, output length) pair is drawn from the replay trace with the pair kept together, and arrivals are random (Poisson) at the replay trace's average rate. So each workload has the same mix of request sizes as the real traffic, in a different order and with different timing. The replay trace itself was also run, and appears below as the "real traffic" column. It is left out of the intervals because it is not a random draw like the others.
 
-**Experiments.** 8 copy policies × 6 conditions (160 and 40 GiB GPU KV budget × light, near-saturation and overloaded load) × 6 workloads = 288 runs. The setup otherwise matches the first matrix: four decode slots, 64 GiB CPU buffer, 25 GiB/s network, 32 GiB/s PCIe, 512-token cap. Run time was 86 minutes with 6 runs at a time on a laptop.
+**Experiments.** 8 copy policies × 6 conditions (160 and 40 GiB GPU KV budget × light, near-saturation and overloaded load) × 6 workloads = 288 runs, 86 minutes with 6 runs at a time on a laptop. A second pass added the 5 network rules (FIFO, smallest-first, smallest-first with an 80 s starvation guard, admission-timed oracle and predicted) at the same conditions and workloads: 180 more runs, 36 minutes. The setup otherwise matches the first matrix: four decode slots, 64 GiB CPU buffer, 25 GiB/s network, 32 GiB/s PCIe, 512-token cap.
 
-Files: [summary.csv](summary.csv) (one row per run), [stats.csv](stats.csv) (mean ± interval per policy and condition), [paired.csv](paired.csv) (per-workload % change between two policies, averaged), [copy_policies_ci.png](copy_policies_ci.png).
+Files: [summary.csv](summary.csv) (one row per run), [stats.csv](stats.csv) (mean ± interval per policy and condition), [paired.csv](paired.csv) (per-workload % change between two policies, averaged), [copy_policies_ci.png](copy_policies_ci.png), [network_rules_ci.png](network_rules_ci.png).
 
 ## Do the load levels still mean the same thing?
 
@@ -30,7 +30,7 @@ Mean ± 95% confidence interval across the five synthetic workloads. The replay 
 |---|---:|---:|---:|---:|
 | Buffered pull | 22.0 ± 3.5 | 128 ± 26 | 36,179 ± 405 | 28.9 / 111.8 |
 | Eager staging | 14.5 ± 1.0 | 98 ± 16 | 745,055 ± 21,957 | 22.1 / 102.4 |
-| Direct push | 14.1 ± 1.0 | 101 ± 23 | 791,719 ± 20,926 | 21.8 / 101.5 |
+| Direct push | 14.0 ± 1.0 | 101 ± 23 | 791,719 ± 20,926 | 21.8 / 101.5 |
 | Progressive prefill | 13.8 ± 1.1 | 97 ± 16 | 776,390 ± 22,981 | 21.5 / 100.0 |
 | Decode-timed (oracle) | 14.7 ± 1.1 | 101 ± 16 | 35,669 ± 364 | 21.9 / 102.3 |
 | Decode-timed (predicted, margin 0) | 20.0 ± 2.8 | 121 ± 22 | 36,118 ± 398 | 27.0 / 108.9 |
@@ -71,7 +71,7 @@ Almost all of a request's wait is for a decode slot (prefill takes 0.4 s, and th
 
 ## How stable are the other results?
 
-- **Copy timing only matters when decode slots are the bottleneck.** At 40 GiB, the memory budget is the bottleneck. Every decode-timed and eager variant is within its interval of buffered pull at all three loads (grey cells in the figure). Direct push still helps at light load (−84% ± 2%), because it reserves decode memory at the start of prefill.
+- **Copy timing only matters when decode slots are the bottleneck.** At 40 GiB, the memory budget is the bottleneck. Every decode-timed and eager variant is within its interval of buffered pull at all three loads (grey cells in the figure). Direct push still helps at light load, but by an amount that depends heavily on the traffic: −84% ± 2% on the synthetic workloads, −12% on the replay. Under buffered pull, most light-load waiting at 40 GiB happens before a cache reaches the CPU buffer (33,000 request-seconds of "KV not ready" time on seed 0, against 2,500 for push, which skips the buffer). The bursty replay also queues requests behind ones waiting for GPU memory, which push can't avoid.
 - **Progressive prefill's 40 GiB light-load penalty is real:** +38% ± 3% median. Its P99 is also worse at 40 GiB near saturation and overloaded (+18% ± 2%, +12% ± 1%).
 - **P99 is noisier than the median but the comparisons hold.** Raw P99 at near saturation varies about ±20% between workloads (buffered pull 128 ± 26 s). The paired P99 changes are still clearly separated from zero for the oracle (−21% ± 9%), eager staging (−23% ± 9%), and the predictor (−5% to −6% ± 3%).
 - **Overloaded runs vary the most between workloads.** Buffered pull's median ranges from 531 s to 978 s across workloads at 160 GiB overloaded (742 ± 216 s). Paired changes are still informative: oracle −25% ± 8%, progressive prefill −59% ± 11%.
@@ -79,6 +79,26 @@ Almost all of a request's wait is for a decode slot (prefill takes 0.4 s, and th
 ![Change vs. buffered pull, mean ± 95% CI across five workloads](copy_policies_ci.png)
 
 Each cell is the average per-workload change vs. buffered pull ± the 95% interval. Blue cells are reliably faster, mauve reliably slower, grey can't be told apart from buffered pull.
+
+## Network rules at every condition
+
+Change vs. equal sharing (buffered pull), mean ± 95% interval over the five synthetic workloads, with the replay in parentheses. Every rule uses buffered pull's copy rule.
+
+| Rule | 160 GiB light | 160 GiB near sat. | 160 GiB overloaded |
+|---|---:|---:|---:|
+| FIFO, median | +3% ± <1 (−1%) | +2% ± 1 (−1%) | +3% ± 5 (+3%) |
+| Smallest-first, median | −1% ± <1 (−18%) | −24% ± 8 (−27%) | +5% ± 15 (+18%) |
+| Smallest-first, P99 | 0% ± <1 (−1%) | +114% ± 15 (+111%) | +5% ± 6 (−8%) |
+| Guard 80 s, median | −1% ± <1 (−18%) | −19% ± 7 (−21%) | +9% ± 12 (+3%) |
+| Guard 80 s, P99 | 0% ± <1 (−1%) | +4% ± 8 (+16%) | −2% ± 2 (−6%) |
+| Admission (oracle), median | +1% ± <1 (+3%) | +15% ± 6 (+12%) | +13% ± 9 (+4%) |
+| Admission (predicted), median | +1% ± <1 (+3%) | +123% ± 131 (+76%) | +34% ± 10 (+22%) |
+
+- **Admission-timed sending is slower than equal sharing in every case where it is distinguishable,** and it saves no staged GPU memory (within 0.1%). The predicted version's near-saturation interval is wide because seed 4 is far worse than the rest. It is still slower on all six workloads.
+- **Smallest-first's light-load gain is a burstiness effect.** On the replay it cuts the light-load median 18%, but on the smoother synthetic workloads only 1%. Its overloaded-median penalty on the replay (+18%) is not distinguishable from zero across workloads (+5% ± 15).
+- **At 40 GiB, network rules make little reliable difference.** On the synthetic workloads every rule is within 5% of equal sharing at all three loads. The replay varies more, from −7% to +19% at light load (FIFO +19%, admission +15%) and up to +8% for the 80 s guard at the higher loads. GPU memory, not the network, limits latency there, so these single-run swings shouldn't be read as effects of the rule.
+
+See [network_congestion](../network_congestion/README.md) for what happens when the link itself is the bottleneck.
 
 ## Reproduce
 
@@ -90,11 +110,18 @@ python -m tools.run_repeated --jobs 6 --out .results/repeated \
   --traces traces/synthetic/seed_{0,1,2,3,4}.csv traces/mooncake_conv_replay.csv -- \
   --policies BufferedPull EagerStaged DirectPush ProgressivePrefill DecodeTimedOracle \
              DecodeTimedPredicted@0 DecodeTimedPredicted@0.5 DecodeTimedPredicted@1 \
+             BufferedPull+fifo BufferedPullSmallestFirst BufferedPullSmallestFirstAged@80 \
+             AdmissionPullOracle AdmissionPullPredicted \
   --rates 0.05 0.125 0.15 --budgets 160 40
 python -m tools.aggregate_repeated .results/repeated/summary.csv --exclude mooncake_conv_replay \
   --compare DecodeTimedOracle:ProgressivePrefill --compare DecodeTimedOracle:DirectPush \
-  --compare DecodeTimedOracle:EagerStaged
-python -m tools.plot_repeated .results/repeated/paired.csv
+  --compare DecodeTimedOracle:EagerStaged --compare AdmissionPullPredicted:AdmissionPullOracle
+python -m tools.plot_repeated .results/repeated/paired.csv --out copy_policies_ci.png \
+  --leave-out BufferedPull+fifo BufferedPullSmallestFirst BufferedPullSmallestFirstAged@80 \
+              AdmissionPullOracle AdmissionPullPredicted
+python -m tools.plot_repeated .results/repeated/paired.csv --out network_rules_ci.png \
+  --leave-out EagerStaged DirectPush ProgressivePrefill DecodeTimedOracle \
+              DecodeTimedPredicted@0 DecodeTimedPredicted@0.5 DecodeTimedPredicted@1
 ```
 
 The load check ran buffered pull on two seeds, then `tools/load_stats.py` on each run:

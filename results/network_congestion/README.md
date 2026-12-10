@@ -57,6 +57,18 @@ Change in median and P99 time to first decode token vs. equal sharing at the sam
 
 With an 80 s limit at the default link speed, the median drops 19% ± 7, against 24% ± 8 for plain smallest-first. P99 changes by +4% ± 8, which can't be told apart from zero, against +114% ± 15 for smallest-first. The limit sets the trade-off. Shorter limits (20, 40 s) give up more of the median gain. Longer ones (160 s) start letting the tail grow again.
 
+**On the real replay trace the 80 s limit leaves a small tail penalty.** The replay is burstier than the synthetic workloads, and there the 80 s guard cuts the median 21% but raises P99 16% (smallest-first: −27% / +111%). The 40 s guard is clean on both kinds of traffic: −14% ± 5 median and 0% ± 2 P99 on the synthetic workloads, −12% and −1% on the replay. So 40 s is the safe choice, and 80 s trades a little tail for more median gain on bursty traffic.
+
+| Guard limit (25 GiB/s, near saturation) | Synthetic: median / P99 | Replay: median / P99 |
+|---|---:|---:|
+| 20 s | −6% ± 2 / 0% ± 2 | −2% / 0% |
+| 40 s | −14% ± 5 / 0% ± 2 | −12% / −1% |
+| 80 s | −19% ± 7 / +4% ± 8 | −21% / +16% |
+| 160 s | −23% ± 8 / +49% ± 25 | −25% / +67% |
+| no guard (smallest-first) | −24% ± 8 / +114% ± 15 | −27% / +111% |
+
+The limits were picked after a pilot on seed 0, which is also one of the five workloads in the intervals. The full sweep covers four limits rather than tuning one, so the trade-off above doesn't depend on that pilot.
+
 Split by cache size (seed 0, 25 GiB/s, [`tools/size_breakdown.py`](../../tools/size_breakdown.py)):
 
 | Size group (median cache) | Smallest-first: median / P99 | Guard 80 s: median / P99 |
