@@ -11,6 +11,8 @@ Network rules (paired with buffered pull's copy rule, so only the network
 behavior differs from BufferedPull):
     BufferedPullSmallestFirst  give all link bandwidth to the pending transfer
                                with the fewest bytes left (pFabric-style)
+    BufferedPullSmallestFirstAged  same, but a transfer that has waited past a
+                               limit goes first (starvation guard)
     AdmissionPullOracle        hold each transfer until its decode slot is
     AdmissionPullPredicted     close enough that it arrives just in time
                                (true vs. estimated remaining lengths)
@@ -134,6 +136,50 @@ class SmallestFirstNetwork:
 class BufferedPullSmallestFirst(SmallestFirstNetwork, BufferedPull):
     """Buffered pull's copy rule with smallest-transfer-first on the network."""
     name = "buffered_pull_smallest_first"
+
+
+class BufferedPullSmallestFirstAged(BufferedPullSmallestFirst):
+    """
+    Smallest-first with a starvation guard. A transfer that has waited more
+    than `age_limit_s` seconds since its prefill finished goes first, oldest
+    first, whatever its size. Below the limit it behaves exactly like
+    smallest-first.
+
+    If the oldest overdue transfer doesn't fit in the free CPU buffer yet, no
+    new transfer may start (weight 0) until it does; transfers already on the
+    link keep moving, smallest first. Without this hold, smaller transfers
+    keep taking each bit of freed buffer space and a large cache never gets
+    in. This can't deadlock: started transfers hold their own space and
+    finish, and the buffer drains as caches are copied to the decode GPU
+    (every buffer size we run is larger than the largest cache).
+
+    The link is re-decided on network events (a transfer arriving or
+    finishing), so an overdue transfer takes over at the next event rather
+    than at the exact moment it crosses the limit.
+
+    The simulator creates policies without arguments; the limit comes from
+    KV_STAGING_AGE_LIMIT_S (default 20).
+    """
+
+    def __init__(self, age_limit_s=None):
+        if age_limit_s is None:
+            age_limit_s = float(os.environ.get("KV_STAGING_AGE_LIMIT_S", 20))
+        if age_limit_s < 0:
+            raise ValueError("age limit must be nonnegative")
+        self.age_limit_s = age_limit_s
+        self.name = f"buffered_pull_smallest_first_aged{age_limit_s:g}"
+
+    def network_weights(self, state: NetworkState) -> dict[int, float]:
+        overdue = [t for t in state.transfers if state.now - t.ready_time > self.age_limit_s]
+        if not overdue:
+            return super().network_weights(state)
+        oldest = min(overdue, key=lambda t: t.ready_time)
+        if oldest.started or oldest.kv_bytes <= state.cpu_buffer_free:
+            return {t.request_id: 1.0 if t is oldest else 0.0 for t in state.transfers}
+        # Hold new transfers back so freed buffer space goes to the oldest one.
+        started = [t for t in state.transfers if t.started]
+        smallest = min(started, key=lambda t: t.bytes_remaining, default=None)
+        return {t.request_id: 1.0 if t is smallest else 0.0 for t in state.transfers}
 
 
 class ProgressivePrefill(EagerStaged):
