@@ -110,3 +110,33 @@ def test_summary_row_without_wait_breakdown():
     row = summary_row(160, 1.0, "ProgressivePrefill", metrics, requests_in_trace=10)
     assert row["requests_completed"] == 10
     assert not any(key.endswith("_request_seconds") for key in row)
+
+
+def test_cpu_buffer_sets_env_and_run_dir(tmp_path):
+    _, env, run_dir = build_run("t.csv", 160, 0.125, "BufferedPull", slots=4,
+                                out_dir=tmp_path, cpu_buffer=32)
+    assert env["KV_STAGING_CPU_BUFFER_GIB"] == "32"
+    assert run_dir == tmp_path / "runs" / "32cpu_160gib_0.125x_BufferedPull"
+
+
+def test_no_cpu_buffer_keeps_old_names(tmp_path):
+    _, env, run_dir = build_run("t.csv", 160, 0.125, "BufferedPull", slots=4, out_dir=tmp_path)
+    assert "KV_STAGING_CPU_BUFFER_GIB" not in env
+    assert run_dir.name == "160gib_0.125x_BufferedPull"
+    assert "cpu_buffer_gib" not in summary_row(160, 0.125, "BufferedPull", {})
+
+
+def test_summary_row_records_cpu_buffer():
+    row = summary_row(160, 0.125, "BufferedPull", {}, cpu_buffer=48)
+    assert list(row)[:4] == ["gpu_budget_gib", "arrival_multiplier", "cpu_buffer_gib", "policy"]
+    assert row["cpu_buffer_gib"] == 48
+
+
+def test_dry_run_covers_every_cpu_buffer(tmp_path, capsys):
+    src = tmp_path / "trace.csv"
+    trace().to_csv(src, index=False)
+    main(["--trace", str(src), "--policies", "BufferedPull", "EagerStaged", "--rates", "1",
+          "--budgets", "160", "--cpu-buffers", "32", "64", "96", "--out", str(tmp_path), "--dry-run"])
+    lines = capsys.readouterr().out.strip().splitlines()
+    assert len(lines) == 6                      # 3 buffers x 2 policies
+    assert sum("KV_STAGING_CPU_BUFFER_GIB=96" in line for line in lines) == 2

@@ -18,8 +18,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from tools.analyze_results import (CONDITION, FIG_WIDTH, INK, INK_SECONDARY, LOAD_LEVELS,
-                                   POLICY_LABELS, paper_style, policy_order, save)
+from tools.analyze_results import (CONDITION, FIG_WIDTH, GRID, INK, INK_SECONDARY, LOAD_LEVELS,
+                                   PALETTE, POLICY_LABELS, paper_style, policy_order, save,
+                                   style_axes, top_legend)
 
 PANELS = [("p50", "Median"), ("p99", "P99")]
 BETTER, WORSE, NEUTRAL = "#3963a1", "#853e69", "#efefef"
@@ -78,15 +79,67 @@ def plot(paired, out_path, reference="BufferedPull"):
     return save(fig, out_path)
 
 
+def plot_sweep(paired, out_path, dimension, xlabel, reference="BufferedPull"):
+    """
+    Lines of each policy's change vs. `reference` across one swept setting
+    (e.g. cpu_buffer_gib), with a shaded 95% interval. Rows: median, P99.
+    Columns: one per (budget, load) condition.
+    """
+    plt = paper_style()
+    from matplotlib.lines import Line2D
+    df = paired[paired["reference"] == reference]
+    policies = policy_order(df["policy"])
+    colors = dict(zip(policies, PALETTE))
+    conditions = sorted({tuple(c) for c in df[CONDITION].itertuples(index=False)},
+                        key=lambda c: (-c[0], c[1]))
+    fig, axes = plt.subplots(len(PANELS), len(conditions), squeeze=False, sharex=True,
+                             figsize=(FIG_WIDTH, 4.2))
+    for i, (short, title) in enumerate(PANELS):
+        for j, (budget, rate) in enumerate(conditions):
+            ax = axes[i][j]
+            cell = df[(df.gpu_budget_gib == budget) & (df.arrival_multiplier == rate)]
+            for policy in policies:
+                line = cell[cell.policy == policy].sort_values(dimension)
+                x, y = line[dimension], line[f"{short}_change_pct"]
+                ci = line[f"{short}_change_ci"]
+                ax.plot(x, y, color=colors[policy], marker="o", markersize=2.5, linewidth=1.1, zorder=3)
+                ax.fill_between(x, y - ci, y + ci, color=colors[policy], alpha=0.15, linewidth=0, zorder=2)
+            ax.axhline(0, color=INK_SECONDARY, linestyle=(0, (3, 2)), linewidth=0.8, zorder=1)
+            style_axes(ax, grid_axis="y")
+            ax.spines["left"].set_visible(True)
+            ax.spines["left"].set_color(GRID)
+            ax.set_title(f"{title}, {budget:g} GiB {LOAD_LEVELS.get(rate, f'{rate:g}x')}")
+            ax.set_xticks(sorted(cell[dimension].unique()))
+            if i == len(PANELS) - 1:
+                ax.set_xlabel(xlabel)
+            if j == 0:
+                ax.set_ylabel(f"% change vs. {POLICY_LABELS.get(reference, reference).lower()}")
+    handles = [Line2D([], [], color=colors[p], marker="o", markersize=2.5, linewidth=1.1,
+                      label=POLICY_LABELS.get(p, p)) for p in policies]
+    top_legend(fig, axes, handles, top=0.88, ncol=3)
+    return save(fig, out_path)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     p.add_argument("paired", type=Path, help="paired.csv from tools.aggregate_repeated")
     p.add_argument("--reference", default="BufferedPull")
+    p.add_argument("--sweep", default=None, metavar="COLUMN",
+                   help="draw lines across this swept column (e.g. cpu_buffer_gib) instead of a heatmap")
+    p.add_argument("--xlabel", default=None, help="x-axis label for --sweep")
+    p.add_argument("--leave-out", nargs="*", default=[], metavar="POLICY",
+                   help="policies to leave off the figure (e.g. one whose interval swamps the rest)")
     p.add_argument("--out", type=Path, default=None,
                    help="output PNG (default: copy_policies_ci.png next to paired.csv)")
     args = p.parse_args(argv)
-    out = args.out or args.paired.parent / "copy_policies_ci.png"
-    print(plot(pd.read_csv(args.paired), out, reference=args.reference))
+    paired = pd.read_csv(args.paired)
+    paired = paired[~paired.policy.isin(args.leave_out)]
+    if args.sweep:
+        out = args.out or args.paired.parent / f"{args.sweep}_sweep.png"
+        print(plot_sweep(paired, out, args.sweep, args.xlabel or args.sweep, reference=args.reference))
+    else:
+        out = args.out or args.paired.parent / "copy_policies_ci.png"
+        print(plot(paired, out, reference=args.reference))
 
 
 if __name__ == "__main__":

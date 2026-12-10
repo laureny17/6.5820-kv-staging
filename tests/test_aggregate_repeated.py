@@ -69,3 +69,15 @@ def test_bad_compare_spec(tmp_path):
     summary().to_csv(path, index=False)
     with pytest.raises(SystemExit):
         main([str(path), "--compare", "OnlyOne"])
+
+
+def test_cpu_buffer_is_part_of_the_condition_when_present():
+    small = summary().assign(cpu_buffer_gib=32)
+    large = summary().assign(cpu_buffer_gib=96)
+    # At 96 GiB the oracle is 20% faster instead of 10%.
+    large.loc[large.policy == "DecodeTimedOracle", "first_decode_token_p50_s"] *= 0.8 / 0.9
+    df = pd.concat([small, large], ignore_index=True)
+    assert len(condition_stats(df)) == 4             # 2 buffers x 2 policies
+    paired = paired_change(df, "DecodeTimedOracle", "BufferedPull").set_index("cpu_buffer_gib")
+    assert paired.loc[32, "p50_change_pct"] == pytest.approx(-10.0)
+    assert paired.loc[96, "p50_change_pct"] == pytest.approx(-20.0)
