@@ -9,7 +9,8 @@ Example (from the repo root):
         --rates 0.25 0.6 1 --budgets 40 160 --out .results/first_matrix
 
 Each run goes in <out>/runs/<budget>gib_<rate>x_<policy>/ (prefixed with
-<size>cpu_ when --cpu-buffers is given). Finished runs are
+<size>cpu_ when --cpu-buffers is given, and <speed>net_ when
+--network-bandwidths is given). Finished runs are
 skipped when the command is repeated, so an interrupted matrix can resume.
 Results: <out>/summary.csv.
 
@@ -60,10 +61,15 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 RUN_SCRIPT = REPO_ROOT / "scripts" / "run_kv_staging_smoke.sh"
 
 
+# What NAME@VALUE sets, for policies where it isn't the predictor margin.
+AT_SETTINGS = {"BufferedPullSmallestFirstAged": "KV_STAGING_AGE_LIMIT_S"}
+
+
 def parse_policy(spec: str):
     """
     "BufferedPull" -> ("BufferedPull", {}).
     "DecodeTimedPredicted@0.5" -> the predicted policy with a 0.5-copy-time margin.
+    "BufferedPullSmallestFirstAged@20" -> smallest-first with a 20 s age limit.
     "BufferedPull+fifo" -> buffered pull with the network serving one transfer
         at a time, oldest first, instead of sharing bandwidth.
     Both can be combined: "DecodeTimedPredicted@0.5+fifo".
@@ -71,28 +77,34 @@ def parse_policy(spec: str):
     base, _, flag = spec.partition("+")
     if flag not in ("", "fifo"):
         raise ValueError(f"unknown policy option +{flag} in {spec!r}; only +fifo is supported")
-    name, _, margin = base.partition("@")
+    name, _, value = base.partition("@")
     env = {}
-    if margin:
-        env["KV_STAGING_PREDICTOR_MARGIN"] = margin
+    if value:
+        env[AT_SETTINGS.get(name, "KV_STAGING_PREDICTOR_MARGIN")] = value
     if flag == "fifo":
         env["KV_STAGING_SHARE_NETWORK_BANDWIDTH"] = "false"
     return name, env
 
 
-def build_run(trace_path, budget, multiplier, spec, slots, out_dir, overrides=(), cpu_buffer=None):
+def build_run(trace_path, budget, multiplier, spec, slots, out_dir, overrides=(), cpu_buffer=None,
+              network_bandwidth=None):
     """
     Return (command, extra environment, run directory) for one simulator run.
     cpu_buffer (GiB) is only set when given; otherwise the config default (64)
-    applies and the run directory name is unchanged.
+    applies and the run directory name is unchanged. network_bandwidth (GiB/s)
+    works the same way, with a default of 25.
     """
     name, policy_env = parse_policy(spec)
     prefix = "" if cpu_buffer is None else f"{cpu_buffer:g}cpu_"
+    if network_bandwidth is not None:
+        prefix += f"{network_bandwidth:g}net_"
     run_dir = Path(out_dir) / "runs" / f"{prefix}{budget:g}gib_{multiplier:g}x_{spec}"
     env = {"KV_STAGING_GPU_KV_BUDGET_GIB": f"{budget:g}",
            "KV_STAGING_COPY_POLICY": f"kvstage.policies.{name}", **policy_env}
     if cpu_buffer is not None:
         env["KV_STAGING_CPU_BUFFER_GIB"] = f"{cpu_buffer:g}"
+    if network_bandwidth is not None:
+        env["KV_STAGING_NETWORK_BANDWIDTH_GIBPS"] = f"{network_bandwidth:g}"
     command = ["bash", str(RUN_SCRIPT), f"trace.path={trace_path}",
                f"start_state.token.max_batch_size={slots}", f"output_dir={run_dir}",
                *overrides]
@@ -108,11 +120,14 @@ def simulator_end_time(overrides=()) -> float:
     return float(OmegaConf.load(REPO_ROOT / "configs" / "config.yaml").end_time)
 
 
-def summary_row(budget, multiplier, spec, metrics, requests_in_trace=None, cpu_buffer=None):
+def summary_row(budget, multiplier, spec, metrics, requests_in_trace=None, cpu_buffer=None,
+                network_bandwidth=None):
     """One summary CSV row, with column names matching the earlier pilot CSVs."""
     row = {"gpu_budget_gib": budget, "arrival_multiplier": multiplier}
     if cpu_buffer is not None:
         row["cpu_buffer_gib"] = cpu_buffer
+    if network_bandwidth is not None:
+        row["network_gibps"] = network_bandwidth
     row.update({"policy": spec, "requests_in_trace": requests_in_trace})
     # None when the breakdown isn't defined (e.g. progressive prefill, where a
     # request's four KV groups wait for different things at once).
@@ -134,6 +149,9 @@ def main(argv=None):
                    help="CPU buffer sizes in GiB (default: the config's 64 GiB, with no "
                         "cpu_buffer_gib column). Each transfer reserves its whole cache, so "
                         "a buffer smaller than the largest cache stalls that request")
+    p.add_argument("--network-bandwidths", nargs="+", type=float, default=[None],
+                   help="prefill-to-decode link speeds in GiB/s (default: the config's 25, "
+                        "with no network_gibps column)")
     p.add_argument("--slots", type=int, default=4, help="decode batch slots")
     p.add_argument("--out", default=".results/matrix")
     p.add_argument("--override", action="append", default=[], help="extra Hydra override")
@@ -158,13 +176,17 @@ def main(argv=None):
                       f"would never arrive. Use --override end_time=<seconds> to raise it.",
                       file=sys.stderr)
                 continue
-            for cpu_buffer, spec in ((c, p) for c in args.cpu_buffers for p in args.policies):
+            grid = ((c, n, p) for c in args.cpu_buffers for n in args.network_bandwidths
+                    for p in args.policies)
+            for cpu_buffer, network, spec in grid:
                 command, env, run_dir = build_run(trace, budget, rate, spec, args.slots,
-                                                  out, args.override, cpu_buffer)
+                                                  out, args.override, cpu_buffer, network)
                 events = run_dir / "staging_events_0.csv"
                 label = f"{budget:g} GiB, {rate:g}x, {spec}"
                 if cpu_buffer is not None:
                     label += f", {cpu_buffer:g} GiB CPU buffer"
+                if network is not None:
+                    label += f", {network:g} GiB/s network"
                 if args.dry_run:
                     print(" ".join(f"{k}={v}" for k, v in env.items()), " ".join(command))
                     continue
@@ -181,7 +203,8 @@ def main(argv=None):
                     print(f"skipping  {label} (already done)", file=sys.stderr)
                 with open(events, newline="") as f:
                     rows.append(summary_row(budget, rate, spec, summarize(csv.DictReader(f)),
-                                            requests_in_trace=len(arrivals), cpu_buffer=cpu_buffer))
+                                            requests_in_trace=len(arrivals), cpu_buffer=cpu_buffer,
+                                            network_bandwidth=network))
                 row = rows[-1]
                 if row.get("requests_completed", 0) < len(arrivals):
                     incomplete.append(f"{label}: {row.get('requests_completed')} of "

@@ -31,8 +31,8 @@ from scipy import stats
 METRICS = {"first_decode_token_p50_s": "p50", "first_decode_token_p99_s": "p99",
            "staged_gpu_gb_seconds": "staged"}
 CONDITION = ["gpu_budget_gib", "arrival_multiplier"]
-# Grid dimensions that only some summaries have (e.g. run_matrix --cpu-buffers).
-OPTIONAL_CONDITION = ["cpu_buffer_gib"]
+# Grid dimensions that only some summaries have (run_matrix --cpu-buffers, --network-bandwidths).
+OPTIONAL_CONDITION = ["cpu_buffer_gib", "network_gibps"]
 
 
 def condition_columns(df) -> list[str]:
