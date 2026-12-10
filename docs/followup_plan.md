@@ -48,13 +48,13 @@ Done when: the network section can state, with data, the condition under which d
 
 Goal: with two prefill GPUs and a 25 GiB/s link, transfers rarely compete, so network rules have little to do. Make the link the bottleneck and test whether scheduling rules matter there. Then try to keep smallest-first's median gain without doubling P99.
 
-- [ ] Add a link-utilization metric from the existing `net_rate` events: the fraction of time the link is busy and the average number of active transfers. Report it for the current runs first, to confirm the link is rarely congested today.
-- [ ] Congestion sweep: lower `KV_STAGING_NETWORK_BANDWIDTH_GIBPS` to 12.5 and 6.25 GiB/s. Optionally, raise the number of prefill machines from 2 to 4 (`start_state.prompt.num_instances` and `cluster.servers.1.count` in `scripts/run_kv_staging_smoke.sh`) so more transfers overlap. Check with `tools/load_stats.py` that decode load stays comparable.
-- [ ] Policies: equal sharing, FIFO, smallest-first, and the new rule below, all with buffered pull for the copy, as before.
-- [ ] Add `BufferedPullSmallestFirstAged`, smallest-first with a starvation guard. A transfer that has waited longer than a threshold goes first, regardless of size. Keep the deadlock fix: only choose among transfers that can move. Make the threshold a parameter, for example a multiple of the transfer's own time on an idle link, and sweep a few values.
-- [ ] Unit tests: with no transfer past the threshold, it behaves like smallest-first. A transfer past the threshold goes first. The buffer-full case does not deadlock (reuse the existing smallest-first tests).
-- [ ] Add `tools/size_breakdown.py`, which splits requests into size quartiles from a run's event log and reports each quartile's median and P99. This makes the presentation's per-quartile numbers reproducible from the repo.
-- [ ] Write `results/network_congestion/README.md`. Show median and P99 vs. link bandwidth for each rule, plus the median/P99 tradeoff across starvation-guard thresholds.
+- [x] Add a link-utilization metric from the existing `net_rate` events: the fraction of time the link is busy and the average number of active transfers. Report it for the current runs first, to confirm the link is rarely congested today.
+- [x] Congestion sweep: lower `KV_STAGING_NETWORK_BANDWIDTH_GIBPS` to 12.5 and 6.25 GiB/s. Also added 4 GiB/s, where the link is busy 79% of the time. Skipped the optional 4-prefill-machine runs: with the same arrivals they add no network traffic, and lowering bandwidth already congests the link.
+- [x] Policies: equal sharing, FIFO, smallest-first, and the new rule below, all with buffered pull for the copy, as before.
+- [x] Add `BufferedPullSmallestFirstAged`, smallest-first with a starvation guard. A transfer that has waited longer than a threshold goes first, regardless of size. Keep the deadlock fix: only choose among transfers that can move. Make the threshold a parameter (seconds since prefill, `@20`/`@40`/`@80`/`@160`) and sweep a few values. Needed one addition: if the overdue cache doesn't fit in the CPU buffer, hold new caches back until it does.
+- [x] Unit tests: with no transfer past the threshold, it behaves like smallest-first. A transfer past the threshold goes first. The buffer-full case does not deadlock (reuse the existing smallest-first tests).
+- [x] Add `tools/size_breakdown.py`, which splits requests into size quartiles from a run's event log and reports each quartile's median and P99. This makes the presentation's per-quartile numbers reproducible from the repo.
+- [x] Write `results/network_congestion/README.md`. Show median and P99 vs. link bandwidth for each rule, plus the median/P99 tradeoff across starvation-guard thresholds.
 
 Done when: we can say whether network scheduling matters once the link is congested, and whether a starvation guard gives a better median/P99 tradeoff than plain smallest-first.
 

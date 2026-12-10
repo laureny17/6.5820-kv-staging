@@ -102,6 +102,10 @@ POLICY_LABELS = {
     "DecodeTimedPredicted@1": "Decode-timed (predicted, margin 1)",
     "BufferedPull+fifo": "Pull + FIFO network",
     "BufferedPullSmallestFirst": "Pull + smallest-first network",
+    "BufferedPullSmallestFirstAged@20": "Smallest-first, 20 s guard",
+    "BufferedPullSmallestFirstAged@40": "Smallest-first, 40 s guard",
+    "BufferedPullSmallestFirstAged@80": "Smallest-first, 80 s guard",
+    "BufferedPullSmallestFirstAged@160": "Smallest-first, 160 s guard",
     "AdmissionPullOracle": "Admission pull (oracle)",
     "AdmissionPullPredicted": "Admission pull (predicted)",
 }

@@ -140,3 +140,27 @@ def test_dry_run_covers_every_cpu_buffer(tmp_path, capsys):
     lines = capsys.readouterr().out.strip().splitlines()
     assert len(lines) == 6                      # 3 buffers x 2 policies
     assert sum("KV_STAGING_CPU_BUFFER_GIB=96" in line for line in lines) == 2
+
+
+def test_network_bandwidth_sets_env_column_and_run_dir(tmp_path):
+    _, env, run_dir = build_run("t.csv", 160, 0.125, "BufferedPull", slots=4, out_dir=tmp_path,
+                                network_bandwidth=6.25)
+    assert env["KV_STAGING_NETWORK_BANDWIDTH_GIBPS"] == "6.25"
+    assert run_dir.name == "6.25net_160gib_0.125x_BufferedPull"
+    assert summary_row(160, 0.125, "BufferedPull", {}, network_bandwidth=6.25)["network_gibps"] == 6.25
+
+
+def test_dry_run_covers_buffers_times_bandwidths(tmp_path, capsys):
+    src = tmp_path / "trace.csv"
+    trace().to_csv(src, index=False)
+    main(["--trace", str(src), "--policies", "BufferedPull", "--rates", "1", "--budgets", "160",
+          "--cpu-buffers", "32", "64", "--network-bandwidths", "25", "4",
+          "--out", str(tmp_path), "--dry-run"])
+    lines = capsys.readouterr().out.strip().splitlines()
+    assert len(lines) == 4
+    assert any("32cpu_4net_160gib_1x_BufferedPull" in line for line in lines)
+
+
+def test_at_value_sets_age_limit_for_aged_smallest_first():
+    assert parse_policy("BufferedPullSmallestFirstAged@20") == (
+        "BufferedPullSmallestFirstAged", {"KV_STAGING_AGE_LIMIT_S": "20"})

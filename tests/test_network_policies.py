@@ -115,3 +115,63 @@ def test_smallest_first_falls_back_to_equal_share_when_nothing_can_move():
     state = make_network_state(make_transfer(1, 5 * GB), make_transfer(2, 3 * GB),
                                cpu_buffer_free=1 * GB)
     assert BufferedPullSmallestFirst().network_weights(state) == {1: 1.0, 2: 1.0}
+
+
+# --- smallest-first with a starvation guard ---------------------------------
+
+from kvstage.policies import BufferedPullSmallestFirstAged  # noqa: E402
+
+
+def test_aged_matches_smallest_first_when_nothing_is_overdue():
+    state = make_network_state(make_transfer(1, 8 * GB, ready_time=0.0),
+                               make_transfer(2, 1 * GB, ready_time=5.0),
+                               make_transfer(3, 4 * GB, ready_time=6.0), now=10.0)
+    assert (BufferedPullSmallestFirstAged(age_limit_s=20).network_weights(state)
+            == BufferedPullSmallestFirst().network_weights(state)
+            == {1: 0.0, 2: 1.0, 3: 0.0})
+
+
+def test_overdue_transfer_goes_first_even_if_largest():
+    state = make_network_state(make_transfer(1, 8 * GB, ready_time=0.0),
+                               make_transfer(2, 1 * GB, ready_time=25.0), now=30.0)
+    assert BufferedPullSmallestFirstAged(age_limit_s=20).network_weights(state) == {1: 1.0, 2: 0.0}
+
+
+def test_oldest_overdue_transfer_wins():
+    state = make_network_state(make_transfer(1, 2 * GB, ready_time=5.0),
+                               make_transfer(2, 8 * GB, ready_time=0.0),
+                               make_transfer(3, 1 * GB, ready_time=29.0), now=30.0)
+    assert BufferedPullSmallestFirstAged(age_limit_s=20).network_weights(state) == {1: 0.0, 2: 1.0, 3: 0.0}
+
+
+def test_overdue_transfer_that_does_not_fit_holds_back_new_ones():
+    # Transfer 3 is overdue but needs 12 GB of buffer and only 2 GB is free.
+    # The started transfers keep moving (smallest first); the small new
+    # transfer 4 would fit but is held back so freed space goes to 3.
+    state = make_network_state(make_transfer(1, 8 * GB, kv_bytes=14 * GB, started=True, ready_time=25.0),
+                               make_transfer(2, 6 * GB, kv_bytes=14 * GB, started=True, ready_time=26.0),
+                               make_transfer(3, 12 * GB, ready_time=0.0),
+                               make_transfer(4, 1 * GB, ready_time=29.0),
+                               cpu_buffer_free=2 * GB, now=30.0)
+    assert BufferedPullSmallestFirstAged(age_limit_s=20).network_weights(state) == {
+        1: 0.0, 2: 1.0, 3: 0.0, 4: 0.0}
+
+
+def test_overdue_transfer_that_does_not_fit_and_nothing_started_waits():
+    # The buffer is full of caches waiting for their GPU copy; nothing new starts
+    # until enough of them drain for the overdue transfer.
+    state = make_network_state(make_transfer(1, 12 * GB, ready_time=0.0),
+                               make_transfer(2, 1 * GB, ready_time=29.0),
+                               cpu_buffer_free=2 * GB, now=30.0)
+    assert BufferedPullSmallestFirstAged(age_limit_s=20).network_weights(state) == {1: 0.0, 2: 0.0}
+
+
+def test_age_limit_from_environment(monkeypatch):
+    monkeypatch.setenv("KV_STAGING_AGE_LIMIT_S", "7.5")
+    policy = BufferedPullSmallestFirstAged()
+    assert policy.age_limit_s == 7.5 and policy.name.endswith("aged7.5")
+
+
+def test_aged_copy_rule_is_unchanged_from_buffered_pull():
+    for state in (make_state(), make_state(free_slots=0), make_state(pcie_busy=True)):
+        assert BufferedPullSmallestFirstAged(age_limit_s=5).decide(state) == BufferedPull().decide(state)
